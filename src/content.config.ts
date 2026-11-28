@@ -1,3 +1,4 @@
+import { statSync } from "node:fs";
 import { defineCollection } from "astro:content";
 import { glob } from "astro/loaders";
 import { z } from "astro/zod";
@@ -47,12 +48,20 @@ const experiences = defineCollection({
 
 const blog = defineCollection({
 	loader: glob({
-		pattern: "*.{md,mdx}",
+		pattern: ["*.{md,mdx}", "*/index.{md,mdx}"],
 		base: "./src/content/blog",
-		generateId: ({ entry }) => {
-			const id = entry.replace(/\.mdx?$/, "");
+		generateId: ({ entry, base }) => {
+			const id = entry.replace(/(?:\/index)?\.mdx?$/, "");
 			if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(id)) {
-				throw new Error(`ブログ記事のファイル名には小文字の英数字とハイフンを使ってください。 ${entry}`);
+				throw new Error(`ブログ記事のファイル名またはフォルダ名には小文字の英数字とハイフンを使ってください。 ${entry}`);
+			}
+
+			const candidates = [`${id}.md`, `${id}.mdx`, `${id}/index.md`, `${id}/index.mdx`];
+			const duplicate = candidates.find((candidate) =>
+				candidate !== entry && statSync(new URL(candidate, base), { throwIfNoEntry: false })?.isFile(),
+			);
+			if (duplicate) {
+				throw new Error(`ブログ記事 ID が重複しています。 ${entry} / ${duplicate}`);
 			}
 			return id;
 		},

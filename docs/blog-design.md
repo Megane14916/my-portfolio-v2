@@ -10,7 +10,7 @@
 
 ## 2. 記事の管理と執筆
 
-`src/content/blog/` 直下の `.md` と `.mdx` を `glob()` で読み込む。`getCollection('blog')` で記事を取得し、詳細ページでは `render(entry)` で本文を描画する。ファイル名は小文字の英数字とハイフンで付け、拡張子を除いた文字列を `generateId` で記事 ID にする。拡張子違いによる ID の重複も読み込み時に検出する。公開後はファイル名を維持し、D1 の `post_id` にも同じ ID を使う。 [Astro Content Collections](https://docs.astro.build/en/guides/content-collections/)
+`src/content/blog/` 直下の `<記事ID>.md`・`<記事ID>.mdx` と、記事フォルダ内の `<記事ID>/index.md`・`<記事ID>/index.mdx` を `glob()` で読み込む。`getCollection('blog')` で記事を取得し、詳細ページでは `render(entry)` で本文を描画する。記事 ID は小文字の英数字とハイフンで付け、形式や拡張子の違いによる重複は読み込み時に検出する。公開後にファイルを移すときも記事 ID を維持し、D1 の `post_id` に同じ ID を使う。 [Astro Content Collections](https://docs.astro.build/en/guides/content-collections/)
 
 | フィールド | 形式 | 用途 |
 | --- | --- | --- |
@@ -21,7 +21,7 @@
 | `urlSlug` | 任意の文字列 | 同名記事の区別や公開済み URL の維持に使う |
 | `draft` | 真偽値。省略時は `false` | `true` の記事を一覧・詳細・OGP・いいね API の公開対象から除く |
 
-標準的な記事は Markdown で書く。独自のレイアウトや動作が必要な記事は MDX から記事専用の `.astro` コンポーネントを読み込む。コンポーネント内に HTML、スコープ付きの `<style>`、ブラウザーで動く `<script>` をまとめられる。次の例では、記事専用の `CounterDemo.astro` にボタンの見た目と動作を実装する。 [Astro MDX](https://docs.astro.build/en/guides/integrations-guide/mdx/)・[Astro の CSS](https://docs.astro.build/en/guides/styling/)・[Astro のクライアントスクリプト](https://docs.astro.build/en/guides/client-side-scripts/)
+標準的な記事は Markdown で書く。独自のレイアウトや動作が必要な記事はフォルダを作り、`index.mdx` から同じフォルダ内の `.astro` コンポーネントを読み込む。コンポーネント内に HTML、スコープ付きの `<style>`、ブラウザーで動く `<script>` をまとめられる。次の例では `astro-interactive-article/` 内の `CounterDemo.astro` にボタンの見た目と動作を実装する。 [Astro MDX](https://docs.astro.build/en/guides/integrations-guide/mdx/)・[Astro の CSS](https://docs.astro.build/en/guides/styling/)・[Astro のクライアントスクリプト](https://docs.astro.build/en/guides/client-side-scripts/)
 
 ```mdx
 ---
@@ -31,7 +31,7 @@ createdAt: "2026-11-28T18:30:00+09:00"
 tags: [Astro, JavaScript]
 ---
 
-import CounterDemo from '../../components/blog/demos/CounterDemo.astro';
+import CounterDemo from './CounterDemo.astro';
 
 ボタンを押すとカウントが増えます。
 
@@ -71,10 +71,11 @@ import CounterDemo from '../../components/blog/demos/CounterDemo.astro';
 | メソッド | 処理 |
 | --- | --- |
 | `GET` | 件数と押下状態を返す。有効な Cookie がなければ匿名 ID を生成して Cookie を設定する |
+| `HEAD` | 本文なしでステータスとヘッダーを返す。D1 の読み取りだけを行い、Cookie の発行は `GET` が行う |
 | `PUT` | 現在の匿名 ID のいいねを登録する。登録済みならその状態を返す |
 | `DELETE` | 現在の匿名 ID のいいねを取り消す。未登録ならその状態を返す |
 
-成功時は `200` と `{ "count": 12, "liked": true }` を返す。全応答を `Cache-Control: private, no-store` とする。未知・下書きのスラッグは `404`、別オリジンからの更新は `403`、更新に Cookie がない場合は `409`、D1 の一時障害は `503` とする。更新時は `Origin` とリクエスト先のオリジンを照合し、検証済みの Cookie がある場合に D1 を更新する。Cookie が届かない場合は、Cookie を有効にしてから再試行できるように案内する。
+成功時は `200` と `{ "count": 12, "liked": true }` を返す。全応答を `Cache-Control: private, no-store` とする。未知・下書きのスラッグは `404`、別オリジンからの更新は `403`、更新に Cookie がない場合は `409`、D1 の一時障害は `503` とする。上記以外のメソッドには許可メソッドを示す `Allow` ヘッダー付きで `405` を返す。更新時は `Origin` とリクエスト先のオリジンを照合し、検証済みの Cookie がある場合に D1 を更新する。Cookie が届かない場合は、Cookie を有効にしてから再試行できるように案内する。
 
 Cookie は `blog_visitor` とし、`crypto.randomUUID()` で作った匿名 ID を 1 年間保持する。`HttpOnly`、`SameSite=Lax`、`Path=/api/blog/` を指定し、HTTPS では `Secure` を指定する。D1 には匿名 ID の SHA-256 ハッシュを保存する。重複防止の単位は Cookie で、別のブラウザー、Cookie の削除・期限切れ後は別の匿名 ID になる。過去のいいねは集計に残る。
 
@@ -89,7 +90,7 @@ CREATE TABLE blog_likes (
 );
 ```
 
-`BLOG_DB` の D1 バインディングを Worker の API 内で参照する。書き込む前に公開記事のスラッグを固定の記事 ID に解決する。SQL はプレースホルダーで値を渡し、登録は `INSERT ... ON CONFLICT(post_id, visitor_hash) DO NOTHING`、取り消しは同じキーを指定した `DELETE` を使う。更新と、記事の `COUNT(*)`・対象匿名 ID の `EXISTS` の読み取りを D1 の `batch()` にまとめる。同じリクエストが再送された場合もいいねの状態は同じになり、同時に登録しても複合主キーで重複を防げる。 [D1 のプリペアドステートメント](https://developers.cloudflare.com/d1/worker-api/prepared-statements/)・[D1 のバッチ処理](https://developers.cloudflare.com/d1/worker-api/d1-database/#batch)
+`BLOG_DB` の D1 バインディングを Worker の API 内で参照する。公開記事のスラッグを固定の記事 ID に解決する。本番では Worker のインスタンス内でスラッグと記事 ID の対応表を再利用し、開発時は編集中の記事を参照する。SQL はプレースホルダーで値を渡し、登録は `INSERT ... ON CONFLICT(post_id, visitor_hash) DO NOTHING`、取り消しは同じキーを指定した `DELETE` を使う。更新と、記事の `COUNT(*)`・対象匿名 ID の `EXISTS` の読み取りを D1 の `batch()` にまとめる。同じリクエストが再送された場合もいいねの状態は同じになり、同時に登録しても複合主キーで重複を防げる。 [D1 のプリペアドステートメント](https://developers.cloudflare.com/d1/worker-api/prepared-statements/)・[D1 のバッチ処理](https://developers.cloudflare.com/d1/worker-api/d1-database/#batch)
 
 ## 5. OGP 画像
 

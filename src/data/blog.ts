@@ -1,4 +1,4 @@
-import { getCollection } from "astro:content";
+import { getCollection, type CollectionEntry } from "astro:content";
 
 const dateFormat = new Intl.DateTimeFormat("ja-JP", {
 	dateStyle: "medium",
@@ -23,23 +23,44 @@ function toSlug(text: string) {
 		.normalize();
 }
 
-export async function getPublishedBlogPosts() {
+async function getPublishedBlogEntriesBySlug() {
 	const entries = await getCollection("blog", ({ data }) => !data.draft);
-	const paths = new Map<string, string>();
+	const bySlug = new Map<string, CollectionEntry<"blog">>();
 
-	return entries.map((entry) => {
+	for (const entry of entries) {
 		const slug = toSlug(entry.data.urlSlug ?? entry.data.title);
 		const source = entry.filePath ?? entry.id;
 
 		if (!/[\p{L}]/u.test(slug) || slug === "og") {
 			throw new Error(`記事 ${source} の URL を生成できません。文字を含む固有の urlSlug を指定してください。`);
 		}
-		const duplicate = paths.get(slug);
-		if (duplicate !== undefined) {
-			throw new Error(`ブログの URL が重複しています。 ${duplicate} / ${source} に固有の urlSlug を指定してください。`);
+		const duplicate = bySlug.get(slug);
+		if (duplicate) {
+			throw new Error(`ブログの URL が重複しています。 ${duplicate.filePath ?? duplicate.id} / ${source} に固有の urlSlug を指定してください。`);
 		}
-		paths.set(slug, source);
+		bySlug.set(slug, entry);
+	}
+	return bySlug;
+}
 
-		return { entry, slug, date: Date.parse(entry.data.createdAt) };
-	}).sort((a, b) => b.date - a.date || a.entry.id.localeCompare(b.entry.id, "en"));
+export async function getPublishedBlogPosts() {
+	const bySlug = await getPublishedBlogEntriesBySlug();
+	return Array.from(bySlug, ([slug, entry]) => ({ entry, slug, date: Date.parse(entry.data.createdAt) }))
+		.sort((a, b) => b.date - a.date || a.entry.id.localeCompare(b.entry.id, "en"));
+}
+
+let publishedBlogPostIds: Promise<ReadonlyMap<string, string>> | undefined;
+
+export async function getPublishedBlogPostId(slug: string) {
+	if (import.meta.env.DEV) {
+		return (await getPublishedBlogEntriesBySlug()).get(slug)?.id;
+	}
+
+	publishedBlogPostIds ??= getPublishedBlogEntriesBySlug()
+		.then((bySlug) => new Map(Array.from(bySlug, ([slug, { id }]) => [slug, id])))
+		.catch((error: unknown) => {
+			publishedBlogPostIds = undefined;
+			throw error;
+		});
+	return (await publishedBlogPostIds).get(slug);
 }

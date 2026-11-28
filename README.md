@@ -19,7 +19,7 @@ npm run preview   # 本番ビルドをプレビュー
 
 ## ブログ
 
-`src/content/blog/` に `.md` または `.mdx` を追加します。記事内で HTML、CSS、JavaScript を使う場合は、MDX から記事専用の Astro コンポーネントを読み込めます。記事 ID になるファイル名は公開後も維持してください。フロントマターと URL の仕様は [ブログ機能の設計書](docs/blog-design.md) を参照してください。
+`src/content/blog/` に `<記事ID>.md` や `<記事ID>.mdx` を置きます。記事専用のコンポーネントや画像がある場合は、`<記事ID>/index.mdx` と同じフォルダにまとめられます。公開後にフォルダへ移すときは、元のファイル名と同じ記事 ID をフォルダ名に使ってください。フロントマターと URL の仕様は [ブログ機能の設計書](docs/blog-design.md) を参照してください。
 
 Cloudflare Workers に公開するときは、`wrangler.jsonc` の `BLOG_DB` に対象の D1 データベース名と ID を設定し、`npm exec -- wrangler d1 migrations apply BLOG_DB --remote` で対象 DB にマイグレーションを適用します。本番ビルド時は環境変数 `SITE_URL` に公開オリジンを設定してください。記事の canonical と OGP 画像の URL に使います。ビルド後に `npm exec -- wrangler deploy` で公開します。
 

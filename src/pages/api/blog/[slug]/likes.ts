@@ -1,6 +1,6 @@
 import type { APIRoute } from "astro";
 import { env } from "cloudflare:workers";
-import { getPublishedBlogPosts } from "../../../../data/blog";
+import { getPublishedBlogPostId } from "../../../../data/blog";
 import { blogLikesPath } from "../../../../data/blog-urls";
 
 export const prerender = false;
@@ -21,8 +21,11 @@ const stateSql = `
 	WHERE post_id = ?1
 `;
 
-function json(body: unknown, status = 200) {
-	return Response.json(body, { status, headers: { "Cache-Control": "private, no-store" } });
+const insertLikeSql = "INSERT INTO blog_likes (post_id, visitor_hash) VALUES (?, ?) ON CONFLICT (post_id, visitor_hash) DO NOTHING";
+const deleteLikeSql = "DELETE FROM blog_likes WHERE post_id = ? AND visitor_hash = ?";
+
+function json(body: unknown, status = 200, headers?: Record<string, string>) {
+	return Response.json(body, { status, headers: { "Cache-Control": "private, no-store", ...headers } });
 }
 
 function postSlug(param: string | undefined) {
@@ -40,40 +43,40 @@ async function visitorHash(visitor: string) {
 
 const handleLikes: APIRoute = async ({ request, url, params, cookies }) => {
 	const method = request.method;
-	const slug = postSlug(params.slug);
-	const post = (await getPublishedBlogPosts()).find((post) => post.slug === slug);
-	if (!post) return json({ error: "not_found" }, 404);
+	const mutation = method === "PUT" ? insertLikeSql : method === "DELETE" ? deleteLikeSql : undefined;
+	if (!mutation && method !== "GET" && method !== "HEAD") {
+		return json({ error: "method_not_allowed" }, 405, { Allow: "GET, HEAD, PUT, DELETE" });
+	}
 
-	if (method !== "GET" && request.headers.get("Origin") !== url.origin) {
+	const postId = await getPublishedBlogPostId(postSlug(params.slug));
+	if (!postId) return json({ error: "not_found" }, 404);
+
+	if (mutation && request.headers.get("Origin") !== url.origin) {
 		return json({ error: "forbidden" }, 403);
 	}
 
 	const cookie = cookies.get(cookieName)?.value ?? "";
 	const hasVisitor = visitorPattern.test(cookie);
-	if (method !== "GET" && !hasVisitor) return json({ error: "cookie_required" }, 409);
+	if (mutation && !hasVisitor) return json({ error: "cookie_required" }, 409);
 
-	const visitor = hasVisitor ? cookie : crypto.randomUUID();
-	const postId = post.entry.id;
+	const visitor = hasVisitor ? cookie : method === "GET" ? crypto.randomUUID() : null;
 
 	try {
 		const db = env.BLOG_DB;
-		const hash = await visitorHash(visitor);
+		const hash = visitor ? await visitorHash(visitor) : null;
 		const read = db.prepare(stateSql).bind(postId, hash);
 		let state: LikeState | null | undefined;
 
-		if (method === "GET") {
-			state = await read.first<LikeState>();
-		} else {
-			const sql = method === "PUT"
-				? "INSERT INTO blog_likes (post_id, visitor_hash) VALUES (?, ?) ON CONFLICT (post_id, visitor_hash) DO NOTHING"
-				: "DELETE FROM blog_likes WHERE post_id = ? AND visitor_hash = ?";
-			const [, result] = await db.batch<LikeState>([db.prepare(sql).bind(postId, hash), read]);
+		if (mutation) {
+			const [, result] = await db.batch<LikeState>([db.prepare(mutation).bind(postId, hash), read]);
 			state = result.results[0];
+		} else {
+			state = await read.first<LikeState>();
 		}
 
 		if (!state) return json({ error: "unavailable" }, 503);
 
-		if (!hasVisitor) {
+		if (!hasVisitor && visitor) {
 			cookies.set(cookieName, visitor, {
 				httpOnly: true,
 				sameSite: "lax",
@@ -90,5 +93,7 @@ const handleLikes: APIRoute = async ({ request, url, params, cookies }) => {
 };
 
 export const GET = handleLikes;
+export const HEAD = handleLikes;
 export const PUT = handleLikes;
 export const DELETE = handleLikes;
+export const ALL = handleLikes;
