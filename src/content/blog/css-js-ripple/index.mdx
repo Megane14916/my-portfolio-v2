@@ -1,0 +1,48 @@
+---
+title: "CSS と JavaScript で水面に波紋を描く"
+description: "クリックやタップした場所から波紋を広げるデモで、座標の計算と CSS アニメーションの組み合わせを試します。"
+createdAt: "2026-11-28T19:21:00+09:00"
+tags: [CSS, JavaScript, UI]
+---
+
+import RippleDemo from './RippleDemo.astro';
+
+水面の端と中央を交互に押すと、波紋の出発点が変わります。JavaScript が押した位置と円の大きさを決め、CSS が円を広げながら薄くします。
+
+<RippleDemo />
+
+## 押した場所を円の中心にする
+
+`clientX` と `clientY` は画面内の座標です。水面の左端と上端を引くと、水面を基準にした位置が求まります。キーボードから押したときは水面の中央を使います。
+
+```js
+const { left, top, width, height } = surface.getBoundingClientRect();
+const x = event.detail > 0 ? event.clientX - left : width / 2;
+const y = event.detail > 0 ? event.clientY - top : height / 2;
+
+const radius = Math.hypot(Math.max(x, width - x), Math.max(y, height - y));
+wave.style.setProperty("--wave-x", `${x}px`);
+wave.style.setProperty("--wave-y", `${y}px`);
+wave.style.setProperty("--wave-size", `${radius * 2}px`);
+```
+
+円の半径は、押した位置から最も遠い角までの距離です。水面の端を押しても、反対側の角まで波紋が届きます。
+
+## 円を広げながら消す
+
+座標と直径を CSS のカスタムプロパティで受け取り、円を配置します。動かすのは `transform` と `opacity` の2つです。
+
+```css
+@keyframes ripple-expand {
+	from {
+		transform: translate(-50%, -50%) scale(0.03);
+		opacity: 0.9;
+	}
+	to {
+		transform: translate(-50%, -50%) scale(1);
+		opacity: 0;
+	}
+}
+```
+
+操作ごとに円を追加するので、続けて押すと波紋が重なります。各円は `animationend` を受け取ると取り除きます。端末の「動きを減らす」設定が有効な場合は、円の大きさを固定し、その場で淡く消える表示に切り替えます。

@@ -1,0 +1,141 @@
+<figure data-ripple-demo class="ripple-demo">
+	<button type="button" class="ripple-surface" disabled>
+		<span class="ripple-label">波紋を広げる</span>
+	</button>
+	<figcaption>
+		水面の好きな場所をクリック・タップできます。キーボードでは Enter または Space で中央に波紋を作れます。
+	</figcaption>
+	<template>
+		<span class="ripple-wave" aria-hidden="true"></span>
+	</template>
+</figure>
+
+<script>
+	for (const demo of document.querySelectorAll("[data-ripple-demo]")) {
+		const surface = demo.querySelector("button");
+		const waveTemplate = demo.querySelector("template")?.content.firstElementChild;
+		if (!surface || !waveTemplate) continue;
+
+		surface.addEventListener("click", (event) => {
+			const { left, top, width, height } = surface.getBoundingClientRect();
+			const x = event.detail > 0 ? event.clientX - left : width / 2;
+			const y = event.detail > 0 ? event.clientY - top : height / 2;
+			const radius = Math.hypot(Math.max(x, width - x), Math.max(y, height - y));
+
+			const wave = waveTemplate.cloneNode(true) as HTMLElement;
+			wave.style.setProperty("--wave-x", `${x}px`);
+			wave.style.setProperty("--wave-y", `${y}px`);
+			wave.style.setProperty("--wave-size", `${radius * 2}px`);
+
+			const removeWave = () => wave.remove();
+			wave.addEventListener("animationend", removeWave, { once: true });
+			wave.addEventListener("animationcancel", removeWave, { once: true });
+			surface.append(wave);
+		});
+
+		surface.disabled = false;
+	}
+</script>
+
+<style>
+	.ripple-demo {
+		display: grid;
+		gap: 0.75rem;
+	}
+
+	.ripple-surface {
+		position: relative;
+		isolation: isolate;
+		display: grid;
+		place-items: center;
+		overflow: hidden;
+		inline-size: 100%;
+		min-block-size: clamp(13rem, 40vw, 19rem);
+		border-radius: 0.75rem;
+		background: radial-gradient(ellipse at 50% 38%, #20516a, #112d43 62%, #0b1f32);
+		color: #f0f9ff;
+		cursor: pointer;
+	}
+
+	.ripple-surface:disabled {
+		cursor: default;
+	}
+
+	.ripple-surface:focus-visible {
+		outline: 2px solid #0369a1;
+		outline-offset: 4px;
+	}
+
+	.ripple-label {
+		position: relative;
+		z-index: 1;
+		pointer-events: none;
+		padding: 0.5rem 1.15rem;
+		border: 1px solid #6c99ab;
+		border-radius: 999px;
+		background-color: #102e45;
+		font-size: 0.9375rem;
+		font-weight: 650;
+	}
+
+	@media (hover: hover) {
+		.ripple-surface:not(:disabled):hover .ripple-label {
+			border-color: #bae6fd;
+		}
+	}
+
+	.ripple-surface:not(:disabled):active .ripple-label {
+		background-color: #20516a;
+	}
+
+	.ripple-wave {
+		position: absolute;
+		top: var(--wave-y);
+		left: var(--wave-x);
+		inline-size: var(--wave-size);
+		aspect-ratio: 1;
+		border: 2px solid #bae6fd;
+		border-radius: 50%;
+		box-shadow: 0 0 1rem #7dd3fc66;
+		pointer-events: none;
+		animation: ripple-expand 1s cubic-bezier(0.16, 0.65, 0.3, 1) both;
+	}
+
+	.ripple-wave::after {
+		position: absolute;
+		inset: 8%;
+		border: 1px solid #7dd3fc;
+		border-radius: inherit;
+		content: "";
+	}
+
+	figcaption {
+		color: #475569;
+		font-size: 0.875rem;
+		line-height: 1.6;
+	}
+
+	@keyframes ripple-expand {
+		from {
+			transform: translate(-50%, -50%) scale(0.03);
+			opacity: 0.9;
+		}
+		to {
+			transform: translate(-50%, -50%) scale(1);
+			opacity: 0;
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.ripple-wave {
+			inline-size: 4rem;
+			transform: translate(-50%, -50%);
+			animation: ripple-fade 300ms ease-out both;
+		}
+	}
+
+	@keyframes ripple-fade {
+		from { opacity: 0.85; }
+		to { opacity: 0; }
+	}
+</style>

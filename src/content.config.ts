@@ -1,3 +1,4 @@
+import { statSync } from "node:fs";
 import { defineCollection } from "astro:content";
 import { glob } from "astro/loaders";
 import { z } from "astro/zod";
@@ -24,6 +25,17 @@ const experienceSchema = z.object({
 	skills: z.array(z.string()).default([]),
 });
 
+const blogSchema = z.object({
+	title: z.string().trim().min(1),
+	description: z.string().trim().min(1),
+	createdAt: z.iso.datetime({ offset: true }),
+	tags: z.array(z.string().normalize("NFKC").trim().min(1))
+		.default([])
+		.transform((tags) => [...new Set(tags)]),
+	urlSlug: z.string().trim().min(1).optional(),
+	draft: z.boolean().default(false),
+});
+
 const works = defineCollection({
 	loader: glob({ pattern: "**/*.md", base: "./src/content/works" }),
 	schema: workSchema,
@@ -34,7 +46,31 @@ const experiences = defineCollection({
 	schema: experienceSchema,
 });
 
+const blog = defineCollection({
+	loader: glob({
+		pattern: ["*.{md,mdx}", "*/index.{md,mdx}"],
+		base: "./src/content/blog",
+		generateId: ({ entry, base }) => {
+			const id = entry.replace(/(?:\/index)?\.mdx?$/, "");
+			if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(id)) {
+				throw new Error(`ブログ記事のファイル名またはフォルダ名には小文字の英数字とハイフンを使ってください。 ${entry}`);
+			}
+
+			const candidates = [`${id}.md`, `${id}.mdx`, `${id}/index.md`, `${id}/index.mdx`];
+			const duplicate = candidates.find((candidate) =>
+				candidate !== entry && statSync(new URL(candidate, base), { throwIfNoEntry: false })?.isFile(),
+			);
+			if (duplicate) {
+				throw new Error(`ブログ記事 ID が重複しています。 ${entry} / ${duplicate}`);
+			}
+			return id;
+		},
+	}),
+	schema: blogSchema,
+});
+
 export const collections = {
 	works,
 	experiences,
+	blog,
 };
