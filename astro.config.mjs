@@ -12,5 +12,7 @@ export default defineConfig({
 	prerenderConflictBehavior: 'error',
 	vite: {
 		plugins: [tailwindcss()],
+		// The Node renderer loads a native binary for each platform.
+		optimizeDeps: { exclude: ['@resvg/resvg-js'] },
 	},
 });
