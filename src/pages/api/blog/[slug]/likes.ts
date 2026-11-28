@@ -1,0 +1,94 @@
+import type { APIRoute } from "astro";
+import { env } from "cloudflare:workers";
+import { getPublishedBlogPosts } from "../../../../data/blog";
+import { blogLikesPath } from "../../../../data/blog-urls";
+
+export const prerender = false;
+
+const cookieName = "blog_visitor";
+const visitorPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
+
+interface LikeState {
+	count: number;
+	liked: 0 | 1;
+}
+
+const stateSql = `
+	SELECT COUNT(*) AS count, EXISTS(
+		SELECT 1 FROM blog_likes WHERE post_id = ?1 AND visitor_hash = ?2
+	) AS liked
+	FROM blog_likes
+	WHERE post_id = ?1
+`;
+
+function json(body: unknown, status = 200) {
+	return Response.json(body, { status, headers: { "Cache-Control": "private, no-store" } });
+}
+
+function postSlug(param: string | undefined) {
+	try {
+		return decodeURIComponent(param ?? "");
+	} catch {
+		return "";
+	}
+}
+
+async function visitorHash(visitor: string) {
+	const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(visitor));
+	return Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, "0")).join("");
+}
+
+const handleLikes: APIRoute = async ({ request, url, params, cookies }) => {
+	const method = request.method;
+	const slug = postSlug(params.slug);
+	const post = (await getPublishedBlogPosts()).find((post) => post.slug === slug);
+	if (!post) return json({ error: "not_found" }, 404);
+
+	if (method !== "GET" && request.headers.get("Origin") !== url.origin) {
+		return json({ error: "forbidden" }, 403);
+	}
+
+	const cookie = cookies.get(cookieName)?.value ?? "";
+	const hasVisitor = visitorPattern.test(cookie);
+	if (method !== "GET" && !hasVisitor) return json({ error: "cookie_required" }, 409);
+
+	const visitor = hasVisitor ? cookie : crypto.randomUUID();
+	const postId = post.entry.id;
+
+	try {
+		const db = env.BLOG_DB;
+		const hash = await visitorHash(visitor);
+		const read = db.prepare(stateSql).bind(postId, hash);
+		let state: LikeState | null | undefined;
+
+		if (method === "GET") {
+			state = await read.first<LikeState>();
+		} else {
+			const sql = method === "PUT"
+				? "INSERT INTO blog_likes (post_id, visitor_hash) VALUES (?, ?) ON CONFLICT (post_id, visitor_hash) DO NOTHING"
+				: "DELETE FROM blog_likes WHERE post_id = ? AND visitor_hash = ?";
+			const [, result] = await db.batch<LikeState>([db.prepare(sql).bind(postId, hash), read]);
+			state = result.results[0];
+		}
+
+		if (!state) return json({ error: "unavailable" }, 503);
+
+		if (!hasVisitor) {
+			cookies.set(cookieName, visitor, {
+				httpOnly: true,
+				sameSite: "lax",
+				secure: url.protocol === "https:",
+				path: blogLikesPath,
+				maxAge: 365 * 24 * 60 * 60,
+			});
+		}
+		return json({ count: state.count, liked: state.liked === 1 });
+	} catch (error) {
+		console.error("Failed to read or update blog likes", error);
+		return json({ error: "unavailable" }, 503);
+	}
+};
+
+export const GET = handleLikes;
+export const PUT = handleLikes;
+export const DELETE = handleLikes;

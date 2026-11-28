@@ -1,0 +1,20 @@
+---
+title: "Astro で作るインタラクティブな記事"
+description: "MDX に Astro コンポーネントを組み込み、記事の中で動くカウンターを作ります。"
+createdAt: "2026-11-28T18:30:00+09:00"
+tags: [Astro, JavaScript]
+---
+
+import CounterDemo from '../../components/blog/demos/CounterDemo.astro';
+
+記事の本文は Markdown の書き方で執筆できます。読者に操作を試してもらいたい箇所には、MDX から Astro コンポーネントを読み込みます。
+
+## カウンターを動かす
+
+次のカウンターは HTML のボタンと JavaScript で動きます。見た目はデモ内の CSS で定義しています。
+
+<CounterDemo />
+
+## 記事に組み込む
+
+`.astro` ファイルに HTML、`<style>`、`<script>` を書き、MDX の本文からコンポーネントを呼び出します。同じ記事にコードの説明と、操作できるデモを並べられます。

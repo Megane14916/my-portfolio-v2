@@ -1,0 +1,134 @@
+---
+import BlogTags from "../../components/blog/BlogTags.astro";
+import Layout from "../../layouts/Layout.astro";
+import { formatBlogDate, getPublishedBlogPosts } from "../../data/blog";
+import { blogPath, blogPostPath } from "../../data/blog-urls";
+
+const posts = await getPublishedBlogPosts();
+const tags = [...new Set(posts.flatMap(({ entry }) => entry.data.tags))].sort(
+	(a, b) => a.localeCompare(b, "ja"),
+);
+---
+
+<Layout title="Blog" description="ポートフォリオの開発や技術についての記事をまとめています。">
+	<main class="mx-auto w-full max-w-3xl px-6 py-12 sm:py-16">
+		<header>
+			<h1 class="text-4xl font-semibold tracking-tight text-slate-900 sm:text-5xl">Blog</h1>
+			<p class="mt-3 leading-7 text-slate-600">
+				ポートフォリオの開発や技術についての記事をまとめています。
+			</p>
+		</header>
+
+		{posts.length ? (
+			<div class="mt-8 sm:mt-10">
+				<search id="blog-search" aria-label="記事の絞り込みと並べ替え" hidden>
+					<div class="grid max-w-lg gap-3 sm:grid-cols-2">
+						<div class="min-w-0">
+							<label for="blog-tag" class="mb-1.5 block text-sm font-medium text-slate-700">タグ</label>
+							<select id="blog-tag" class="min-h-12 w-full rounded-md border border-slate-400 bg-white px-3 text-base text-slate-900">
+								<option value="">すべてのタグ</option>
+								{tags.map((tag) => <option value={tag}>{tag}</option>)}
+							</select>
+						</div>
+						<div class="min-w-0">
+							<label for="blog-sort" class="mb-1.5 block text-sm font-medium text-slate-700">執筆日時</label>
+							<select id="blog-sort" class="min-h-12 w-full rounded-md border border-slate-400 bg-white px-3 text-base text-slate-900">
+								<option value="newest">新しい順</option>
+								<option value="oldest">古い順</option>
+							</select>
+						</div>
+					</div>
+				</search>
+
+				<p id="blog-results" role="status" class="my-4 text-sm text-slate-600">{posts.length}件</p>
+				<section id="blog-empty" hidden>
+					<p>該当する記事がありません。</p>
+					<a href={blogPath} class="mt-2 inline-block text-slate-700 underline underline-offset-4">絞り込みを解除</a>
+				</section>
+
+				<ul id="blog-posts" role="list" class="divide-y divide-slate-200 border-y border-slate-200">
+					{posts.map(({ entry, slug, date }) => (
+						<li data-date={date} data-id={entry.id} data-tags={JSON.stringify(entry.data.tags)}>
+							<article class="grid gap-2 py-6 sm:grid-cols-[6.5rem_minmax(0,1fr)] sm:gap-5">
+								<time datetime={entry.data.createdAt} class="text-sm tabular-nums text-slate-600 sm:pt-1">
+									{formatBlogDate(date)}
+								</time>
+								<div class="min-w-0">
+									<h2 class="text-lg font-semibold text-slate-900 [overflow-wrap:anywhere] sm:text-xl">
+										<a class="hover:underline hover:underline-offset-4" href={blogPostPath(slug)}>{entry.data.title}</a>
+									</h2>
+									<p class="mt-2 max-w-[65ch] leading-7 text-slate-600">{entry.data.description}</p>
+									<BlogTags tags={entry.data.tags} />
+								</div>
+							</article>
+						</li>
+					))}
+				</ul>
+			</div>
+		) : (
+			<p class="mt-12 border-y border-slate-200 py-6 text-slate-600">公開中の記事はありません。</p>
+		)}
+	</main>
+</Layout>
+
+<script>
+	const search = document.querySelector<HTMLElement>("#blog-search");
+	const tagSelect = search?.querySelector<HTMLSelectElement>("#blog-tag");
+	const sortSelect = search?.querySelector<HTMLSelectElement>("#blog-sort");
+	const results = document.querySelector("#blog-results");
+	const empty = document.querySelector<HTMLElement>("#blog-empty");
+	const list = document.querySelector<HTMLUListElement>("#blog-posts");
+
+	if (search && tagSelect && sortSelect && results && empty && list) {
+		const rows = [...list.querySelectorAll<HTMLLIElement>(":scope > li")].map((node) => ({
+			node,
+			date: Number(node.dataset.date),
+			id: node.dataset.id ?? "",
+			tags: JSON.parse(node.dataset.tags ?? "[]") as string[],
+		}));
+		const tags = new Set([...tagSelect.options].map(({ value }) => value));
+		let currentOrder = "newest";
+
+		const updateResults = () => {
+			const params = new URLSearchParams(location.search);
+			const tag = params.get("tag") ?? "";
+			tagSelect.value = tags.has(tag) ? tag : "";
+			const oldest = params.get("sort") === "oldest";
+			sortSelect.value = oldest ? "oldest" : "newest";
+
+			if (sortSelect.value !== currentOrder) {
+				rows.sort((a, b) => (oldest ? a.date - b.date : b.date - a.date) || a.id.localeCompare(b.id, "en"));
+				for (const { node } of rows) {
+					if (typeof list.moveBefore === "function") list.moveBefore(node, null);
+					else list.append(node);
+				}
+				currentOrder = sortSelect.value;
+			}
+
+			let count = 0;
+			for (const { node, tags } of rows) {
+				node.hidden = tagSelect.value !== "" && !tags.includes(tagSelect.value);
+				if (!node.hidden) count++;
+			}
+
+			empty.hidden = count > 0;
+			list.hidden = count === 0;
+			results.textContent = `${count}件（${oldest ? "古い順" : "新しい順"}）`;
+		};
+
+		const applySelection = () => {
+			const url = new URL(location.href);
+			if (tagSelect.value) url.searchParams.set("tag", tagSelect.value);
+			else url.searchParams.delete("tag");
+			if (sortSelect.value === "oldest") url.searchParams.set("sort", "oldest");
+			else url.searchParams.delete("sort");
+			if (url.href !== location.href) history.pushState(null, "", url);
+			updateResults();
+		};
+		tagSelect.addEventListener("change", applySelection);
+		sortSelect.addEventListener("change", applySelection);
+		window.addEventListener("popstate", updateResults);
+		updateResults();
+		search.hidden = false;
+	}
+</script>

@@ -1,0 +1,21 @@
+---
+import { blogTagPath } from "../../data/blog-urls";
+
+interface Props {
+	tags: string[];
+}
+
+const { tags } = Astro.props;
+---
+
+{tags.length > 0 && (
+	<ul role="list" aria-label="記事のタグ" class="mt-3 flex flex-wrap gap-2">
+		{tags.map((tag) => (
+			<li>
+				<a href={blogTagPath(tag)} class="block rounded-full border border-slate-200 px-2.5 py-0.5 text-sm text-slate-600 hover:border-slate-400 hover:text-slate-900">
+					{tag}
+				</a>
+			</li>
+		))}
+	</ul>
+)}

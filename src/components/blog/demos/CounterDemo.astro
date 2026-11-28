@@ -1,0 +1,50 @@
+<blog-counter>
+	<button type="button" disabled>カウントを増やす</button>
+	<output>0</output>
+</blog-counter>
+
+<script>
+	for (const demo of document.querySelectorAll("blog-counter")) {
+		const button = demo.querySelector("button");
+		const output = demo.querySelector("output");
+		if (!button || !output) continue;
+
+		let count = 0;
+		button.addEventListener("click", () => {
+			output.value = String(++count);
+		});
+		button.disabled = false;
+	}
+</script>
+
+<style>
+	blog-counter {
+		display: flex;
+		align-items: center;
+		gap: 1.25rem;
+		padding: 1rem;
+		border: 1px solid #cbd5e1;
+		border-inline-start: 3px solid #0f766e;
+		border-radius: 0.5rem;
+		background: #f8fafc;
+	}
+
+	button {
+		min-block-size: 3rem;
+		padding-inline: 1rem;
+		border-radius: 0.4rem;
+		background: #134e4a;
+		color: white;
+		cursor: pointer;
+	}
+
+	button:disabled {
+		opacity: 0.6;
+		cursor: default;
+	}
+
+	output {
+		font-weight: 650;
+		font-variant-numeric: tabular-nums;
+	}
+</style>
