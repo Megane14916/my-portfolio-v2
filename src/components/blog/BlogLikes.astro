@@ -26,9 +26,28 @@ const { slug } = Astro.props;
 <script>
 	import { onPageLoad } from "../../scripts/page-lifecycle";
 
-	onPageLoad((signal) => {
-		type Method = "GET" | "PUT" | "DELETE";
+	type Method = "GET" | "PUT" | "DELETE";
+	const pendingUpdates = new Map<string, Promise<Response>>();
 
+	async function requestLikes(endpoint: string, method: Method, signal: AbortSignal) {
+		const options = { method, credentials: "same-origin" } as const;
+		if (method === "GET") {
+			// A returning page must read after the previous page's update has settled.
+			await pendingUpdates.get(endpoint)?.catch(() => {});
+			signal.throwIfAborted();
+			return fetch(endpoint, { ...options, signal });
+		}
+
+		const request = fetch(endpoint, options);
+		pendingUpdates.set(endpoint, request);
+		try {
+			return await request;
+		} finally {
+			if (pendingUpdates.get(endpoint) === request) pendingUpdates.delete(endpoint);
+		}
+	}
+
+	onPageLoad((signal) => {
 		const endpoint = document.querySelector<HTMLElement>("[data-blog-likes]")?.dataset.blogLikes;
 		const likeButton = document.querySelector<HTMLButtonElement>("#blog-like");
 		const retryButton = document.querySelector<HTMLButtonElement>("#blog-like-retry");
@@ -42,7 +61,7 @@ const { slug } = Astro.props;
 			const heart = likeButton.querySelector("span");
 
 			const update = async (method: Method) => {
-				if (pending) return;
+				if (pending || signal.aborted) return;
 				pending = true;
 				retryMethod = method;
 				const restoreFocus = document.activeElement === likeButton || document.activeElement === retryButton;
@@ -50,7 +69,8 @@ const { slug } = Astro.props;
 				retryButton.disabled = true;
 
 				try {
-					const response = await fetch(endpoint, { method, credentials: "same-origin", signal });
+					const response = await requestLikes(endpoint, method, signal);
+					if (signal.aborted) return;
 					if (response.status === 409) {
 						retryMethod = "GET";
 						status.textContent = "いいねを押すには Cookie を有効にして、再試行してください。";
@@ -73,9 +93,11 @@ const { slug } = Astro.props;
 					retryButton.hidden = false;
 				} finally {
 					pending = false;
-					retryButton.disabled = false;
-					if (!signal.aborted && restoreFocus && document.activeElement === document.body) {
-						(retryButton.hidden ? likeButton : retryButton).focus();
+					if (!signal.aborted) {
+						retryButton.disabled = false;
+						if (restoreFocus && document.activeElement === document.body) {
+							(retryButton.hidden ? likeButton : retryButton).focus();
+						}
 					}
 				}
 			};
