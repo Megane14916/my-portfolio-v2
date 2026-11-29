@@ -19,9 +19,10 @@ const {
 	article,
 } = Astro.props;
 
+const duration = "150ms";
 const contentAnimation = {
-	old: { name: "page-content-exit", duration: "300ms", easing: "ease-in", fillMode: "both" },
-	new: { name: "page-content-enter", duration: "300ms", easing: "ease-out", fillMode: "both" },
+	old: { name: "page-content-exit", duration, easing: "ease-in", fillMode: "both" },
+	new: { name: "page-content-enter", duration, easing: "ease-out", fillMode: "both" },
 };
 ---
 
@@ -62,3 +63,18 @@ const contentAnimation = {
 		</div>
 	</body>
 </html>
+
+<script>
+	import type { TransitionBeforeSwapEvent } from "astro:transitions/client";
+
+	document.addEventListener("astro:before-swap", (event) => {
+		const { from, to, viewTransition } = event as TransitionBeforeSwapEvent;
+		const fromPath = from.pathname.replace(/\/$/, "");
+		const toPath = to.pathname.replace(/\/$/, "");
+		if (fromPath !== toPath) return;
+
+		// Skipping a native transition rejects its ready promise.
+		void viewTransition.ready.catch(() => {});
+		viewTransition.skipTransition();
+	});
+</script>
