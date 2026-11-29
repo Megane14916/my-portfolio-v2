@@ -52,6 +52,7 @@ const books = defineCollection({
 		title: z.string(),
 		author: z.string(),
 		readAt: z.iso.date().optional(),
+		order: z.number().int().positive().optional(),
 	}),
 });
 

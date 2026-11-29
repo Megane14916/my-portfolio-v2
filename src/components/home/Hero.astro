@@ -74,10 +74,11 @@ const { profile, socials, aboutHref } = Astro.props;
 	}
 
 	.hero-intro {
-		max-inline-size: 31em;
+		max-inline-size: 25em;
 		margin-block-start: 1.15rem;
 		font-size: clamp(1rem, 0.9rem + 0.3vw, 1.1875rem);
 		line-height: 1.95;
+		text-wrap: pretty;
 	}
 
 	.hero-actions,
@@ -130,6 +131,11 @@ const { profile, socials, aboutHref } = Astro.props;
 	}
 
 	@media (max-width: 40rem) {
+		.home-hero {
+			min-block-size: clamp(27rem, 61dvh, 34rem);
+			padding-block: 3rem;
+		}
+
 		.hero-actions {
 			align-items: flex-start;
 			flex-direction: column;

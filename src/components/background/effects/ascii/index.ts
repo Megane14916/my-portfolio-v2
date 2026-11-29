@@ -8,7 +8,7 @@ export default function createAsciiEffect(onError: BackgroundErrorHandler) {
 	return createCanvasEffect(({ context, width, height, seconds }) => {
 		const mobile = width < 680;
 		const scroll = 1 - Math.exp(-Math.max(0, window.scrollY) / 680);
-		const size = Math.min(width * (mobile ? 0.18 : 0.135), height * 0.24, 192);
+		const size = Math.min(width * (mobile ? 0.165 : 0.121), height * 0.21, 160);
 		const cell = mobile ? [9, 13] as const : [8, 11] as const;
 		const opacity = mobile ? 0.35 : 0.74;
 
@@ -19,8 +19,8 @@ export default function createAsciiEffect(onError: BackgroundErrorHandler) {
 
 		drawAsciiShape(context, {
 			intersect: intersectCube,
-			centerX: width * (mobile ? 0.87 : 0.78) - scroll * size * 0.38,
-			centerY: height * (mobile ? 0.22 : 0.31) - scroll * size * 0.4,
+			centerX: width * (mobile ? 0.81 : 0.79) - scroll * size * 0.38,
+			centerY: height * (mobile ? 0.19 : 0.3) - scroll * size * 0.4,
 			radius: size,
 			extent: 1.29,
 			angleX: -0.37 + seconds * 0.13 + scroll * 0.3,

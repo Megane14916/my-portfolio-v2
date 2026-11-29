@@ -2,16 +2,19 @@
 	{
 		"id": "grokking-web-application-security",
 		"title": "実践理解！Webアプリケーションセキュリティ",
-		"author": "Malcolm McDonald"
+		"author": "Malcolm McDonald",
+		"order": 1
 	},
 	{
 		"id": "web-technology-introduction",
 		"title": "プロになるためのWeb技術入門",
-		"author": "小森裕介"
+		"author": "小森裕介",
+		"order": 2
 	},
 	{
 		"id": "typescript-react-nextjs",
 		"title": "TypeScriptとReact/Next.jsでつくる 実践Webアプリケーション開発",
-		"author": "手島拓也、吉田健人、高林佳稀"
+		"author": "手島拓也、吉田健人、高林佳稀",
+		"order": 3
 	}
 ]

@@ -54,6 +54,20 @@ const { title, variant = "white", size = "medium", href, mock } = Astro.props;
 		color: white;
 	}
 
+	.dashboard-card[data-size="small"] {
+		padding-block: clamp(0.95rem, 1.8vw, 1.3rem);
+	}
+
+	@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+		.dashboard-card {
+			transition: box-shadow 170ms ease;
+		}
+
+		.dashboard-card:hover {
+			box-shadow: 0 5px 15px #183f7b1c;
+		}
+	}
+
 	.card-heading {
 		display: flex;
 		align-items: baseline;

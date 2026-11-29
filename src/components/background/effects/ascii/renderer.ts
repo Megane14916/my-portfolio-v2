@@ -42,7 +42,7 @@ export function drawAsciiShape(
 		];
 	};
 	const direction = toLocal(0, 0, -1);
-	const light = toLocal(-0.48, -0.6, 0.64);
+	const light = toLocal(-0.37, -0.04, 0.93);
 	const bound = radius * extent;
 	const firstColumn = Math.max(0, Math.floor((centerX - bound) / cellWidth));
 	const lastColumn = Math.min(Math.ceil(width / cellWidth), Math.ceil((centerX + bound) / cellWidth));
