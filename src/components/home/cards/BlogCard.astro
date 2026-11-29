@@ -1,0 +1,25 @@
+---
+import { formatBlogDate } from "../../../data/blog";
+import { blogPostPath } from "../../../data/blog-urls";
+import type { getHomePosts } from "../../../lib/home/get-home-posts";
+
+interface Props {
+	items: Awaited<ReturnType<typeof getHomePosts>>;
+}
+
+const { items } = Astro.props;
+---
+
+<ul class="card-list">
+	{items.map(({ entry, slug, date }) => (
+		<li class="card-entry">
+			<time class="card-meta" datetime={entry.data.createdAt}>{formatBlogDate(date)}</time>
+			<a class="card-title card-link" href={blogPostPath(slug)}>{entry.data.title}</a>
+			{entry.data.tags.length > 0 && (
+				<ul class="card-tags" aria-label="タグ">
+					{entry.data.tags.map((tag) => <li>{tag}</li>)}
+				</ul>
+			)}
+		</li>
+	))}
+</ul>

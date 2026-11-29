@@ -1,0 +1,35 @@
+---
+import { formatBlogDate } from "../../../data/blog";
+import type { MockCommit } from "../../../data/home/mock-commits";
+
+interface Props {
+	items: readonly MockCommit[];
+}
+
+const { items } = Astro.props;
+---
+
+<ul class="card-list">
+	{items.map(({ repository, message, time }) => (
+		<li class="card-entry">
+			<div class="commit-meta card-meta">
+				<span>{repository}</span>
+				<time datetime={time}>{formatBlogDate(Date.parse(time))}</time>
+			</div>
+			<p class="card-title">{message}</p>
+		</li>
+	))}
+</ul>
+
+<style>
+	.commit-meta {
+		display: flex;
+		justify-content: space-between;
+		flex-wrap: wrap;
+		column-gap: 0.5rem;
+	}
+
+	.commit-meta span {
+		font-family: ui-monospace, monospace;
+	}
+</style>

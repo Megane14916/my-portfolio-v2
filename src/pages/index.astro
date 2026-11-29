@@ -1,36 +1,38 @@
 ---
-import { getCollection } from "astro:content";
-
 import Dashboard from "../components/home/Dashboard.astro";
-import DashboardCard from "../components/home/DashboardCard.astro";
 import Hero from "../components/home/Hero.astro";
+import { mockCommits } from "../data/home/mock-commits";
+import { mockGames } from "../data/home/mock-games";
+import { mockTracks } from "../data/home/mock-tracks";
 import { dashboardNavigation, homeSocials } from "../data/home/navigation";
 import { siteNavigation } from "../data/navigation";
 import { profile } from "../data/profile";
 import Layout from "../layouts/Layout.astro";
+import { getHomeBooks } from "../lib/home/get-home-books";
+import { getHomePosts } from "../lib/home/get-home-posts";
+import { getHomeProjects } from "../lib/home/get-home-projects";
+import { getHomeSkills } from "../lib/home/get-home-skills";
 
-const works = await getCollection("works");
-const featuredWorks = works
-	.filter((work) => work.data.featured)
-	.sort((a, b) => b.data.start.getTime() - a.data.start.getTime())
-	.slice(0, 3);
+const [books, projects, posts] = await Promise.all([
+	getHomeBooks(),
+	getHomeProjects(),
+	getHomePosts(),
+]);
 ---
 
 <Layout title={profile.name} description={profile.introduction}>
 	<main class="home-main">
 		<Hero profile={profile} socials={homeSocials} aboutHref={siteNavigation[0].href} />
-		<Dashboard>
-			<DashboardCard title="Projects" variant="outline" size="large" href="/works/">
-				<ul>
-					{featuredWorks.map(({ data }) => <li><a href={`/works/${data.slug}/`}>{data.title}</a></li>)}
-				</ul>
-			</DashboardCard>
-			<DashboardCard title="Navigation" size="small">
-				<ul>
-					{dashboardNavigation.map(({ label, href }) => <li><a href={href}>{label}</a></li>)}
-				</ul>
-			</DashboardCard>
-		</Dashboard>
+		<Dashboard
+			books={books}
+			projects={projects}
+			posts={posts}
+			skills={getHomeSkills()}
+			games={mockGames}
+			commits={mockCommits}
+			tracks={mockTracks}
+			navigation={dashboardNavigation}
+		/>
 	</main>
 </Layout>
 

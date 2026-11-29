@@ -84,4 +84,54 @@ const { title, variant = "white", size = "medium", href, mock } = Astro.props;
 		text-decoration: underline;
 		text-underline-offset: 0.22em;
 	}
+
+	.dashboard-card :global(.card-entry + .card-entry) {
+		margin-block-start: 0.65rem;
+		padding-block-start: 0.65rem;
+		border-block-start: 1px solid var(--card-line);
+	}
+
+	.dashboard-card :global(.card-title) {
+		display: block;
+		overflow-wrap: anywhere;
+		font-size: 0.9375rem;
+		font-weight: 660;
+		line-height: 1.5;
+	}
+
+	.dashboard-card :global(.card-meta) {
+		color: var(--card-muted);
+		overflow-wrap: anywhere;
+		font-size: 0.8125rem;
+		line-height: 1.5;
+	}
+
+	.dashboard-card :global(.card-title + .card-meta) {
+		margin-block-start: 0.2rem;
+	}
+
+	.dashboard-card :global(.card-link:hover) {
+		color: var(--card-accent);
+		text-decoration: underline;
+		text-underline-offset: 0.18em;
+	}
+
+	.dashboard-card :global(.card-tags) {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.25rem 0.35rem;
+	}
+
+	.dashboard-card :global(.card-entry .card-tags) {
+		margin-block-start: 0.55rem;
+	}
+
+	.dashboard-card :global(.card-tags li) {
+		padding: 0.13rem 0.42rem;
+		border-radius: 0.22rem;
+		background: var(--home-soft);
+		color: #25487e;
+		font-size: 0.6875rem;
+		line-height: 1.4;
+	}
 </style>

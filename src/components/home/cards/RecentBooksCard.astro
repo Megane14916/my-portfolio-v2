@@ -1,0 +1,20 @@
+---
+import type { CollectionEntry } from "astro:content";
+
+interface Props {
+	items: CollectionEntry<"books">[];
+}
+
+const { items } = Astro.props;
+---
+
+{items.length ? (
+	<ul class="card-list">
+		{items.map(({ data }) => (
+			<li class="card-entry">
+				<p class="card-title">{data.title}</p>
+				<p class="card-meta">{data.author}</p>
+			</li>
+		))}
+	</ul>
+) : <p class="card-meta">公開している読書記録はまだありません。</p>}

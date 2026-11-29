@@ -1,7 +1,63 @@
+---
+import type { CollectionEntry } from "astro:content";
+
+import { blogPath } from "../../data/blog-urls";
+import type { MockCommit } from "../../data/home/mock-commits";
+import type { MockRecentGame } from "../../data/home/mock-games";
+import type { MockTrack } from "../../data/home/mock-tracks";
+import type { Skill } from "../../data/skills";
+import type { getHomePosts } from "../../lib/home/get-home-posts";
+import DashboardCard from "./DashboardCard.astro";
+import BlogCard from "./cards/BlogCard.astro";
+import NavigationCard from "./cards/NavigationCard.astro";
+import ProjectsCard from "./cards/ProjectsCard.astro";
+import RecentBooksCard from "./cards/RecentBooksCard.astro";
+import RecentCommitsCard from "./cards/RecentCommitsCard.astro";
+import RecentGamesCard from "./cards/RecentGamesCard.astro";
+import RecentTracksCard from "./cards/RecentTracksCard.astro";
+import SkillsCard from "./cards/SkillsCard.astro";
+
+interface Props {
+	books: CollectionEntry<"books">[];
+	projects: CollectionEntry<"works">[];
+	posts: Awaited<ReturnType<typeof getHomePosts>>;
+	skills: Skill[];
+	games: readonly MockRecentGame[];
+	commits: readonly MockCommit[];
+	tracks: readonly MockTrack[];
+	navigation: readonly { label: string; href: string }[];
+}
+
+const { books, projects, posts, skills, games, commits, tracks, navigation } = Astro.props;
+---
+
 <section class="dashboard" aria-labelledby="dashboard-title">
 	<h2 id="dashboard-title">Dashboard</h2>
 	<div class="dashboard-masonry">
-		<slot />
+		<DashboardCard title="Projects" variant="outline" size="large" href="/works/">
+			<ProjectsCard items={projects} />
+		</DashboardCard>
+		<DashboardCard title="Recently Read">
+			<RecentBooksCard items={books} />
+		</DashboardCard>
+		<DashboardCard title="Nintendo Switch" variant="blue" size="large" mock>
+			<RecentGamesCard items={games} />
+		</DashboardCard>
+		<DashboardCard title="Recent Commits" variant="black" size="large" mock>
+			<RecentCommitsCard items={commits} />
+		</DashboardCard>
+		<DashboardCard title="Skills" size="small">
+			<SkillsCard items={skills} />
+		</DashboardCard>
+		<DashboardCard title="Blog" variant="outline" href={blogPath}>
+			<BlogCard items={posts} />
+		</DashboardCard>
+		<DashboardCard title="Recently Played Music" mock>
+			<RecentTracksCard items={tracks} />
+		</DashboardCard>
+		<DashboardCard title="Navigation" size="small">
+			<NavigationCard items={navigation} />
+		</DashboardCard>
 	</div>
 </section>
 

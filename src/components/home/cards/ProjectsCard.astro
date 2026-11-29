@@ -1,0 +1,31 @@
+---
+import type { CollectionEntry } from "astro:content";
+
+import { getSkillName } from "../../../data/content";
+
+interface Props {
+	items: CollectionEntry<"works">[];
+}
+
+const { items } = Astro.props;
+---
+
+<ul class="card-list">
+	{items.map(({ data }) => (
+		<li class="card-entry">
+			<a class="card-title card-link" href={`/works/${data.slug}/`}>{data.title}</a>
+			<p class="card-meta project-description">{data.description}</p>
+			{data.skills.length > 0 && (
+				<ul class="card-tags" aria-label="使用技術">
+					{data.skills.map((skill) => <li>{getSkillName(skill)}</li>)}
+				</ul>
+			)}
+		</li>
+	))}
+</ul>
+
+<style>
+	.project-description {
+		line-height: 1.65;
+	}
+</style>
