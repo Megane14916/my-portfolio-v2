@@ -8,7 +8,7 @@ export const effects = {
 	metaballs: () => import("./effects/metaballs"),
 } satisfies Record<string, BackgroundLoader>;
 
-export const defaultEffect: keyof typeof effects = "metaballs";
+export const defaultEffect: keyof typeof effects = "ascii";
 
 export function getEffect(name: string): BackgroundLoader | undefined {
 	if (Object.hasOwn(effects, name)) return effects[name as keyof typeof effects];
