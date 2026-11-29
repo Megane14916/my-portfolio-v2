@@ -67,11 +67,26 @@ const contentAnimation = {
 <script>
 	import type { TransitionBeforeSwapEvent } from "astro:transitions/client";
 
+	const pagePath = (url: URL | Location) => url.pathname.replace(/\/$/, "");
+
+	document.addEventListener("click", (event) => {
+		if (event.defaultPrevented || event.button !== 0 || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+
+		const link = event.target instanceof Element ? event.target.closest("a[href]") : null;
+		if (!(link instanceof HTMLAnchorElement) || (link.target && link.target !== "_self")) return;
+		if (link.hasAttribute("download") || link.hasAttribute("data-astro-reload")) return;
+
+		const to = new URL(link.href);
+		if (to.origin !== location.origin || to.search !== location.search || to.hash || location.hash) return;
+		if (pagePath(to) !== pagePath(location)) return;
+
+		event.preventDefault();
+		window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+	}, { capture: true });
+
 	document.addEventListener("astro:before-swap", (event) => {
 		const { from, to, viewTransition } = event as TransitionBeforeSwapEvent;
-		const fromPath = from.pathname.replace(/\/$/, "");
-		const toPath = to.pathname.replace(/\/$/, "");
-		if (fromPath !== toPath) return;
+		if (pagePath(from) !== pagePath(to)) return;
 
 		// Skipping a native transition rejects its ready promise.
 		void viewTransition.ready.catch(() => {});

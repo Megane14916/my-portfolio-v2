@@ -1,0 +1,12 @@
+/
+  Cache-Control: public, max-age=60, must-revalidate
+/about/
+  Cache-Control: public, max-age=60, must-revalidate
+/works/
+  Cache-Control: public, max-age=60, must-revalidate
+/works/:slug/
+  Cache-Control: public, max-age=60, must-revalidate
+/blog/
+  Cache-Control: public, max-age=60, must-revalidate
+/blog/:slug/
+  Cache-Control: public, max-age=60, must-revalidate

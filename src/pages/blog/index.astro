@@ -43,7 +43,7 @@ const tags = [...new Set(posts.flatMap(({ entry }) => entry.data.tags))].sort(
 				<p id="blog-results" role="status" class="my-4 text-sm text-slate-600">{posts.length}件</p>
 				<section id="blog-empty" hidden>
 					<p>該当する記事がありません。</p>
-					<a href={blogPath} class="mt-2 inline-block text-slate-700 underline underline-offset-4">絞り込みを解除</a>
+					<a href={blogPath} data-astro-prefetch="false" class="mt-2 inline-block text-slate-700 underline underline-offset-4">絞り込みを解除</a>
 				</section>
 
 				<ul id="blog-posts" role="list" class="divide-y divide-slate-200 border-y border-slate-200">
@@ -58,7 +58,7 @@ const tags = [...new Set(posts.flatMap(({ entry }) => entry.data.tags))].sort(
 									<a class="hover:underline hover:underline-offset-4" href={blogPostPath(slug)} data-astro-prefetch="viewport">{entry.data.title}</a>
 									</h2>
 									<p class="mt-2 max-w-[65ch] leading-7 text-slate-600">{entry.data.description}</p>
-									<BlogTags tags={entry.data.tags} />
+									<BlogTags tags={entry.data.tags} samePage />
 								</div>
 							</article>
 						</li>
@@ -72,8 +72,24 @@ const tags = [...new Set(posts.flatMap(({ entry }) => entry.data.tags))].sort(
 </Layout>
 
 <script>
-	import { navigate } from "astro:transitions/client";
+	import { navigate, type TransitionBeforePreparationEvent, type TransitionBeforeSwapEvent } from "astro:transitions/client";
+	import { blogPath } from "../../data/blog-urls";
 	import { onPageLoad } from "../../scripts/page-lifecycle";
+
+	const isBlogIndex = (url: URL) => url.pathname === blogPath || `${url.pathname}/` === blogPath;
+	const changesFilters = ({ from, to }: Pick<TransitionBeforePreparationEvent, "from" | "to">) =>
+		isBlogIndex(from) && isBlogIndex(to) && from.search !== to.search;
+
+	// Keep Astro's history and lifecycle events for local filter changes.
+	document.addEventListener("astro:before-preparation", (event) => {
+		const preparation = event as TransitionBeforePreparationEvent;
+		if (changesFilters(preparation)) preparation.loader = async () => {};
+	});
+
+	document.addEventListener("astro:before-swap", (event) => {
+		const swap = event as TransitionBeforeSwapEvent;
+		if (changesFilters(swap)) swap.swap = () => {};
+	});
 
 	onPageLoad((signal) => {
 		const search = document.querySelector<HTMLElement>("#blog-search");
@@ -91,7 +107,7 @@ const tags = [...new Set(posts.flatMap(({ entry }) => entry.data.tags))].sort(
 				tags: JSON.parse(node.dataset.tags ?? "[]") as string[],
 			}));
 			const tags = new Set([...tagSelect.options].map(({ value }) => value));
-			let currentOrder = "newest";
+			let currentOrder: string | undefined;
 
 			const updateResults = (query = location.search) => {
 				const params = new URLSearchParams(query);
