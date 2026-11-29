@@ -1,0 +1,138 @@
+---
+import avatar from "../../assets/home/avatar.png";
+
+interface Props {
+	profile: {
+		name: string;
+		role: string;
+		description: string;
+		email?: string;
+	};
+	socials: readonly { label: string; href: string; external: boolean }[];
+	aboutHref: string;
+}
+
+const { profile, socials, aboutHref } = Astro.props;
+---
+
+<section class="home-hero" aria-labelledby="home-title">
+	<div class="hero-copy">
+		<img class="hero-avatar" src={avatar.src} width="88" height="88" alt="" />
+		<h1 id="home-title">{profile.name}</h1>
+		<p class="hero-role">{profile.role}</p>
+		<p class="hero-intro">{profile.description}</p>
+		<div class="hero-actions" id="contact">
+			<a class="hero-about" href={aboutHref}>About を見る</a>
+			<nav class="hero-contact" aria-label="連絡先">
+				{socials.map(({ label, href, external }) => (
+					<a href={href} target={external ? "_blank" : undefined} rel={external ? "noreferrer" : undefined}>{label}</a>
+				))}
+				{profile.email && <a href={`mailto:${profile.email}`}>Email</a>}
+			</nav>
+		</div>
+	</div>
+</section>
+
+<style>
+	.home-hero {
+		display: grid;
+		align-items: center;
+		min-block-size: clamp(29rem, 67dvh, 43rem);
+		padding-block: clamp(3rem, 7dvh, 6rem);
+	}
+
+	.hero-copy {
+		inline-size: min(100%, 65%);
+	}
+
+	.hero-avatar {
+		display: block;
+		inline-size: clamp(3.75rem, 6vw, 5.5rem);
+		block-size: auto;
+		aspect-ratio: 1;
+		object-fit: cover;
+		border: 1px solid var(--home-border);
+		border-radius: 26%;
+		background: var(--home-soft);
+	}
+
+	h1 {
+		margin-block-start: 1.3rem;
+		font-size: clamp(2.625rem, 1.5rem + 6vw, 6.5rem);
+		font-weight: 850;
+		letter-spacing: -0.07em;
+		line-height: 1.04;
+		overflow-wrap: anywhere;
+	}
+
+	.hero-role {
+		margin-block-start: 0.65rem;
+		color: var(--home-blue);
+		font-size: clamp(1.125rem, 0.9rem + 1.2vw, 1.875rem);
+		font-weight: 720;
+		letter-spacing: -0.02em;
+	}
+
+	.hero-intro {
+		max-inline-size: 31em;
+		margin-block-start: 1.15rem;
+		font-size: clamp(1rem, 0.9rem + 0.3vw, 1.1875rem);
+		line-height: 1.95;
+	}
+
+	.hero-actions,
+	.hero-contact {
+		display: flex;
+		align-items: center;
+		flex-wrap: wrap;
+		gap: 1rem 1.35rem;
+	}
+
+	.hero-actions {
+		margin-block-start: 1.75rem;
+		scroll-margin-block: 2rem;
+	}
+
+	.hero-about {
+		display: inline-flex;
+		align-items: center;
+		min-block-size: 3rem;
+		padding-inline: 1.15rem;
+		border-radius: 0.35rem;
+		background: var(--home-blue);
+		color: white;
+		font-size: 0.9375rem;
+		font-weight: 700;
+	}
+
+	.hero-about:hover {
+		background: #0046c9;
+	}
+
+	.hero-contact a {
+		padding-block: 0.55rem;
+		font-size: 0.9375rem;
+		font-weight: 650;
+		text-decoration: underline;
+		text-decoration-color: var(--home-border);
+		text-underline-offset: 0.3em;
+	}
+
+	.hero-contact a:hover {
+		color: var(--home-blue);
+		text-decoration-color: currentColor;
+	}
+
+	@media (max-width: 48rem) {
+		.hero-copy {
+			inline-size: 100%;
+		}
+	}
+
+	@media (max-width: 40rem) {
+		.hero-actions {
+			align-items: flex-start;
+			flex-direction: column;
+		}
+	}
+</style>

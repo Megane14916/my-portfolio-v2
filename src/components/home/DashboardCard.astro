@@ -1,0 +1,87 @@
+---
+interface Props {
+	title: string;
+	variant?: "blue" | "outline" | "black" | "white";
+	size?: "small" | "medium" | "large";
+	href?: string;
+	mock?: boolean;
+}
+
+const { title, variant = "white", size = "medium", href, mock } = Astro.props;
+---
+
+<article class="dashboard-card" data-variant={variant} data-size={size}>
+	<header class="card-heading">
+		<h3>{title}</h3>
+		{mock && <span class="card-mock">モック</span>}
+		{href && <a class="card-action" href={href} aria-label={`${title} の一覧を見る`}>一覧へ</a>}
+	</header>
+	<slot />
+</article>
+
+<style>
+	.dashboard-card {
+		--card-muted: var(--home-muted);
+		--card-line: var(--home-border);
+		--card-accent: var(--home-blue);
+		inline-size: 100%;
+		padding: clamp(1rem, 2vw, 1.55rem);
+		border: 1px solid var(--card-line);
+		border-radius: 0.625rem;
+		background: var(--home-white);
+		color: var(--home-ink);
+	}
+
+	.dashboard-card[data-variant="outline"] {
+		border-color: var(--home-blue);
+	}
+
+	.dashboard-card[data-variant="blue"] {
+		--card-muted: #e1ecff;
+		--card-line: #ffffff55;
+		--card-accent: white;
+		border-color: var(--home-blue);
+		background: var(--home-blue);
+		color: white;
+	}
+
+	.dashboard-card[data-variant="black"] {
+		--card-muted: #c1cbe1;
+		--card-line: #ffffff35;
+		--card-accent: #91b7ff;
+		border-color: var(--home-ink);
+		background: var(--home-ink);
+		color: white;
+	}
+
+	.card-heading {
+		display: flex;
+		align-items: baseline;
+		justify-content: space-between;
+		flex-wrap: wrap;
+		gap: 0.3rem 0.65rem;
+		margin-block-end: 1rem;
+	}
+
+	h3 {
+		font-size: clamp(1.2rem, 1.05rem + 0.65vw, 1.45rem);
+		font-weight: 760;
+		letter-spacing: -0.035em;
+		line-height: 1.2;
+	}
+
+	.card-mock {
+		padding: 0.15rem 0.42rem;
+		border: 1px solid var(--card-line);
+		border-radius: 0.25rem;
+		color: var(--card-muted);
+		font-size: 0.6875rem;
+	}
+
+	.card-action {
+		color: var(--card-accent);
+		font-size: 0.8125rem;
+		text-decoration: underline;
+		text-underline-offset: 0.22em;
+	}
+</style>

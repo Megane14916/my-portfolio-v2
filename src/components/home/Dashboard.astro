@@ -1,0 +1,44 @@
+<section class="dashboard" aria-labelledby="dashboard-title">
+	<h2 id="dashboard-title">Dashboard</h2>
+	<div class="dashboard-masonry">
+		<slot />
+	</div>
+</section>
+
+<style>
+	.dashboard {
+		--card-gap: clamp(0.9rem, 2vw, 1.35rem);
+		border-block-start: 1px solid var(--home-border);
+		padding-block: clamp(1.6rem, 4vw, 2.75rem) clamp(3.25rem, 7vw, 6rem);
+	}
+
+	h2 {
+		margin-block-end: 1.5rem;
+		font-size: clamp(1.85rem, 1.4rem + 2vw, 3rem);
+		font-weight: 820;
+		letter-spacing: -0.055em;
+		line-height: 1.15;
+	}
+
+	.dashboard-masonry {
+		columns: 3;
+		column-gap: var(--card-gap);
+	}
+
+	.dashboard-masonry > :global(.dashboard-card) {
+		break-inside: avoid;
+		margin-block-end: var(--card-gap);
+	}
+
+	@media (max-width: 62rem) {
+		.dashboard-masonry {
+			columns: 2;
+		}
+	}
+
+	@media (max-width: 42rem) {
+		.dashboard-masonry {
+			columns: 1;
+		}
+	}
+</style>
