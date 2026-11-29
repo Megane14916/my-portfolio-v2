@@ -33,52 +33,56 @@ const actionClass = "inline-flex min-h-12 items-center gap-2 rounded-md border b
 
 <script>
 	import { blogXPostUrl } from "../../data/blog-urls";
+	import { onPageLoad } from "../../scripts/page-lifecycle";
 
-	const currentUrl = new URL(location.pathname, location.origin).href;
-	const xPost = document.querySelector<HTMLAnchorElement>("#blog-x-post");
-	if (xPost?.dataset.localTitle !== undefined) {
-		xPost.href = blogXPostUrl(xPost.dataset.localTitle, currentUrl);
-	}
+	onPageLoad((signal) => {
+		const currentUrl = new URL(location.pathname, location.origin).href;
+		const xPost = document.querySelector<HTMLAnchorElement>("#blog-x-post");
+		if (xPost?.dataset.localTitle !== undefined) {
+			xPost.href = blogXPostUrl(xPost.dataset.localTitle, currentUrl);
+		}
 
-	const button = document.querySelector<HTMLButtonElement>("#blog-share");
-	const status = document.querySelector("#blog-share-status");
-	const input = document.querySelector<HTMLInputElement>("#blog-share-url");
+		const button = document.querySelector<HTMLButtonElement>("#blog-share");
+		const status = document.querySelector("#blog-share-status");
+		const input = document.querySelector<HTMLInputElement>("#blog-share-url");
 
-	if (button && status && input) {
-		let pending = false;
+		if (button && status && input) {
+			let pending = false;
 
-		const showLink = () => {
-			status.textContent = "リンクをコピーして共有できます。";
-			input.value = currentUrl;
-			input.hidden = false;
-			input.focus();
-			input.select();
-		};
+			const showLink = () => {
+				if (signal.aborted) return;
+				status.textContent = "リンクをコピーして共有できます。";
+				input.value = currentUrl;
+				input.hidden = false;
+				input.focus();
+				input.select();
+			};
 
-		button.addEventListener("click", async () => {
-			if (pending) return;
-			pending = true;
-			status.textContent = "";
-			const data = { title: document.title, url: currentUrl };
-			const useNativeShare = typeof navigator.share === "function" && navigator.canShare?.(data) !== false;
+			button.addEventListener("click", async () => {
+				if (pending) return;
+				pending = true;
+				status.textContent = "";
+				const data = { title: document.title, url: currentUrl };
+				const useNativeShare = typeof navigator.share === "function" && navigator.canShare?.(data) !== false;
 
-			try {
-				if (useNativeShare) {
-					await navigator.share(data);
-				} else if (navigator.clipboard?.writeText) {
-					await navigator.clipboard.writeText(currentUrl);
-					status.textContent = "リンクをコピーしました。";
-				} else {
-					showLink();
+				try {
+					if (useNativeShare) {
+						await navigator.share(data);
+					} else if (navigator.clipboard?.writeText) {
+						await navigator.clipboard.writeText(currentUrl);
+						if (!signal.aborted) status.textContent = "リンクをコピーしました。";
+					} else {
+						showLink();
+					}
+				} catch (error) {
+					if (!useNativeShare || !(error instanceof DOMException && error.name === "AbortError")) {
+						showLink();
+					}
+				} finally {
+					pending = false;
 				}
-			} catch (error) {
-				if (!useNativeShare || !(error instanceof DOMException && error.name === "AbortError")) {
-					showLink();
-				}
-			} finally {
-				pending = false;
-			}
-		});
-		button.hidden = false;
-	}
+			}, { signal });
+			button.hidden = false;
+		}
+	});
 </script>

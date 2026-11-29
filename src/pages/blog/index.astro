@@ -21,7 +21,7 @@ const tags = [...new Set(posts.flatMap(({ entry }) => entry.data.tags))].sort(
 
 		{posts.length ? (
 			<div class="mt-8 sm:mt-10">
-				<search id="blog-search" aria-label="記事の絞り込みと並べ替え" hidden>
+				<search id="blog-search" aria-label="記事の絞り込みと並べ替え" transition:persist="blog-search" hidden>
 					<div class="grid max-w-lg gap-3 sm:grid-cols-2">
 						<div class="min-w-0">
 							<label for="blog-tag" class="mb-1.5 block text-sm font-medium text-slate-700">タグ</label>
@@ -72,63 +72,68 @@ const tags = [...new Set(posts.flatMap(({ entry }) => entry.data.tags))].sort(
 </Layout>
 
 <script>
-	const search = document.querySelector<HTMLElement>("#blog-search");
-	const tagSelect = search?.querySelector<HTMLSelectElement>("#blog-tag");
-	const sortSelect = search?.querySelector<HTMLSelectElement>("#blog-sort");
-	const results = document.querySelector("#blog-results");
-	const empty = document.querySelector<HTMLElement>("#blog-empty");
-	const list = document.querySelector<HTMLUListElement>("#blog-posts");
+	import { navigate } from "astro:transitions/client";
+	import { onPageLoad } from "../../scripts/page-lifecycle";
 
-	if (search && tagSelect && sortSelect && results && empty && list) {
-		const rows = [...list.querySelectorAll<HTMLLIElement>(":scope > li")].map((node) => ({
-			node,
-			date: Number(node.dataset.date),
-			id: node.dataset.id ?? "",
-			tags: JSON.parse(node.dataset.tags ?? "[]") as string[],
-		}));
-		const tags = new Set([...tagSelect.options].map(({ value }) => value));
-		let currentOrder = "newest";
+	onPageLoad((signal) => {
+		const search = document.querySelector<HTMLElement>("#blog-search");
+		const tagSelect = search?.querySelector<HTMLSelectElement>("#blog-tag");
+		const sortSelect = search?.querySelector<HTMLSelectElement>("#blog-sort");
+		const results = document.querySelector("#blog-results");
+		const empty = document.querySelector<HTMLElement>("#blog-empty");
+		const list = document.querySelector<HTMLUListElement>("#blog-posts");
 
-		const updateResults = () => {
-			const params = new URLSearchParams(location.search);
-			const tag = params.get("tag") ?? "";
-			tagSelect.value = tags.has(tag) ? tag : "";
-			const oldest = params.get("sort") === "oldest";
-			sortSelect.value = oldest ? "oldest" : "newest";
+		if (search && tagSelect && sortSelect && results && empty && list) {
+			const rows = [...list.querySelectorAll<HTMLLIElement>(":scope > li")].map((node) => ({
+				node,
+				date: Number(node.dataset.date),
+				id: node.dataset.id ?? "",
+				tags: JSON.parse(node.dataset.tags ?? "[]") as string[],
+			}));
+			const tags = new Set([...tagSelect.options].map(({ value }) => value));
+			let currentOrder = "newest";
 
-			if (sortSelect.value !== currentOrder) {
-				rows.sort((a, b) => (oldest ? a.date - b.date : b.date - a.date) || a.id.localeCompare(b.id, "en"));
-				for (const { node } of rows) {
-					if (typeof list.moveBefore === "function") list.moveBefore(node, null);
-					else list.append(node);
+			const updateResults = (query = location.search) => {
+				const params = new URLSearchParams(query);
+				const tag = params.get("tag") ?? "";
+				tagSelect.value = tags.has(tag) ? tag : "";
+				const oldest = params.get("sort") === "oldest";
+				sortSelect.value = oldest ? "oldest" : "newest";
+
+				if (sortSelect.value !== currentOrder) {
+					rows.sort((a, b) => (oldest ? a.date - b.date : b.date - a.date) || a.id.localeCompare(b.id, "en"));
+					for (const { node } of rows) {
+						if (typeof list.moveBefore === "function") list.moveBefore(node, null);
+						else list.append(node);
+					}
+					currentOrder = sortSelect.value;
 				}
-				currentOrder = sortSelect.value;
-			}
 
-			let count = 0;
-			for (const { node, tags } of rows) {
-				node.hidden = tagSelect.value !== "" && !tags.includes(tagSelect.value);
-				if (!node.hidden) count++;
-			}
+				let count = 0;
+				for (const { node, tags } of rows) {
+					node.hidden = tagSelect.value !== "" && !tags.includes(tagSelect.value);
+					if (!node.hidden) count++;
+				}
 
-			empty.hidden = count > 0;
-			list.hidden = count === 0;
-			results.textContent = `${count}件（${oldest ? "古い順" : "新しい順"}）`;
-		};
+				empty.hidden = count > 0;
+				list.hidden = count === 0;
+				results.textContent = `${count}件（${oldest ? "古い順" : "新しい順"}）`;
+			};
 
-		const applySelection = () => {
-			const url = new URL(location.href);
-			if (tagSelect.value) url.searchParams.set("tag", tagSelect.value);
-			else url.searchParams.delete("tag");
-			if (sortSelect.value === "oldest") url.searchParams.set("sort", "oldest");
-			else url.searchParams.delete("sort");
-			if (url.href !== location.href) history.pushState(null, "", url);
+			const applySelection = () => {
+				const url = new URL(location.href);
+				if (tagSelect.value) url.searchParams.set("tag", tagSelect.value);
+				else url.searchParams.delete("tag");
+				if (sortSelect.value === "oldest") url.searchParams.set("sort", "oldest");
+				else url.searchParams.delete("sort");
+				void navigate(url.href);
+				// Keep the result responsive while Astro prepares the URL/history entry.
+				updateResults(url.search);
+			};
+			tagSelect.addEventListener("change", applySelection, { signal });
+			sortSelect.addEventListener("change", applySelection, { signal });
 			updateResults();
-		};
-		tagSelect.addEventListener("change", applySelection);
-		sortSelect.addEventListener("change", applySelection);
-		window.addEventListener("popstate", updateResults);
-		updateResults();
-		search.hidden = false;
-	}
+			search.hidden = false;
+		}
+	});
 </script>

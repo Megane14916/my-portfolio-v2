@@ -11,30 +11,34 @@
 </figure>
 
 <script>
-	for (const demo of document.querySelectorAll("[data-ripple-demo]")) {
-		const surface = demo.querySelector("button");
-		const waveTemplate = demo.querySelector("template")?.content.firstElementChild;
-		if (!surface || !waveTemplate) continue;
+	import { onPageLoad } from "../../../scripts/page-lifecycle";
 
-		surface.addEventListener("click", (event) => {
-			const { left, top, width, height } = surface.getBoundingClientRect();
-			const x = event.detail > 0 ? event.clientX - left : width / 2;
-			const y = event.detail > 0 ? event.clientY - top : height / 2;
-			const radius = Math.hypot(Math.max(x, width - x), Math.max(y, height - y));
+	onPageLoad((signal) => {
+		for (const demo of document.querySelectorAll("[data-ripple-demo]")) {
+			const surface = demo.querySelector("button");
+			const waveTemplate = demo.querySelector("template")?.content.firstElementChild;
+			if (!surface || !waveTemplate) continue;
 
-			const wave = waveTemplate.cloneNode(true) as HTMLElement;
-			wave.style.setProperty("--wave-x", `${x}px`);
-			wave.style.setProperty("--wave-y", `${y}px`);
-			wave.style.setProperty("--wave-size", `${radius * 2}px`);
+			surface.addEventListener("click", (event) => {
+				const { left, top, width, height } = surface.getBoundingClientRect();
+				const x = event.detail > 0 ? event.clientX - left : width / 2;
+				const y = event.detail > 0 ? event.clientY - top : height / 2;
+				const radius = Math.hypot(Math.max(x, width - x), Math.max(y, height - y));
 
-			const removeWave = () => wave.remove();
-			wave.addEventListener("animationend", removeWave, { once: true });
-			wave.addEventListener("animationcancel", removeWave, { once: true });
-			surface.append(wave);
-		});
+				const wave = waveTemplate.cloneNode(true) as HTMLElement;
+				wave.style.setProperty("--wave-x", `${x}px`);
+				wave.style.setProperty("--wave-y", `${y}px`);
+				wave.style.setProperty("--wave-size", `${radius * 2}px`);
 
-		surface.disabled = false;
-	}
+				const removeWave = () => wave.remove();
+				wave.addEventListener("animationend", removeWave, { once: true });
+				wave.addEventListener("animationcancel", removeWave, { once: true });
+				surface.append(wave);
+			}, { signal });
+
+			surface.disabled = false;
+		}
+	});
 </script>
 
 <style>

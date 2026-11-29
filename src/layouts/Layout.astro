@@ -1,5 +1,7 @@
 ---
+import { ClientRouter } from "astro:transitions";
 import "../styles/global.css";
+import "../styles/transitions.css";
 import Footer from "../components/common/Footer.astro";
 import Header from "../components/common/Header.astro";
 
@@ -14,6 +16,11 @@ const {
 	description = "ポートフォリオサイト",
 	article,
 } = Astro.props;
+
+const contentAnimation = {
+	old: { name: "page-content-exit", duration: "300ms", easing: "ease-in", fillMode: "both" },
+	new: { name: "page-content-enter", duration: "300ms", easing: "ease-out", fillMode: "both" },
+};
 ---
 
 <!doctype html>
@@ -41,10 +48,13 @@ const {
 			</>
 		)}
 		<title>{title}</title>
+		<ClientRouter />
 	</head>
-	<body>
+	<body transition:animate="none">
 		<Header />
-		<slot />
-		<Footer />
+		<div class="page-content" transition:name="page-content" transition:animate={{ forwards: contentAnimation, backwards: contentAnimation }}>
+			<slot />
+			<Footer />
+		</div>
 	</body>
 </html>

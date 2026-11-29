@@ -24,59 +24,65 @@ const { slug } = Astro.props;
 </div>
 
 <script>
-	type Method = "GET" | "PUT" | "DELETE";
+	import { onPageLoad } from "../../scripts/page-lifecycle";
 
-	const endpoint = document.querySelector<HTMLElement>("[data-blog-likes]")?.dataset.blogLikes;
-	const likeButton = document.querySelector<HTMLButtonElement>("#blog-like");
-	const retryButton = document.querySelector<HTMLButtonElement>("#blog-like-retry");
-	const countText = document.querySelector("#blog-like-count");
-	const status = document.querySelector("#blog-like-status");
+	onPageLoad((signal) => {
+		type Method = "GET" | "PUT" | "DELETE";
 
-	if (endpoint && likeButton && retryButton && countText && status) {
-		let liked = false;
-		let retryMethod: Method = "GET";
-		let pending = false;
-		const heart = likeButton.querySelector("span");
+		const endpoint = document.querySelector<HTMLElement>("[data-blog-likes]")?.dataset.blogLikes;
+		const likeButton = document.querySelector<HTMLButtonElement>("#blog-like");
+		const retryButton = document.querySelector<HTMLButtonElement>("#blog-like-retry");
+		const countText = document.querySelector("#blog-like-count");
+		const status = document.querySelector("#blog-like-status");
 
-		const update = async (method: Method) => {
-			if (pending) return;
-			pending = true;
-			retryMethod = method;
-			const restoreFocus = document.activeElement === likeButton || document.activeElement === retryButton;
-			likeButton.disabled = true;
-			retryButton.disabled = true;
+		if (endpoint && likeButton && retryButton && countText && status) {
+			let liked = false;
+			let retryMethod: Method = "GET";
+			let pending = false;
+			const heart = likeButton.querySelector("span");
 
-			try {
-				const response = await fetch(endpoint, { method, credentials: "same-origin" });
-				if (response.status === 409) {
-					retryMethod = "GET";
-					status.textContent = "いいねを押すには Cookie を有効にして、再試行してください。";
+			const update = async (method: Method) => {
+				if (pending) return;
+				pending = true;
+				retryMethod = method;
+				const restoreFocus = document.activeElement === likeButton || document.activeElement === retryButton;
+				likeButton.disabled = true;
+				retryButton.disabled = true;
+
+				try {
+					const response = await fetch(endpoint, { method, credentials: "same-origin", signal });
+					if (response.status === 409) {
+						retryMethod = "GET";
+						status.textContent = "いいねを押すには Cookie を有効にして、再試行してください。";
+						retryButton.hidden = false;
+						return;
+					}
+					if (!response.ok) throw new Error("Failed to load likes");
+					const state = await response.json() as { count: number; liked: boolean };
+					if (signal.aborted) return;
+					liked = state.liked;
+					likeButton.setAttribute("aria-pressed", String(liked));
+					if (heart) heart.textContent = liked ? "♥" : "♡";
+					countText.textContent = `${state.count.toLocaleString("ja-JP")} 件`;
+					status.textContent = method === "GET" ? "" : liked ? "いいねを追加しました。" : "いいねを取り消しました。";
+					retryButton.hidden = true;
+					likeButton.disabled = false;
+				} catch {
+					if (signal.aborted) return;
+					status.textContent = "いいねを取得または更新できませんでした。再試行してください。";
 					retryButton.hidden = false;
-					return;
+				} finally {
+					pending = false;
+					retryButton.disabled = false;
+					if (!signal.aborted && restoreFocus && document.activeElement === document.body) {
+						(retryButton.hidden ? likeButton : retryButton).focus();
+					}
 				}
-				if (!response.ok) throw new Error("Failed to load likes");
-				const state = await response.json() as { count: number; liked: boolean };
-				liked = state.liked;
-				likeButton.setAttribute("aria-pressed", String(liked));
-				if (heart) heart.textContent = liked ? "♥" : "♡";
-				countText.textContent = `${state.count.toLocaleString("ja-JP")} 件`;
-				status.textContent = method === "GET" ? "" : liked ? "いいねを追加しました。" : "いいねを取り消しました。";
-				retryButton.hidden = true;
-				likeButton.disabled = false;
-			} catch {
-				status.textContent = "いいねを取得または更新できませんでした。再試行してください。";
-				retryButton.hidden = false;
-			} finally {
-				pending = false;
-				retryButton.disabled = false;
-				if (restoreFocus && document.activeElement === document.body) {
-					(retryButton.hidden ? likeButton : retryButton).focus();
-				}
-			}
-		};
+			};
 
-		likeButton.addEventListener("click", () => void update(liked ? "DELETE" : "PUT"));
-		retryButton.addEventListener("click", () => void update(retryMethod));
-		void update("GET");
-	}
+			likeButton.addEventListener("click", () => void update(liked ? "DELETE" : "PUT"), { signal });
+			retryButton.addEventListener("click", () => void update(retryMethod), { signal });
+			void update("GET");
+		}
+	});
 </script>
