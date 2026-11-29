@@ -1,9 +1,11 @@
 import { createAnimation, trackPointer } from "../../animation";
 import type { BackgroundEffect } from "../../types";
-import "./gradient.css";
+import styles from "./gradient.css?inline";
 
 export default function createGradientEffect(): BackgroundEffect {
 	const events = new AbortController();
+	const stylesheet = document.createElement("style");
+	stylesheet.textContent = styles;
 	const layers = ["sky", "mint", "iris"].map((color) => {
 		const layer = document.createElement("div");
 		layer.className = "mesh-gradient-layer mesh-gradient-" + color;
@@ -29,7 +31,8 @@ export default function createGradientEffect(): BackgroundEffect {
 	return {
 		mount(container) {
 			pointer = trackPointer(events.signal);
-			container.append(...layers);
+			// Keep the effect's stylesheet in its persisted subtree during head swaps.
+			container.append(stylesheet, ...layers);
 		},
 		resize(width, height) {
 			drift = Math.min(width, height) * 0.11;
@@ -39,6 +42,7 @@ export default function createGradientEffect(): BackgroundEffect {
 		destroy() {
 			animation.pause();
 			events.abort();
+			stylesheet.remove();
 			for (const layer of layers) layer.remove();
 		},
 	};

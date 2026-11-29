@@ -18,3 +18,13 @@
 	inset: auto -32% -52% auto;
 	background: radial-gradient(ellipse, #d1caf1ba 0%, #e0dcf780 30%, transparent 68%);
 }
+
+@media (max-width: 639px) {
+	.mesh-gradient-layer {
+		inline-size: 110vw;
+	}
+
+	.mesh-gradient-iris {
+		display: none;
+	}
+}

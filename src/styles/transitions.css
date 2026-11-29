@@ -2,6 +2,10 @@
 	view-transition-name: none;
 }
 
+::view-transition-group(page-content) {
+	animation-name: none;
+}
+
 @media (prefers-reduced-motion: no-preference) {
 	@keyframes page-content-exit {
 		to {
