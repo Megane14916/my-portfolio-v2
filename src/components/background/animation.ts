@@ -1,28 +1,44 @@
+import type { BackgroundErrorHandler } from "./types";
+
 const frameInterval = 1000 / 30;
 
-export function createAnimation(draw: (seconds: number) => void) {
+export function createAnimation(draw: (seconds: number) => void, onError: BackgroundErrorHandler) {
 	let frame: number | undefined;
 	let previous: number | undefined;
 	let seconds = 0;
+	let running = false;
 
 	function tick(now: number) {
-		frame = requestAnimationFrame(tick);
-		previous ??= now - frameInterval;
-		const elapsed = now - previous;
-		if (elapsed < frameInterval - 1) return;
+		frame = undefined;
+		if (!running) return;
 
-		seconds += Math.min(frameInterval * 2, elapsed) / 1000;
-		previous = now;
-		draw(seconds);
+		try {
+			previous ??= now - frameInterval;
+			const elapsed = now - previous;
+			if (elapsed >= frameInterval - 1) {
+				seconds += Math.min(frameInterval * 2, elapsed) / 1000;
+				previous = now;
+				draw(seconds);
+			}
+			if (running) frame ??= requestAnimationFrame(tick);
+		} catch (error) {
+			running = false;
+			previous = undefined;
+			onError(error);
+		}
 	}
 
 	return {
 		resume() {
+			if (running) return;
 			frame ??= requestAnimationFrame(tick);
+			running = true;
 		},
 		pause() {
-			if (frame !== undefined) cancelAnimationFrame(frame);
+			const scheduledFrame = frame;
+			running = false;
 			frame = previous = undefined;
+			if (scheduledFrame !== undefined) cancelAnimationFrame(scheduledFrame);
 		},
 	};
 }

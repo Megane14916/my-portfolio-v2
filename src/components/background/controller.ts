@@ -1,10 +1,16 @@
+import { disposeResources } from "./cleanup";
 import { getEffect } from "./registry";
 import type { BackgroundEffect, BackgroundLoader } from "./types";
 
+interface MountedEffect {
+	host: HTMLElement;
+	effect: BackgroundEffect;
+}
+
 interface Selection {
 	name: string;
-	host?: HTMLElement;
-	effect?: BackgroundEffect;
+	mounted?: MountedEffect;
+	failed?: boolean;
 }
 
 class BackgroundController {
@@ -39,20 +45,19 @@ class BackgroundController {
 	sync = () => {
 		const name = this.#motion.matches ? undefined : this.container.dataset.effect;
 		if (name !== this.#selection?.name) this.#clear();
-		if (!this.#visible()) {
-			this.#selection?.effect?.pause();
-			return;
-		}
+		const selection = this.#selection;
 
-		if (this.#selection) {
+		if (!this.#visible()) {
+			if (selection) this.#run(selection, (effect) => effect.pause());
+		} else if (selection) {
 			this.#resize();
-			this.#selection.effect?.resume();
+			this.#run(selection, (effect) => effect.resume());
 		} else if (name) {
 			const loader = getEffect(name);
 			if (!loader) return;
-			const selection = { name };
-			this.#selection = selection;
-			void this.#load(selection, loader);
+			const next = { name };
+			this.#selection = next;
+			void this.#load(next, loader);
 		}
 	};
 
@@ -61,54 +66,81 @@ class BackgroundController {
 	}
 
 	async #load(selection: Selection, loader: BackgroundLoader) {
-		let effect: BackgroundEffect | undefined;
+		let pending: MountedEffect | undefined;
 		try {
 			const { default: createEffect } = await loader();
 			if (this.#selection !== selection) return;
 			const host = document.createElement("div");
 			host.className = "background-effect";
-			effect = createEffect();
+			const effect = createEffect((error) => this.#fail(selection, error));
+			pending = { host, effect };
+			if (selection.failed) return;
 			await effect.mount(host);
-			if (this.#selection !== selection) {
-				effect.destroy();
-				return;
-			}
+			if (this.#selection !== selection || selection.failed) return;
 
-			selection.host = host;
-			selection.effect = effect;
+			selection.mounted = pending;
+			pending = undefined;
 			this.container.append(host);
 			this.sync();
 		} catch (error) {
-			effect?.destroy();
-			selection.host?.remove();
-			selection.host = undefined;
-			selection.effect = undefined;
-			console.warn("Could not start the background effect.", error);
+			this.#fail(selection, error);
+		} finally {
+			this.#dispose(pending);
 		}
 	}
 
 	#resize() {
-		const effect = this.#selection?.effect;
-		if (!effect || !this.#visible()) return;
-		const { clientWidth: width, clientHeight: height } = this.container;
-		if (!width || !height || (width === this.#width && height === this.#height)) return;
-		effect.resize(width, height);
-		this.#width = width;
-		this.#height = height;
+		const selection = this.#selection;
+		if (!selection || !this.#visible()) return;
+		this.#run(selection, (effect) => {
+			const { clientWidth: width, clientHeight: height } = this.container;
+			if (!width || !height || (width === this.#width && height === this.#height)) return;
+			effect.resize(width, height);
+			this.#width = width;
+			this.#height = height;
+		});
+	}
+
+	#run(selection: Selection, action: (effect: BackgroundEffect) => void) {
+		if (this.#selection !== selection || !selection.mounted) return;
+		try {
+			action(selection.mounted.effect);
+		} catch (error) {
+			this.#fail(selection, error);
+		}
+	}
+
+	#fail(selection: Selection, error: unknown) {
+		if (this.#selection !== selection || selection.failed) return;
+		selection.failed = true;
+		this.#release(selection);
+		console.warn(`Background effect "${selection.name}" failed.`, error);
+	}
+
+	#dispose(mounted?: MountedEffect) {
+		if (!mounted) return;
+		disposeResources(() => mounted.host.remove(), () => mounted.effect.destroy());
+	}
+
+	#release(selection: Selection) {
+		const mounted = selection.mounted;
+		selection.mounted = undefined;
+		this.#width = this.#height = 0;
+		this.#dispose(mounted);
 	}
 
 	#clear() {
 		const selection = this.#selection;
 		this.#selection = undefined;
-		selection?.host?.remove();
-		selection?.effect?.destroy();
-		this.#width = this.#height = 0;
+		if (selection) this.#release(selection);
 	}
 
 	destroy() {
-		this.#events.abort();
-		this.#observer.disconnect();
-		this.#clear();
+		disposeResources(
+			() => this.#events.abort(),
+			() => this.#observer.disconnect(),
+			() => this.#clear(),
+		);
 	}
 }
 

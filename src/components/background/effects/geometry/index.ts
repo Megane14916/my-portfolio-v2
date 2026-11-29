@@ -1,8 +1,9 @@
 import { createCanvasEffect } from "../../canvas-effect";
+import type { BackgroundErrorHandler } from "../../types";
 
 const fullCircle = 2 * Math.PI;
 
-export default function createGeometryEffect() {
+export default function createGeometryEffect(onError: BackgroundErrorHandler) {
 	return createCanvasEffect(({ context, width, height, seconds, pointer }) => {
 		const compact = width < 640;
 		const radius = Math.min(width * (compact ? 0.49 : 0.23), height * 0.42, 380);
@@ -33,5 +34,5 @@ export default function createGeometryEffect() {
 
 		drawRosette(width * 0.98, height * 0.22, radius, "#6088ac37", 0);
 		drawRosette(width * 0.03, height * 0.88, radius * 0.83, "#448f7b2c", 1.6);
-	});
+	}, onError);
 }

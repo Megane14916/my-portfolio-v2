@@ -3,9 +3,10 @@ import {
 	Scene, SphereGeometry, TorusGeometry, WebGLRenderer, WireframeGeometry,
 } from "three";
 import { createAnimation, pixelRatio, trackPointer } from "../../animation";
-import type { BackgroundEffect } from "../../types";
+import { disposeResources } from "../../cleanup";
+import type { BackgroundEffect, BackgroundErrorHandler } from "../../types";
 
-export default function createFloatingEffect(): BackgroundEffect {
+export default function createFloatingEffect(onError: BackgroundErrorHandler): BackgroundEffect {
 	const scene = new Scene();
 	const camera = new PerspectiveCamera(40, 1, 0.1, 40);
 	const events = new AbortController();
@@ -18,6 +19,7 @@ export default function createFloatingEffect(): BackgroundEffect {
 		{ geometry: () => new TorusGeometry(1, 0.27, 8, 19), x: 0.39, y: 0.83, size: 0.6, color: 0x728da6 },
 	];
 	const objects: LineSegments<WireframeGeometry, LineBasicMaterial>[] = [];
+	let context: WebGL2RenderingContext | null = null;
 	let renderer: WebGLRenderer | undefined;
 	let pointer = { x: 0, y: 0 };
 	let active = false;
@@ -51,10 +53,22 @@ export default function createFloatingEffect(): BackgroundEffect {
 		renderer.render(scene, camera);
 	}
 
-	const animation = createAnimation(draw);
+	const animation = createAnimation(draw, onError);
+
+	function setContextLost(lost: boolean) {
+		try {
+			contextLost = lost;
+			canvas.hidden = lost;
+			if (lost) animation.pause();
+			else if (active) animation.resume();
+		} catch (error) {
+			onError(error);
+		}
+	}
+
 	return {
 		mount(container) {
-			const context = canvas.getContext("webgl2", { alpha: true, antialias: true, powerPreference: "low-power" });
+			context = canvas.getContext("webgl2", { alpha: true, antialias: true, powerPreference: "low-power" });
 			if (!context) return;
 			renderer = new WebGLRenderer({ canvas, context, alpha: true });
 			renderer.setClearColor(0xffffff, 0);
@@ -70,15 +84,9 @@ export default function createFloatingEffect(): BackgroundEffect {
 			pointer = trackPointer(events.signal);
 			canvas.addEventListener("webglcontextlost", (event) => {
 				event.preventDefault();
-				contextLost = true;
-				canvas.hidden = true;
-				animation.pause();
+				setContextLost(true);
 			}, { signal: events.signal });
-			canvas.addEventListener("webglcontextrestored", () => {
-				contextLost = false;
-				canvas.hidden = false;
-				if (active) animation.resume();
-			}, { signal: events.signal });
+			canvas.addEventListener("webglcontextrestored", () => setContextLost(false), { signal: events.signal });
 			container.append(canvas);
 		},
 		resize(width, height) {
@@ -100,16 +108,16 @@ export default function createFloatingEffect(): BackgroundEffect {
 			if (renderer && !contextLost) animation.resume();
 		},
 		destroy() {
-			animation.pause();
-			events.abort();
-			for (const object of objects) {
-				object.geometry.dispose();
-				object.material.dispose();
-			}
-			scene.clear();
-			renderer?.dispose();
-			renderer?.forceContextLoss();
-			canvas.remove();
+			active = false;
+			disposeResources(
+				animation.pause,
+				() => events.abort(),
+				...objects.flatMap(({ geometry, material }) => [() => geometry.dispose(), () => material.dispose()]),
+				() => scene.clear(),
+				() => renderer?.dispose(),
+				() => context?.getExtension("WEBGL_lose_context")?.loseContext(),
+				() => canvas.remove(),
+			);
 		},
 	};
 }

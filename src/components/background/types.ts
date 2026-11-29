@@ -6,4 +6,5 @@ export interface BackgroundEffect {
 	destroy(): void;
 }
 
-export type BackgroundLoader = () => Promise<{ default: () => BackgroundEffect }>;
+export type BackgroundErrorHandler = (error: unknown) => void;
+export type BackgroundLoader = () => Promise<{ default: (onError: BackgroundErrorHandler) => BackgroundEffect }>;

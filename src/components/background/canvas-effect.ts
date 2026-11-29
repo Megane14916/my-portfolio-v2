@@ -1,5 +1,6 @@
 import { createAnimation, pixelRatio, trackPointer } from "./animation";
-import type { BackgroundEffect } from "./types";
+import { disposeResources } from "./cleanup";
+import type { BackgroundEffect, BackgroundErrorHandler } from "./types";
 
 interface Frame {
 	context: CanvasRenderingContext2D;
@@ -9,7 +10,7 @@ interface Frame {
 	pointer: { x: number; y: number };
 }
 
-export function createCanvasEffect(draw: (frame: Frame) => void): BackgroundEffect {
+export function createCanvasEffect(draw: (frame: Frame) => void, onError: BackgroundErrorHandler): BackgroundEffect {
 	const canvas = document.createElement("canvas");
 	const events = new AbortController();
 	let state: Frame | undefined;
@@ -18,7 +19,7 @@ export function createCanvasEffect(draw: (frame: Frame) => void): BackgroundEffe
 		state.seconds = seconds;
 		state.context.clearRect(0, 0, state.width, state.height);
 		draw(state);
-	});
+	}, onError);
 
 	return {
 		mount(container) {
@@ -42,10 +43,14 @@ export function createCanvasEffect(draw: (frame: Frame) => void): BackgroundEffe
 			if (state) animation.resume();
 		},
 		destroy() {
-			animation.pause();
-			events.abort();
-			canvas.width = canvas.height = 0;
-			canvas.remove();
+			state = undefined;
+			disposeResources(
+				animation.pause,
+				() => events.abort(),
+				() => { canvas.width = 0; },
+				() => { canvas.height = 0; },
+				() => canvas.remove(),
+			);
 		},
 	};
 }

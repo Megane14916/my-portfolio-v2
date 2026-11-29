@@ -1,4 +1,5 @@
 import { createCanvasEffect } from "../../canvas-effect";
+import type { BackgroundErrorHandler } from "../../types";
 
 const vertices = [
 	[-1, -1, -1], [1, -1, -1], [1, 1, -1], [-1, 1, -1],
@@ -53,7 +54,7 @@ function drawCube(
 	}
 }
 
-export default function createAsciiEffect() {
+export default function createAsciiEffect(onError: BackgroundErrorHandler) {
 	return createCanvasEffect(({ context, width, height, seconds, pointer }) => {
 		const compact = width < 640;
 		const size = Math.min(width * (compact ? 0.55 : 0.37), height * 0.65, 400);
@@ -67,5 +68,5 @@ export default function createAsciiEffect() {
 			drawCube(context, width * 0.08, height * 0.76, size * 0.82, 1 - seconds * 0.19, 0.5 + seconds * 0.25);
 		}
 		context.globalAlpha = 1;
-	});
+	}, onError);
 }

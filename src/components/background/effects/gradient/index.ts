@@ -1,8 +1,9 @@
 import { createAnimation, trackPointer } from "../../animation";
-import type { BackgroundEffect } from "../../types";
+import { disposeResources } from "../../cleanup";
+import type { BackgroundEffect, BackgroundErrorHandler } from "../../types";
 import styles from "./gradient.css?inline";
 
-export default function createGradientEffect(): BackgroundEffect {
+export default function createGradientEffect(onError: BackgroundErrorHandler): BackgroundEffect {
 	const events = new AbortController();
 	const stylesheet = document.createElement("style");
 	stylesheet.textContent = styles;
@@ -26,7 +27,7 @@ export default function createGradientEffect(): BackgroundEffect {
 			layer.style.transform = `translate(${offsetX}px, ${offsetY}px) scale(${1 + 0.1 * Math.sin(phase)})`;
 			layer.style.opacity = String(0.78 + 0.17 * Math.sin(phase));
 		}
-	});
+	}, onError);
 
 	return {
 		mount(container) {
@@ -40,10 +41,12 @@ export default function createGradientEffect(): BackgroundEffect {
 		pause: animation.pause,
 		resume: animation.resume,
 		destroy() {
-			animation.pause();
-			events.abort();
-			stylesheet.remove();
-			for (const layer of layers) layer.remove();
+			disposeResources(
+				animation.pause,
+				() => events.abort(),
+				() => stylesheet.remove(),
+				...layers.map((layer) => () => layer.remove()),
+			);
 		},
 	};
 }

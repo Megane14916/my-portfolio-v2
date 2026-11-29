@@ -1,5 +1,6 @@
 import { createAnimation } from "../../animation";
-import type { BackgroundEffect } from "../../types";
+import { disposeResources } from "../../cleanup";
+import type { BackgroundEffect, BackgroundErrorHandler } from "../../types";
 
 const namespace = "http://www.w3.org/2000/svg";
 let filterCount = 0;
@@ -20,7 +21,7 @@ const groups = [
 	{ x: 0.96, y: 0.87, phase: 4.2, colors: ["#c2b9e4", "#d2c9ed", "#c6bbe5"] },
 ];
 
-export default function createMetaballsEffect(): BackgroundEffect {
+export default function createMetaballsEffect(onError: BackgroundErrorHandler): BackgroundEffect {
 	const svg = svgElement("svg", { focusable: "false" });
 	const filterId = "metaballs-filter-" + ++filterCount;
 	const filter = svgElement("filter", {
@@ -63,7 +64,7 @@ export default function createMetaballsEffect(): BackgroundEffect {
 		}
 	}
 
-	const animation = createAnimation(draw);
+	const animation = createAnimation(draw, onError);
 	return {
 		mount(container) {
 			container.append(svg);
@@ -82,8 +83,7 @@ export default function createMetaballsEffect(): BackgroundEffect {
 		pause: animation.pause,
 		resume: animation.resume,
 		destroy() {
-			animation.pause();
-			svg.remove();
+			disposeResources(animation.pause, () => svg.remove());
 		},
 	};
 }
