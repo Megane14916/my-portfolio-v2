@@ -1,4 +1,4 @@
-import { effects } from "./registry";
+import { getEffect } from "./registry";
 import type { BackgroundEffect, BackgroundLoader } from "./types";
 
 interface Selection {
@@ -47,8 +47,8 @@ class BackgroundController {
 		if (this.#selection) {
 			this.#resize();
 			this.#selection.effect?.resume();
-		} else if (name && Object.hasOwn(effects, name)) {
-			const loader = effects[name];
+		} else if (name) {
+			const loader = getEffect(name);
 			if (!loader) return;
 			const selection = { name };
 			this.#selection = selection;
