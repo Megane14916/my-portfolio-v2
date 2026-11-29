@@ -7,11 +7,11 @@ const isBlog = Astro.url.pathname === "/blog" || Astro.url.pathname.startsWith("
 
 <header class="border-b border-slate-200" transition:animate="none">
 	<nav class="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-x-5 gap-y-3 px-6 py-6" aria-label="メインナビゲーション">
-		<a class="font-semibold text-slate-900" href="/">{profile.name}</a>
+		<a class="font-semibold text-slate-900" href="/" data-astro-prefetch="load">{profile.name}</a>
 		<div class="flex gap-4 text-sm text-slate-600">
-			<a class="hover:text-slate-900" href="/about">About</a>
-			<a class="hover:text-slate-900" href="/works">Works</a>
-			<a class="hover:text-slate-900 aria-[current=location]:font-semibold aria-[current=location]:text-slate-900" href="/blog" aria-current={isBlog ? "location" : undefined}>Blog</a>
+			<a class="hover:text-slate-900" href="/about" data-astro-prefetch="load">About</a>
+			<a class="hover:text-slate-900" href="/works" data-astro-prefetch="load">Works</a>
+			<a class="hover:text-slate-900 aria-[current=location]:font-semibold aria-[current=location]:text-slate-900" href="/blog" data-astro-prefetch="load" aria-current={isBlog ? "location" : undefined}>Blog</a>
 			{links.map((link) => (
 				<a class="hover:text-slate-900" href={link.href} target={link.external ? "_blank" : undefined} rel={link.external ? "noreferrer" : undefined}>
 					{link.label}

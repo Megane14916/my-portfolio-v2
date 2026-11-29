@@ -20,7 +20,7 @@ const { work } = Astro.props;
 			<li class="rounded bg-slate-100 px-2 py-1 text-xs text-slate-700">{getSkillName(skill)}</li>
 		))}
 	</ul>
-	<a class="mt-6 inline-block text-sm font-medium text-slate-900 underline underline-offset-4" href={`/works/${work.data.slug}`}>
+	<a class="mt-6 inline-block text-sm font-medium text-slate-900 underline underline-offset-4" href={`/works/${work.data.slug}`} data-astro-prefetch="viewport">
 		詳しく見る
 	</a>
 </article>

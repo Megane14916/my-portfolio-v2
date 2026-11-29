@@ -1,0 +1,52 @@
+<div id="navigation-status" role="status"></div>
+
+<script>
+	import type { TransitionBeforePreparationEvent } from "astro:transitions/client";
+
+	document.addEventListener("astro:before-preparation", (event) => {
+		const preparation = event as TransitionBeforePreparationEvent;
+		const { loader, signal } = preparation;
+
+		preparation.loader = async () => {
+			const status = document.getElementById("navigation-status");
+			if (!status || signal.aborted) return loader();
+
+			let timer: number | undefined = window.setTimeout(() => {
+				status.textContent = "読み込み中…";
+			}, 150);
+
+			const clearStatus = () => {
+				if (timer === undefined) return;
+				window.clearTimeout(timer);
+				timer = undefined;
+				status.textContent = "";
+			};
+			signal.addEventListener("abort", clearStatus, { once: true });
+
+			try {
+				await loader();
+			} finally {
+				signal.removeEventListener("abort", clearStatus);
+				clearStatus();
+			}
+		};
+	});
+</script>
+
+<style>
+	#navigation-status {
+		position: fixed;
+		inset-block-end: 1rem;
+		inset-inline-end: 1rem;
+		z-index: 10;
+		pointer-events: none;
+	}
+
+	#navigation-status:not(:empty) {
+		padding: 0.5rem 0.75rem;
+		border-radius: 0.375rem;
+		background: #0f172a;
+		color: #fff;
+		font-size: 0.875rem;
+	}
+</style>

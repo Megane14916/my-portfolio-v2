@@ -5,6 +5,7 @@ import "../styles/transitions.css";
 import Background from "../components/background/Background.astro";
 import Footer from "../components/common/Footer.astro";
 import Header from "../components/common/Header.astro";
+import NavigationStatus from "../components/common/NavigationStatus.astro";
 
 interface Props {
 	title?: string;
@@ -54,6 +55,7 @@ const contentAnimation = {
 	<body transition:animate="none">
 		<Background />
 		<Header />
+		<NavigationStatus />
 		<div class="page-content" transition:name="page-content" transition:animate={{ forwards: contentAnimation, backwards: contentAnimation }}>
 			<slot />
 			<Footer />

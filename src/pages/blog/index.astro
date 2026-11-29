@@ -55,7 +55,7 @@ const tags = [...new Set(posts.flatMap(({ entry }) => entry.data.tags))].sort(
 								</time>
 								<div class="min-w-0">
 									<h2 class="text-lg font-semibold text-slate-900 [overflow-wrap:anywhere] sm:text-xl">
-										<a class="hover:underline hover:underline-offset-4" href={blogPostPath(slug)}>{entry.data.title}</a>
+									<a class="hover:underline hover:underline-offset-4" href={blogPostPath(slug)} data-astro-prefetch="viewport">{entry.data.title}</a>
 									</h2>
 									<p class="mt-2 max-w-[65ch] leading-7 text-slate-600">{entry.data.description}</p>
 									<BlogTags tags={entry.data.tags} />
