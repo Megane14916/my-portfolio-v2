@@ -1,7 +1,7 @@
-export const blogPath = "/blog";
+export const blogPath = "/blog/";
 export const blogLikesPath = "/api/blog/";
 
-export const blogPostPath = (slug: string) => `${blogPath}/${encodeURIComponent(slug)}/`;
+export const blogPostPath = (slug: string) => `${blogPath}${encodeURIComponent(slug)}/`;
 export const blogPostLikesPath = (slug: string) => `${blogLikesPath}${encodeURIComponent(slug)}/likes`;
 
 export const blogTagPath = (tag: string) => `${blogPath}?${new URLSearchParams({ tag })}`;

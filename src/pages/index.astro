@@ -21,10 +21,10 @@ const featuredWorks = works
 			<p class="mt-4 text-xl text-slate-600">{profile.role}</p>
 			<p class="mt-6 max-w-2xl leading-8 text-slate-600">{profile.description}</p>
 			<div class="mt-8 flex gap-4">
-				<a class="rounded bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-700" href="/about">
+				<a class="rounded bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-700" href="/about/">
 					Aboutを見る
 				</a>
-				<a class="rounded border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:border-slate-500" href="/works">
+				<a class="rounded border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:border-slate-500" href="/works/">
 					Worksを見る
 				</a>
 			</div>
@@ -33,7 +33,7 @@ const featuredWorks = works
 		<section aria-labelledby="featured-works-title">
 			<div class="flex items-end justify-between gap-4">
 				<SectionTitle id="featured-works-title" title="Featured Works" />
-				<a class="text-sm text-slate-600 hover:text-slate-900" href="/works">すべて見る</a>
+			<a class="text-sm text-slate-600 hover:text-slate-900" href="/works/">すべて見る</a>
 			</div>
 			<div class="mt-6"><WorkList works={featuredWorks} /></div>
 		</section>

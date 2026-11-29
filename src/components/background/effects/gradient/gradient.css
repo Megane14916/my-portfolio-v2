@@ -1,0 +1,30 @@
+.mesh-gradient-layer {
+	position: absolute;
+	inline-size: min(75vmax, 68rem);
+	aspect-ratio: 1;
+}
+
+.mesh-gradient-sky {
+	inset: -35% -24% auto auto;
+	background: radial-gradient(ellipse, #b5d9f2a8 0%, #cbe5f780 35%, transparent 69%);
+}
+
+.mesh-gradient-mint {
+	inset: auto auto -37% -27%;
+	background: radial-gradient(ellipse, #b5dfd1a8 0%, #d7eee775 35%, transparent 70%);
+}
+
+.mesh-gradient-iris {
+	inset: auto -32% -52% auto;
+	background: radial-gradient(ellipse, #d1caf1ba 0%, #e0dcf780 30%, transparent 68%);
+}
+
+@media (max-width: 639px) {
+	.mesh-gradient-layer {
+		inline-size: 110vw;
+	}
+
+	.mesh-gradient-iris {
+		display: none;
+	}
+}

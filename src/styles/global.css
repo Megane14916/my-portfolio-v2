@@ -19,4 +19,5 @@ body {
 
 body {
 	min-height: 100vh;
+	isolation: isolate;
 }

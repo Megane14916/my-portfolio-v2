@@ -21,7 +21,7 @@ const tags = [...new Set(posts.flatMap(({ entry }) => entry.data.tags))].sort(
 
 		{posts.length ? (
 			<div class="mt-8 sm:mt-10">
-				<search id="blog-search" aria-label="記事の絞り込みと並べ替え" hidden>
+				<search id="blog-search" aria-label="記事の絞り込みと並べ替え" transition:persist="blog-search" hidden>
 					<div class="grid max-w-lg gap-3 sm:grid-cols-2">
 						<div class="min-w-0">
 							<label for="blog-tag" class="mb-1.5 block text-sm font-medium text-slate-700">タグ</label>
@@ -43,7 +43,7 @@ const tags = [...new Set(posts.flatMap(({ entry }) => entry.data.tags))].sort(
 				<p id="blog-results" role="status" class="my-4 text-sm text-slate-600">{posts.length}件</p>
 				<section id="blog-empty" hidden>
 					<p>該当する記事がありません。</p>
-					<a href={blogPath} class="mt-2 inline-block text-slate-700 underline underline-offset-4">絞り込みを解除</a>
+					<a href={blogPath} data-astro-prefetch="false" class="mt-2 inline-block text-slate-700 underline underline-offset-4">絞り込みを解除</a>
 				</section>
 
 				<ul id="blog-posts" role="list" class="divide-y divide-slate-200 border-y border-slate-200">
@@ -55,10 +55,10 @@ const tags = [...new Set(posts.flatMap(({ entry }) => entry.data.tags))].sort(
 								</time>
 								<div class="min-w-0">
 									<h2 class="text-lg font-semibold text-slate-900 [overflow-wrap:anywhere] sm:text-xl">
-										<a class="hover:underline hover:underline-offset-4" href={blogPostPath(slug)}>{entry.data.title}</a>
+									<a class="hover:underline hover:underline-offset-4" href={blogPostPath(slug)} data-astro-prefetch="viewport">{entry.data.title}</a>
 									</h2>
 									<p class="mt-2 max-w-[65ch] leading-7 text-slate-600">{entry.data.description}</p>
-									<BlogTags tags={entry.data.tags} />
+									<BlogTags tags={entry.data.tags} samePage />
 								</div>
 							</article>
 						</li>
@@ -72,63 +72,84 @@ const tags = [...new Set(posts.flatMap(({ entry }) => entry.data.tags))].sort(
 </Layout>
 
 <script>
-	const search = document.querySelector<HTMLElement>("#blog-search");
-	const tagSelect = search?.querySelector<HTMLSelectElement>("#blog-tag");
-	const sortSelect = search?.querySelector<HTMLSelectElement>("#blog-sort");
-	const results = document.querySelector("#blog-results");
-	const empty = document.querySelector<HTMLElement>("#blog-empty");
-	const list = document.querySelector<HTMLUListElement>("#blog-posts");
+	import { navigate, type TransitionBeforePreparationEvent, type TransitionBeforeSwapEvent } from "astro:transitions/client";
+	import { blogPath } from "../../data/blog-urls";
+	import { onPageLoad } from "../../scripts/page-lifecycle";
 
-	if (search && tagSelect && sortSelect && results && empty && list) {
-		const rows = [...list.querySelectorAll<HTMLLIElement>(":scope > li")].map((node) => ({
-			node,
-			date: Number(node.dataset.date),
-			id: node.dataset.id ?? "",
-			tags: JSON.parse(node.dataset.tags ?? "[]") as string[],
-		}));
-		const tags = new Set([...tagSelect.options].map(({ value }) => value));
-		let currentOrder = "newest";
+	const isBlogIndex = (url: URL) => url.pathname === blogPath || `${url.pathname}/` === blogPath;
+	const changesFilters = ({ from, to }: Pick<TransitionBeforePreparationEvent, "from" | "to">) =>
+		isBlogIndex(from) && isBlogIndex(to) && from.search !== to.search;
 
-		const updateResults = () => {
-			const params = new URLSearchParams(location.search);
-			const tag = params.get("tag") ?? "";
-			tagSelect.value = tags.has(tag) ? tag : "";
-			const oldest = params.get("sort") === "oldest";
-			sortSelect.value = oldest ? "oldest" : "newest";
+	// Keep Astro's history and lifecycle events for local filter changes.
+	document.addEventListener("astro:before-preparation", (event) => {
+		const preparation = event as TransitionBeforePreparationEvent;
+		if (changesFilters(preparation)) preparation.loader = async () => {};
+	});
 
-			if (sortSelect.value !== currentOrder) {
-				rows.sort((a, b) => (oldest ? a.date - b.date : b.date - a.date) || a.id.localeCompare(b.id, "en"));
-				for (const { node } of rows) {
-					if (typeof list.moveBefore === "function") list.moveBefore(node, null);
-					else list.append(node);
+	document.addEventListener("astro:before-swap", (event) => {
+		const swap = event as TransitionBeforeSwapEvent;
+		if (changesFilters(swap)) swap.swap = () => {};
+	});
+
+	onPageLoad((signal) => {
+		const search = document.querySelector<HTMLElement>("#blog-search");
+		const tagSelect = search?.querySelector<HTMLSelectElement>("#blog-tag");
+		const sortSelect = search?.querySelector<HTMLSelectElement>("#blog-sort");
+		const results = document.querySelector("#blog-results");
+		const empty = document.querySelector<HTMLElement>("#blog-empty");
+		const list = document.querySelector<HTMLUListElement>("#blog-posts");
+
+		if (search && tagSelect && sortSelect && results && empty && list) {
+			const rows = [...list.querySelectorAll<HTMLLIElement>(":scope > li")].map((node) => ({
+				node,
+				date: Number(node.dataset.date),
+				id: node.dataset.id ?? "",
+				tags: JSON.parse(node.dataset.tags ?? "[]") as string[],
+			}));
+			const tags = new Set([...tagSelect.options].map(({ value }) => value));
+			let currentOrder: string | undefined;
+
+			const updateResults = (query = location.search) => {
+				const params = new URLSearchParams(query);
+				const tag = params.get("tag") ?? "";
+				tagSelect.value = tags.has(tag) ? tag : "";
+				const oldest = params.get("sort") === "oldest";
+				sortSelect.value = oldest ? "oldest" : "newest";
+
+				if (sortSelect.value !== currentOrder) {
+					rows.sort((a, b) => (oldest ? a.date - b.date : b.date - a.date) || a.id.localeCompare(b.id, "en"));
+					for (const { node } of rows) {
+						if (typeof list.moveBefore === "function") list.moveBefore(node, null);
+						else list.append(node);
+					}
+					currentOrder = sortSelect.value;
 				}
-				currentOrder = sortSelect.value;
-			}
 
-			let count = 0;
-			for (const { node, tags } of rows) {
-				node.hidden = tagSelect.value !== "" && !tags.includes(tagSelect.value);
-				if (!node.hidden) count++;
-			}
+				let count = 0;
+				for (const { node, tags } of rows) {
+					node.hidden = tagSelect.value !== "" && !tags.includes(tagSelect.value);
+					if (!node.hidden) count++;
+				}
 
-			empty.hidden = count > 0;
-			list.hidden = count === 0;
-			results.textContent = `${count}件（${oldest ? "古い順" : "新しい順"}）`;
-		};
+				empty.hidden = count > 0;
+				list.hidden = count === 0;
+				results.textContent = `${count}件（${oldest ? "古い順" : "新しい順"}）`;
+			};
 
-		const applySelection = () => {
-			const url = new URL(location.href);
-			if (tagSelect.value) url.searchParams.set("tag", tagSelect.value);
-			else url.searchParams.delete("tag");
-			if (sortSelect.value === "oldest") url.searchParams.set("sort", "oldest");
-			else url.searchParams.delete("sort");
-			if (url.href !== location.href) history.pushState(null, "", url);
+			const applySelection = () => {
+				const url = new URL(location.href);
+				if (tagSelect.value) url.searchParams.set("tag", tagSelect.value);
+				else url.searchParams.delete("tag");
+				if (sortSelect.value === "oldest") url.searchParams.set("sort", "oldest");
+				else url.searchParams.delete("sort");
+				void navigate(url.href);
+				// Keep the result responsive while Astro prepares the URL/history entry.
+				updateResults(url.search);
+			};
+			tagSelect.addEventListener("change", applySelection, { signal });
+			sortSelect.addEventListener("change", applySelection, { signal });
 			updateResults();
-		};
-		tagSelect.addEventListener("change", applySelection);
-		sortSelect.addEventListener("change", applySelection);
-		window.addEventListener("popstate", updateResults);
-		updateResults();
-		search.hidden = false;
-	}
+			search.hidden = false;
+		}
+	});
 </script>

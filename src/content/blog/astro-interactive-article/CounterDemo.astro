@@ -4,17 +4,21 @@
 </blog-counter>
 
 <script>
-	for (const demo of document.querySelectorAll("blog-counter")) {
-		const button = demo.querySelector("button");
-		const output = demo.querySelector("output");
-		if (!button || !output) continue;
+	import { onPageLoad } from "../../../scripts/page-lifecycle";
 
-		let count = 0;
-		button.addEventListener("click", () => {
-			output.value = String(++count);
-		});
-		button.disabled = false;
-	}
+	onPageLoad((signal) => {
+		for (const demo of document.querySelectorAll("blog-counter")) {
+			const button = demo.querySelector("button");
+			const output = demo.querySelector("output");
+			if (!button || !output) continue;
+
+			let count = 0;
+			button.addEventListener("click", () => {
+				output.value = String(++count);
+			}, { signal });
+			button.disabled = false;
+		}
+	});
 </script>
 
 <style>

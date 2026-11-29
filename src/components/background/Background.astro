@@ -1,0 +1,35 @@
+---
+import { defaultEffect } from "./registry";
+---
+
+<site-background data-effect={defaultEffect} aria-hidden="true" transition:persist="site-background" transition:animate="none"></site-background>
+
+<script>
+	import "./controller";
+</script>
+
+<style>
+	site-background {
+		position: fixed;
+		inset: 0;
+		z-index: -1;
+		overflow: hidden;
+		contain: strict;
+		pointer-events: none;
+		background:
+			radial-gradient(ellipse at 95% 7%, #e9f2fa, transparent 52%),
+			radial-gradient(ellipse at 0% 88%, #eaf4f0, transparent 52%),
+			#fbfdff;
+	}
+
+	site-background > :global(.background-effect) {
+		position: absolute;
+		inset: 0;
+	}
+
+	site-background :global(:where(canvas, svg)) {
+		display: block;
+		inline-size: 100%;
+		block-size: 100%;
+	}
+</style>

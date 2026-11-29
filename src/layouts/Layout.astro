@@ -1,7 +1,11 @@
 ---
+import { ClientRouter } from "astro:transitions";
 import "../styles/global.css";
+import "../styles/transitions.css";
+import Background from "../components/background/Background.astro";
 import Footer from "../components/common/Footer.astro";
 import Header from "../components/common/Header.astro";
+import NavigationStatus from "../components/common/NavigationStatus.astro";
 
 interface Props {
 	title?: string;
@@ -14,6 +18,12 @@ const {
 	description = "ポートフォリオサイト",
 	article,
 } = Astro.props;
+
+const duration = "150ms";
+const contentAnimation = {
+	old: { name: "page-content-exit", duration, easing: "ease-in", fillMode: "both" },
+	new: { name: "page-content-enter", duration, easing: "ease-out", fillMode: "both" },
+};
 ---
 
 <!doctype html>
@@ -41,10 +51,45 @@ const {
 			</>
 		)}
 		<title>{title}</title>
+		<ClientRouter />
 	</head>
-	<body>
+	<body transition:animate="none">
+		<Background />
 		<Header />
-		<slot />
-		<Footer />
+		<NavigationStatus />
+		<div class="page-content" transition:name="page-content" transition:animate={{ forwards: contentAnimation, backwards: contentAnimation }}>
+			<slot />
+			<Footer />
+		</div>
 	</body>
 </html>
+
+<script>
+	import type { TransitionBeforeSwapEvent } from "astro:transitions/client";
+
+	const pagePath = (url: URL | Location) => url.pathname.replace(/\/$/, "");
+
+	document.addEventListener("click", (event) => {
+		if (event.defaultPrevented || event.button !== 0 || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+
+		const link = event.target instanceof Element ? event.target.closest("a[href]") : null;
+		if (!(link instanceof HTMLAnchorElement) || (link.target && link.target !== "_self")) return;
+		if (link.hasAttribute("download") || link.hasAttribute("data-astro-reload")) return;
+
+		const to = new URL(link.href);
+		if (to.origin !== location.origin || to.search !== location.search || to.hash || location.hash) return;
+		if (pagePath(to) !== pagePath(location)) return;
+
+		event.preventDefault();
+		window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+	}, { capture: true });
+
+	document.addEventListener("astro:before-swap", (event) => {
+		const { from, to, viewTransition } = event as TransitionBeforeSwapEvent;
+		if (pagePath(from) !== pagePath(to)) return;
+
+		// Skipping a native transition rejects its ready promise.
+		void viewTransition.ready.catch(() => {});
+		viewTransition.skipTransition();
+	});
+</script>
