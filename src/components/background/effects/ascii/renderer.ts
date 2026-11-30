@@ -98,7 +98,7 @@ export function drawAsciiShape(
 			const lightness = 0.13 + intensity * (0.70 * diffuse + 0.20 * highlight) + 0.35 * (hit.texture ?? 0);
 			// Sparse, pale glyphs look lit on white; dense blue glyphs read as shadow.
 			const ink = Math.min(1, Math.max(0, 1 - lightness));
-			context.globalAlpha = opacity * Math.min(1, 0.42 + 1.14 * ink * ink);
+			context.globalAlpha = opacity * Math.min(1, 0.84 + 0.32 * ink * ink);
 			context.fillText(glyphAt(ink, column, row), centerX + x, centerY + y);
 		}
 	}

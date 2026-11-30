@@ -6,6 +6,7 @@ import { createAsciiScene, maxParallax } from "./scene";
 
 const desktopScale = 228;
 const maxCanvasPixels = 6_000_000;
+const maxTileResolution = 1024;
 
 interface Tile {
 	canvas: HTMLCanvasElement;
@@ -88,7 +89,7 @@ export default function createAsciiEffect(onError: BackgroundErrorHandler): Back
 			const tile = tiles.get(id) ?? addTile(id, parallaxRate);
 			const { canvas, context } = tile;
 			const side = Math.ceil(2 * bound + 12);
-			const pixels = Math.round(side * pixelRatio);
+			const pixels = Math.min(Math.round(side * pixelRatio), maxTileResolution);
 			const resized = canvas.width !== pixels || canvas.height !== pixels || canvas.style.width !== `${side}px`;
 			if (resized) {
 				canvas.width = canvas.height = pixels;

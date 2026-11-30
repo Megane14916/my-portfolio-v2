@@ -10,9 +10,12 @@ const forms = [
 
 const turn = 2 * Math.PI;
 const baseParallax = 0.25;
-const parallaxVariation = 0.05;
+const parallaxVariation = 0.15;
 export const maxParallax = baseParallax + parallaxVariation;
 const minParallax = baseParallax - parallaxVariation;
+const minSize = 0.75;
+const maxSize = 2.5;
+const largestFormExtent = Math.max(...forms.map(({ radius, extent }) => radius * extent));
 const maxSlope = Math.tan(50 * Math.PI / 180);
 const travelSpeedScale = 0.5;
 
@@ -24,7 +27,7 @@ function randomFrom(key: number, salt: number) {
 
 function flight(key: number, pathWidth: number, baseSpeed: number) {
 	const depth = randomFrom(key, 1);
-	const size = 0.75 + 0.75 * depth;
+	const size = minSize + (maxSize - minSize) * depth;
 	const angle = (40 + 10 * randomFrom(key, 2)) * Math.PI / 180;
 	const speed = baseSpeed * (0.75 + 0.5 * (randomFrom(key, 3) * 0.75 + depth * 0.25));
 	return {
@@ -46,7 +49,9 @@ function createWorld(width: number, height: number) {
 	// Use the previous layout's size and travel speed as the reference.
 	const oldClearance = (pathWidth: number) => (Math.hypot(pathWidth * 0.17, oldStep - oldDrop) - gap) / 2;
 	const referenceBound = Math.min(width / 3, oldClearance(width + 2 * oldClearance(width)), (2 * oldStep - oldDrop - gap) / 2);
-	const maxBound = Math.min(referenceBound * 1.5, width * 0.46, height * 0.37);
+	const preferredScale = Math.min(width * (width < 680 ? 0.24 : 0.16), height * 0.29, 236);
+	// Include the full size range when keeping flights outside the viewport before they wrap.
+	const maxBound = Math.min(referenceBound, preferredScale * largestFormExtent) * maxSize;
 	const padding = maxBound + 8;
 	return {
 		gap,
@@ -56,7 +61,7 @@ function createWorld(width: number, height: number) {
 		pathWidth: width + 2 * padding,
 		baseSpeed: (width + 2 * (referenceBound + 8)) / 22 * travelSpeedScale,
 		rowStep: height * (width >= height * 1.2 ? 0.45 : 0.36),
-		preferredScale: Math.min(width * (width < 680 ? 0.24 : 0.16), height * 0.29, 236),
+		preferredScale,
 	};
 }
 
@@ -89,7 +94,7 @@ function collectShapes(seed: number, width: number, height: number, scroll: numb
 			const form = forms[Math.floor(randomFrom(variation, 5) * forms.length)];
 
 			const baseRadius = Math.min(preferredScale * form.radius, referenceBound / form.extent);
-			const radius = Math.min(baseRadius * current.size, maxBound / form.extent);
+			const radius = baseRadius * current.size;
 			const bound = radius * form.extent;
 			const centerX = width + padding - age / current.duration * pathWidth;
 			const laneY = height / 2 + ((row + 0.5) * rowStep - height / 2) * current.parallaxRate / baseParallax;
