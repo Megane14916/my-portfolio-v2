@@ -1,16 +1,17 @@
 ---
 interface Props {
 	title: string;
+	class?: string;
 	variant?: "blue" | "outline" | "black" | "white";
 	size?: "small" | "medium" | "large";
 	href?: string;
 	mock?: boolean;
 }
 
-const { title, variant = "white", size = "medium", href, mock } = Astro.props;
+const { title, class: className, variant = "white", size = "medium", href, mock } = Astro.props;
 ---
 
-<article class="dashboard-card" data-variant={variant} data-size={size}>
+<article class:list={["dashboard-card", className]} data-variant={variant} data-size={size}>
 	<header class="card-heading">
 		<h3>{title}</h3>
 		{mock && <span class="card-mock">モック</span>}
