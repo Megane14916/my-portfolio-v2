@@ -45,16 +45,16 @@ export function drawAsciiShape(
 	const fillLight = toLocal(0.46, 0.30, 0.835);
 	const highlightDirection = toLocal(-0.33, -0.25, 0.91);
 	const bound = radius * extent;
-	const firstColumn = Math.max(0, Math.floor((centerX - bound) / cellWidth));
-	const lastColumn = Math.min(Math.ceil(width / cellWidth), Math.ceil((centerX + bound) / cellWidth));
-	const firstRow = Math.max(0, Math.floor((centerY - bound) / cellHeight));
-	const lastRow = Math.min(Math.ceil(height / cellHeight), Math.ceil((centerY + bound) / cellHeight));
+	const firstColumn = Math.max(Math.ceil(-bound / cellWidth - 0.5), Math.floor(-centerX / cellWidth));
+	const lastColumn = Math.min(Math.ceil(bound / cellWidth - 0.5), Math.ceil((width - centerX) / cellWidth));
+	const firstRow = Math.max(Math.ceil(-bound / cellHeight - 0.5), Math.floor(-centerY / cellHeight));
+	const lastRow = Math.min(Math.ceil(bound / cellHeight - 0.5), Math.ceil((height - centerY) / cellHeight));
 
 	for (let row = firstRow; row < lastRow; row++) {
 		const y = (row + 0.5) * cellHeight;
 		for (let column = firstColumn; column < lastColumn; column++) {
 			const x = (column + 0.5) * cellWidth;
-			const origin = toLocal((x - centerX) / radius, (y - centerY) / radius, 3);
+			const origin = toLocal(x / radius, y / radius, 3);
 			const hit = intersect(origin, direction);
 			if (!hit) continue;
 
@@ -65,8 +65,8 @@ export function drawAsciiShape(
 			// Sparse, pale glyphs look lit on white; dense blue glyphs read as shadow.
 			const ink = Math.min(1, Math.max(0, 1 - lightness));
 			const glyph = glyphs[Math.round(ink * (glyphs.length - 1))];
-			context.globalAlpha = Math.min(1, 0.14 + 1.42 * ink * ink);
-			context.fillText(glyph, x, y);
+			context.globalAlpha = Math.min(1, 0.20 + 1.36 * ink * ink);
+			context.fillText(glyph, centerX + x, centerY + y);
 		}
 	}
 }
