@@ -1,5 +1,7 @@
 ---
 import { defaultEffect } from "./registry";
+// Astro must include these styles on every page that preserves the background.
+import "./effects/ascii/parallax.css";
 ---
 
 <site-background data-effect={defaultEffect} aria-hidden="true" transition:persist="site-background" transition:animate="none"></site-background>

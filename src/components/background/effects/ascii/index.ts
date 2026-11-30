@@ -3,7 +3,6 @@ import { disposeResources } from "../../cleanup";
 import type { BackgroundEffect, BackgroundErrorHandler } from "../../types";
 import { drawAsciiShape, type Vector } from "./renderer";
 import { createAsciiScene, maxParallax } from "./scene";
-import "./parallax.css";
 
 const desktopScale = 228;
 const maxCanvasPixels = 6_000_000;
