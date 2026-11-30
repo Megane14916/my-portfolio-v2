@@ -33,8 +33,8 @@ const glyphBands = [
 	"@WMB",
 ];
 
-function glyphAt(ink: number, column: number, row: number) {
-	const band = glyphBands[Math.round(ink * (glyphBands.length - 1))];
+function glyphAt(ink: number, column: number, row: number, minimumBand: number) {
+	const band = glyphBands[Math.max(minimumBand, Math.round(ink * (glyphBands.length - 1)))];
 	// Hash shape-local coordinates so each cell keeps its variation while the shape drifts.
 	const cell = Math.imul(column, 0x1f123bb5) ^ Math.imul(row, 0x5f356495);
 	const hash = Math.imul(cell ^ (cell >>> 16), 0x45d9f3b);
@@ -70,6 +70,8 @@ export function drawAsciiShape(
 	const lightHeight = lightOffset[2] / radius;
 	const light = toLocal(lightOffset[0] / radius, lightOffset[1] / radius, lightHeight);
 	const bound = radius * extent;
+	// The lightest glyph band can lose its tiny dots at small font sizes.
+	const minimumBand = cellWidth < 4 ? 1 : 0;
 	const firstColumn = Math.max(Math.ceil(-bound / cellWidth - 0.5), Math.floor(-centerX / cellWidth));
 	const lastColumn = Math.min(Math.ceil(bound / cellWidth - 0.5), Math.ceil((width - centerX) / cellWidth));
 	const firstRow = Math.max(Math.ceil(-bound / cellHeight - 0.5), Math.floor(-centerY / cellHeight));
@@ -99,7 +101,7 @@ export function drawAsciiShape(
 			// Sparse, pale glyphs look lit on white; dense blue glyphs read as shadow.
 			const ink = Math.min(1, Math.max(0, 1 - lightness));
 			context.globalAlpha = opacity * Math.min(1, 0.84 + 0.32 * ink * ink);
-			context.fillText(glyphAt(ink, column, row), centerX + x, centerY + y);
+			context.fillText(glyphAt(ink, column, row, minimumBand), centerX + x, centerY + y);
 		}
 	}
 }

@@ -18,6 +18,7 @@ const maxSize = 2.5;
 const largestFormExtent = Math.max(...forms.map(({ radius, extent }) => radius * extent));
 const maxSlope = Math.tan(50 * Math.PI / 180);
 const travelSpeedScale = 0.5;
+const maxOverlapFade = 0.4;
 
 function randomFrom(key: number, salt: number) {
 	const value = key ^ Math.imul(salt, 0x9e3779b1);
@@ -132,9 +133,11 @@ function collectShapes(seed: number, width: number, height: number, scroll: numb
 		for (let front = 0; front < index; front++) {
 			const other = shapes[front];
 			const distance = Math.hypot(shape.centerX - other.centerX, shape.viewY - other.viewY);
-			const clearance = clampOpacity((distance - shape.bound - other.bound) / (2 * gap));
-			// A departing or already faded object gives way gradually.
-			const occlusion = other.opacity * other.verticalPresence * (1 - clearance);
+			const overlapDepth = shape.bound + other.bound - distance;
+			const smallerDiameter = 2 * Math.min(shape.bound, other.bound);
+			const overlap = clampOpacity(overlapDepth / (smallerDiameter + 2 * gap));
+			// Projected bounds can overlap even when no glyphs touch. Keep both figures visible.
+			const occlusion = maxOverlapFade * other.opacity * other.verticalPresence * overlap;
 			shape.opacity = Math.min(shape.opacity, 1 - occlusion);
 		}
 	}
