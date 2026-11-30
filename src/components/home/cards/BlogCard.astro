@@ -1,0 +1,62 @@
+---
+import { formatBlogDate } from "../../../data/blog";
+import { blogPostPath } from "../../../data/blog-urls";
+import type { getHomePosts } from "../../../lib/home/get-home-posts";
+
+interface Props {
+	items: Awaited<ReturnType<typeof getHomePosts>>;
+}
+
+const { items } = Astro.props;
+---
+
+<ul class="blog-list">
+	{items.map(({ entry, slug, date }, index) => (
+		<li>
+			<a class="post-card" href={blogPostPath(slug)} aria-labelledby={`home-post-${index}`}>
+				<span class="card-title" id={`home-post-${index}`}>{entry.data.title}</span>
+				<time class="card-meta" datetime={entry.data.createdAt}>{formatBlogDate(date)}</time>
+				{entry.data.tags.length > 0 && (
+					<ul class="card-tags" aria-label="タグ">
+						{entry.data.tags.map((tag) => <li>{tag}</li>)}
+					</ul>
+				)}
+			</a>
+		</li>
+	))}
+</ul>
+
+<style>
+	.blog-list {
+		container: latest-posts / inline-size;
+		display: grid;
+		gap: 0.6rem;
+	}
+
+	.post-card {
+		display: grid;
+		gap: 0.25rem 1rem;
+		min-block-size: 3.4rem;
+		padding: 0.75rem 0.95rem;
+		border: 1px solid var(--card-line);
+		border-radius: 0.4rem;
+		background: #f8faff;
+	}
+
+	.post-card:is(:hover, :focus-visible) {
+		border-color: var(--card-accent);
+	}
+
+	.post-card:is(:hover, :focus-visible) .card-title {
+		color: var(--card-accent);
+		text-decoration: underline;
+		text-underline-offset: 0.2em;
+	}
+
+	@container latest-posts (inline-size >= 36rem) {
+		.post-card {
+			grid-template-columns: minmax(0, 1fr) 6.5rem minmax(0, 11rem);
+			align-items: center;
+		}
+	}
+</style>

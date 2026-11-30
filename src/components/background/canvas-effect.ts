@@ -10,7 +10,11 @@ interface Frame {
 	pointer: { x: number; y: number };
 }
 
-export function createCanvasEffect(draw: (frame: Frame) => void, onError: BackgroundErrorHandler): BackgroundEffect {
+export function createCanvasEffect(
+	draw: (frame: Frame) => void,
+	onError: BackgroundErrorHandler,
+	getPixelRatio = pixelRatio,
+): BackgroundEffect {
 	const canvas = document.createElement("canvas");
 	const events = new AbortController();
 	let state: Frame | undefined;
@@ -30,7 +34,7 @@ export function createCanvasEffect(draw: (frame: Frame) => void, onError: Backgr
 		},
 		resize(width, height) {
 			if (!state) return;
-			const ratio = pixelRatio(width, height);
+			const ratio = getPixelRatio(width, height);
 			canvas.width = Math.round(width * ratio);
 			canvas.height = Math.round(height * ratio);
 			state.width = width;

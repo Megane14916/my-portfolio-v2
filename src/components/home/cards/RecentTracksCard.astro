@@ -1,0 +1,18 @@
+---
+import type { MockTrack } from "../../../data/home/mock-tracks";
+
+interface Props {
+	items: readonly MockTrack[];
+}
+
+const { items } = Astro.props;
+---
+
+<ul class="card-list">
+	{items.map(({ title, artist, playedAt }) => (
+		<li class="card-entry">
+			<p class="card-title">{title}</p>
+			<p class="card-meta">{artist} <span aria-hidden="true">·</span> <time datetime={playedAt}>{playedAt.replaceAll("-", "/")}</time></p>
+		</li>
+	))}
+</ul>
