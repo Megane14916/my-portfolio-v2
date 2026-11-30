@@ -14,6 +14,7 @@ const parallaxVariation = 0.05;
 export const maxParallax = baseParallax + parallaxVariation;
 const minParallax = baseParallax - parallaxVariation;
 const maxSlope = Math.tan(50 * Math.PI / 180);
+const travelSpeedScale = 0.5;
 
 function randomFrom(key: number, salt: number) {
 	const value = key ^ Math.imul(salt, 0x9e3779b1);
@@ -53,8 +54,8 @@ function createWorld(width: number, height: number) {
 		referenceBound,
 		padding,
 		pathWidth: width + 2 * padding,
-		baseSpeed: (width + 2 * (referenceBound + 8)) / 22,
-		rowStep: height * (width >= height * 1.2 ? 0.24 : 0.20),
+		baseSpeed: (width + 2 * (referenceBound + 8)) / 22 * travelSpeedScale,
+		rowStep: height * (width >= height * 1.2 ? 0.45 : 0.36),
 		preferredScale: Math.min(width * (width < 680 ? 0.24 : 0.16), height * 0.29, 236),
 	};
 }
@@ -114,20 +115,22 @@ function collectShapes(seed: number, width: number, height: number, scroll: numb
 				angleY: Math.asin(2 * randomFrom(variation, 8) - 1) + spin * form.spinY,
 				angleZ: randomFrom(variation, 9) * turn,
 				bound,
-				priority: current.parallaxRate * clampOpacity((verticalEdge + 0.9) / 0.7),
+				verticalPresence: clampOpacity(1 + verticalEdge),
 				opacity: clampOpacity((visibleFraction + 0.72) / 0.72),
 			});
 		}
 	}
 
-	// Keep figures outside the viewport from hiding the ones already in view.
-	shapes.sort((a, b) => b.priority - a.priority);
+	// Depth sets a fixed order so passing a screen edge cannot swap which object fades.
+	shapes.sort((a, b) => b.parallaxRate - a.parallaxRate);
 	for (const [index, shape] of shapes.entries()) {
 		for (let front = 0; front < index; front++) {
 			const other = shapes[front];
 			const distance = Math.hypot(shape.centerX - other.centerX, shape.viewY - other.viewY);
-			const clearance = distance - shape.bound - other.bound - gap;
-			if (other.opacity > 0.05) shape.opacity = Math.min(shape.opacity, clampOpacity(clearance / gap));
+			const clearance = clampOpacity((distance - shape.bound - other.bound) / (2 * gap));
+			// A departing or already faded object gives way gradually.
+			const occlusion = other.opacity * other.verticalPresence * (1 - clearance);
+			shape.opacity = Math.min(shape.opacity, 1 - occlusion);
 		}
 	}
 
@@ -148,7 +151,7 @@ export function createAsciiScene() {
 				const visible = collectShapes(candidate, width, height, 0, 0, overscan)
 					.filter(({ opacity, viewY, bound }) => opacity > 0.65 && inView(viewY, height, bound * 0.4));
 				const sides = visible.some(({ centerX }) => centerX < width / 2) && visible.some(({ centerX }) => centerX > width / 2);
-				const score = Math.min(Math.abs(visible.length - 3), Math.abs(visible.length - 4)) + Number(!sides);
+				const score = Math.min(Math.abs(visible.length - 2), Math.abs(visible.length - 3)) + Number(!sides);
 				if (score < bestScore) {
 					seed = candidate;
 					bestScore = score;
