@@ -6,7 +6,11 @@
 
 @supports (animation-timeline: scroll(root block)) and (animation-range: 0px 1px) {
 	.ascii-native-scroll > .ascii-shape {
-		animation: ascii-parallax auto linear both;
+		/* Keep the timeline out of the shorthand when production CSS is minified. */
+		animation-name: ascii-parallax;
+		animation-duration: auto;
+		animation-timing-function: linear;
+		animation-fill-mode: both;
 		animation-timeline: scroll(root block);
 	}
 }
