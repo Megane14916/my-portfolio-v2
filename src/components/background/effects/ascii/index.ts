@@ -1,7 +1,7 @@
 import { createAnimation } from "../../animation";
 import { disposeResources } from "../../cleanup";
 import type { BackgroundEffect, BackgroundErrorHandler } from "../../types";
-import { drawAsciiShape } from "./renderer";
+import { drawAsciiShape, type Vector } from "./renderer";
 import { createAsciiScene, maxParallax } from "./scene";
 import "./parallax.css";
 
@@ -74,6 +74,8 @@ export default function createAsciiEffect(onError: BackgroundErrorHandler): Back
 	function paint(scroll: number) {
 		if (!host || !width || !height) return;
 		paintedScroll = Math.max(0, scroll);
+		// One point above the upper-left of the viewport lights the entire scene.
+		const light: Vector = [width * 0.18, -height * 0.24, Math.max(width, height) * 0.65];
 		// Keep the next visible strip ready to translate while the animation is between frames.
 		const shapes = getShapes(width, height, paintedScroll, seconds, height * 0.3).filter(({ opacity }) => opacity > 0);
 		const ids = new Set(shapes.map(({ id }) => id));
@@ -107,7 +109,7 @@ export default function createAsciiEffect(onError: BackgroundErrorHandler): Back
 			context.fillStyle = "#005bff";
 			context.font = `${12 * glyphScale}px ui-monospace, monospace`;
 			drawAsciiShape(context, { ...shape, centerX: side / 2, centerY: side / 2, opacity: 1 },
-				side, side, [10 * glyphScale, 13 * glyphScale]);
+				side, side, [10 * glyphScale, 13 * glyphScale], [light[0] - centerX, light[1] - viewY, light[2]]);
 		}
 	}
 

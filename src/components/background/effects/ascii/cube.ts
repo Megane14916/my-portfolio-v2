@@ -34,5 +34,5 @@ export const intersectCube: Intersect = (origin, direction) => {
 		origin[2] + direction[2] * near,
 	];
 	const edge = Math.abs(point[(visibleAxis + 1) % 3]) > 0.66 || Math.abs(point[(visibleAxis + 2) % 3]) > 0.66;
-	return { normal, texture: edge ? 0.1 : 0 };
+	return { distance: near, normal, texture: edge ? 0.1 : 0 };
 };

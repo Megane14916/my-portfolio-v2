@@ -1,6 +1,7 @@
 export type Vector = readonly [number, number, number];
 
 interface Surface {
+	distance: number;
 	normal: Vector;
 	texture?: number;
 }
@@ -46,7 +47,7 @@ export function dot(a: Vector, b: Vector) {
 
 export function drawAsciiShape(
 	context: CanvasRenderingContext2D, shape: Shape, width: number, height: number,
-	[cellWidth, cellHeight]: readonly [number, number],
+	[cellWidth, cellHeight]: readonly [number, number], lightOffset: Vector,
 ) {
 	const { intersect, centerX, centerY, radius, extent, angleX, angleY, angleZ, opacity } = shape;
 	const sinX = Math.sin(angleX);
@@ -66,9 +67,8 @@ export function drawAsciiShape(
 		];
 	};
 	const direction = toLocal(0, 0, -1);
-	const keyLight = toLocal(-0.60, -0.45, 0.66);
-	const fillLight = toLocal(0.46, 0.30, 0.835);
-	const highlightDirection = toLocal(-0.33, -0.25, 0.91);
+	const lightHeight = lightOffset[2] / radius;
+	const light = toLocal(lightOffset[0] / radius, lightOffset[1] / radius, lightHeight);
 	const bound = radius * extent;
 	const firstColumn = Math.max(Math.ceil(-bound / cellWidth - 0.5), Math.floor(-centerX / cellWidth));
 	const lastColumn = Math.min(Math.ceil(bound / cellWidth - 0.5), Math.ceil((width - centerX) / cellWidth));
@@ -83,10 +83,19 @@ export function drawAsciiShape(
 			const hit = intersect(origin, direction);
 			if (!hit) continue;
 
-			const diffuse = Math.max(0, dot(hit.normal, keyLight));
-			const fill = Math.max(0, dot(hit.normal, fillLight));
-			const highlight = Math.max(0, dot(hit.normal, highlightDirection)) ** 8;
-			const lightness = 0.12 + 0.62 * diffuse + 0.11 * fill + 0.24 * highlight + 0.35 * (hit.texture ?? 0);
+			const towardLight: Vector = [
+				light[0] - origin[0] - direction[0] * hit.distance,
+				light[1] - origin[1] - direction[1] * hit.distance,
+				light[2] - origin[2] - direction[2] * hit.distance,
+			];
+			const distanceSquared = dot(towardLight, towardLight);
+			const inverseDistance = 1 / Math.sqrt(distanceSquared);
+			const diffuse = Math.max(0, dot(hit.normal, towardLight) * inverseDistance);
+			// The highlight uses the halfway direction between this light and the viewer.
+			const halfwayLength = Math.sqrt(2 - 2 * dot(towardLight, direction) * inverseDistance);
+			const highlight = diffuse > 0 ? Math.max(0, (diffuse - dot(hit.normal, direction)) / halfwayLength) ** 8 : 0;
+			const intensity = 0.82 + 0.18 * Math.min(1, lightHeight ** 2 / distanceSquared);
+			const lightness = 0.13 + intensity * (0.70 * diffuse + 0.20 * highlight) + 0.35 * (hit.texture ?? 0);
 			// Sparse, pale glyphs look lit on white; dense blue glyphs read as shadow.
 			const ink = Math.min(1, Math.max(0, 1 - lightness));
 			context.globalAlpha = opacity * Math.min(1, 0.42 + 1.14 * ink * ink);

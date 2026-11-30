@@ -26,7 +26,7 @@ export const intersectTorus: Intersect = (origin, direction) => {
 		if (gap <= surfaceThreshold) {
 			const radialNormal = radialOffset / (ringDistance * tubeDistance);
 			const normal: Vector = [x * radialNormal, y * radialNormal, z / tubeDistance];
-			return { normal };
+			return { distance, normal };
 		}
 
 		distance += gap;

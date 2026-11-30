@@ -32,5 +32,5 @@ export const intersectTetrahedron: Intersect = (origin, direction) => {
 		if (near > far) return;
 	}
 
-	if (normal) return { normal };
+	if (normal) return { distance: near, normal };
 };
