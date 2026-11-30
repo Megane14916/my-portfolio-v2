@@ -15,7 +15,6 @@ interface Shape {
 	extent: number;
 	angleX: number;
 	angleY: number;
-	opacity: number;
 }
 
 const glyphs = ".:-=+x*#%@";
@@ -28,7 +27,7 @@ export function drawAsciiShape(
 	context: CanvasRenderingContext2D, shape: Shape, width: number, height: number,
 	[cellWidth, cellHeight]: readonly [number, number],
 ) {
-	const { intersect, centerX, centerY, radius, extent, angleX, angleY, opacity } = shape;
+	const { intersect, centerX, centerY, radius, extent, angleX, angleY } = shape;
 	const sinX = Math.sin(angleX);
 	const cosX = Math.cos(angleX);
 	const sinY = Math.sin(angleY);
@@ -66,7 +65,7 @@ export function drawAsciiShape(
 			// Sparse, pale glyphs look lit on white; dense blue glyphs read as shadow.
 			const ink = Math.min(1, Math.max(0, 1 - lightness));
 			const glyph = glyphs[Math.round(ink * (glyphs.length - 1))];
-			context.globalAlpha = opacity * (0.28 + 0.85 * ink);
+			context.globalAlpha = Math.min(1, 0.14 + 1.42 * ink * ink);
 			context.fillText(glyph, x, y);
 		}
 	}

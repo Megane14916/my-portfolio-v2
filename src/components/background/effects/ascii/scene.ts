@@ -12,6 +12,7 @@ const forms = {
 type Kind = keyof typeof forms;
 const kinds = Object.keys(forms) as Kind[];
 const drift = { x: -0.2, y: 0.13 };
+const shapeSize = 1.25;
 export const maxParallax = 0.6;
 
 interface Flight {
@@ -30,7 +31,7 @@ function randomBetween(min: number, max: number) {
 }
 
 function radius(flight: Flight) {
-	return forms[flight.kind].scale * flight.scale;
+	return shapeSize * forms[flight.kind].scale * flight.scale;
 }
 
 function bounds(flight: Flight) {
@@ -78,11 +79,12 @@ export function createAsciiScene() {
 	}
 
 	function seed({ halfWidth, halfHeight }: View, seconds: number) {
+		const portrait = halfWidth < halfHeight;
 		const placements = [
-			{ kind: "torus", x: 0.18, y: 0.73, tilt: 0.27, rotation: 0.34 },
-			{ kind: "cube", x: 0.80, y: 0.20, tilt: -0.37, rotation: 0.58 },
-			{ kind: "tetrahedron", x: 0.22, y: 0.14, tilt: 0.22, rotation: 0.15 },
-			{ kind: "sphere", x: 0.86, y: 0.86, tilt: 0.42, rotation: -0.2 },
+			{ kind: "torus", x: 0.18, y: 0.77, tilt: 0.27, rotation: 0.34 },
+			{ kind: "cube", x: 0.82, y: portrait ? 0.23 : 0.15, tilt: -0.37, rotation: 0.58 },
+			{ kind: "tetrahedron", x: portrait ? 0.08 : 0.19, y: 0.04, tilt: 0.22, rotation: 0.15 },
+			{ kind: "sphere", x: 0.88, y: 0.90, tilt: 0.42, rotation: -0.2 },
 		] as const;
 
 		const candidates = placements.map((placement) => ({
@@ -135,7 +137,7 @@ export function createAsciiScene() {
 		});
 
 		if (seconds >= nextSpawn && flights.length < 4) {
-			nextSpawn = seconds + (spawn(view, seconds) ? randomBetween(5, 9) : randomBetween(0.8, 1.5));
+			nextSpawn = seconds + (spawn(view, seconds) ? randomBetween(4, 8) : randomBetween(0.8, 1.5));
 		}
 
 		return flights.map((flight) => {
