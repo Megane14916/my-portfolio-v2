@@ -1,157 +1,90 @@
 import { intersectCube } from "./cube";
-import { intersectSphere } from "./sphere";
 import { intersectTetrahedron } from "./tetrahedron";
 import { intersectTorus } from "./torus";
 
-const forms = {
-	cube: { intersect: intersectCube, extent: 1.29, scale: 1, spinX: 0.13, spinY: 0.19 },
-	sphere: { intersect: intersectSphere, extent: 1, scale: 0.76, spinX: -0.12, spinY: -0.16 },
-	tetrahedron: { intersect: intersectTetrahedron, extent: 1, scale: 1.08, spinX: 0.23, spinY: -0.17 },
-	torus: { intersect: intersectTorus, extent: 1, scale: 0.98, spinX: -0.16, spinY: 0.24 },
-};
-type Kind = keyof typeof forms;
-const kinds = Object.keys(forms) as Kind[];
-const drift = { x: -0.2, y: 0.13 };
-const shapeSize = 1.25;
-export const maxParallax = 0.6;
+const forms = [
+	{ intersect: intersectCube, extent: 1.29, radius: 1.25, tilt: -0.37, rotation: 0.58, spinX: 0.13, spinY: 0.19 },
+	{ intersect: intersectTorus, extent: 1, radius: 1.225, tilt: 0.27, rotation: 0.34, spinX: -0.16, spinY: 0.24 },
+	{ intersect: intersectTetrahedron, extent: 1, radius: 1.35, tilt: 0.22, rotation: 0.15, spinX: 0.23, spinY: -0.17 },
+] as const;
 
-interface Flight {
-	kind: Kind;
-	x: number;
-	y: number;
-	start: number;
-	scale: number;
-	speed: number;
-	tilt: number;
-	rotation: number;
+const flightSeconds = 22;
+const speedVariation = 0.16;
+const adjacentPhaseGap = 0.25 - speedVariation / 2;
+
+function flightHash(seed: number, row: number, slot: number, cycle: number) {
+	const key = seed ^ Math.imul(row * 2 + slot, 0x9e3779b1) ^ Math.imul(cycle, 0x85ebca77);
+	const hash = Math.imul(key ^ (key >>> 16), 0x45d9f3b);
+	return (hash ^ (hash >>> 16)) >>> 0;
 }
 
-function randomBetween(min: number, max: number) {
-	return min + Math.random() * (max - min);
+function shapeLimit(width: number, rowStep: number, drop: number, gap: number) {
+	const verticalGap = rowStep - drop;
+	const projectClearance = (pathWidth: number) => (Math.hypot(adjacentPhaseGap * pathWidth, verticalGap) - gap) / 2;
+	const withoutPadding = projectClearance(width);
+	// Pairs are half a flight apart, and adjacent rows are a quarter flight apart.
+	return Math.min(width / 3, projectClearance(width + 2 * withoutPadding), (2 * rowStep - drop - gap) / 2);
 }
 
-function radius(flight: Flight) {
-	return shapeSize * forms[flight.kind].scale * flight.scale;
-}
-
-function bounds(flight: Flight) {
-	return radius(flight) * forms[flight.kind].extent;
-}
-
-function depth(flight: Flight) {
-	return 0.45 + flight.speed * 0.36;
-}
-
-function positionAt(flight: Flight, seconds: number) {
-	const travel = (seconds - flight.start) * flight.speed;
-	return { x: flight.x + drift.x * travel, y: flight.y + drift.y * travel };
-}
-
-function hasRoom(candidate: Flight, other: Flight) {
-	const speedDifference = candidate.speed - other.speed;
-	if (Math.abs(speedDifference) < 0.12) return false;
-
-	const position = positionAt(other, candidate.start);
-	const dx = candidate.x - position.x;
-	const dy = candidate.y - position.y;
-	const vx = drift.x * speedDifference;
-	const vy = drift.y * speedDifference;
-	const closestTime = Math.max(0, -(dx * vx + dy * vy) / (vx * vx + vy * vy));
-	// Include enough clearance for both outlines and the largest difference in scroll offset.
-	const clearance = bounds(candidate) + bounds(other) + 0.16 + maxParallax * Math.abs(depth(candidate) - depth(other));
-	return Math.hypot(dx + vx * closestTime, dy + vy * closestTime) >= clearance;
-}
-
-interface View {
-	halfWidth: number;
-	halfHeight: number;
+function boundedOpacity(value: number) {
+	return Math.max(0, Math.min(1, value));
 }
 
 export function createAsciiScene() {
-	let flights: Flight[] = [];
-	let seeded = false;
-	let nextSpawn = randomBetween(4, 8);
+	const seed = Math.floor(Math.random() * 0x1_0000_0000);
 
-	function add(candidate: Flight) {
-		if (!flights.every((other) => hasRoom(candidate, other))) return false;
-		flights.push(candidate);
-		return true;
-	}
+	return function getShapes(width: number, height: number, scrollY: number, seconds: number) {
+		const scrollOffset = Math.max(0, scrollY) * 0.5;
+		const rowStep = height * 0.52;
+		const drop = height * 0.105;
+		const gap = Math.min(width, height) * 0.024;
+		const limit = shapeLimit(width, rowStep, drop, gap);
+		const padding = limit + 8;
+		const pathWidth = width + 2 * padding;
+		const fadeSpan = width >= height ? 0.9 : 0.7;
+		const preferredScale = Math.min(width * (width < 680 ? 0.24 : 0.16), height * 0.29, 236);
 
-	function seed({ halfWidth, halfHeight }: View, seconds: number) {
-		const portrait = halfWidth < halfHeight;
-		const placements = [
-			{ kind: "torus", x: 0.18, y: 0.77, tilt: 0.27, rotation: 0.34 },
-			{ kind: "cube", x: 0.82, y: portrait ? 0.23 : 0.15, tilt: -0.37, rotation: 0.58 },
-			{ kind: "tetrahedron", x: portrait ? 0.08 : 0.19, y: 0.04, tilt: 0.22, rotation: 0.15 },
-			{ kind: "sphere", x: 0.88, y: 0.90, tilt: 0.42, rotation: -0.2 },
-		] as const;
+		// Rows are anchored in the background world and have the same flights even before they enter view.
+		const rowOverhang = drop / 2 + limit * 0.5;
+		const firstRow = Math.floor((scrollOffset - rowOverhang) / rowStep);
+		const lastRow = Math.floor((scrollOffset + height + rowOverhang) / rowStep);
+		const shapes = [];
 
-		const candidates = placements.map((placement) => ({
-			...placement,
-			x: (2 * placement.x - 1) * halfWidth,
-			y: (2 * placement.y - 1) * halfHeight,
-			start: seconds,
-			scale: 1,
-			speed: 0,
-		}));
-		// Start the leading shapes faster so the opening arrangement spreads out.
-		const alongDrift = (flight: Flight) => flight.x * drift.x + flight.y * drift.y;
-		const ordered = [...candidates].sort((a, b) => alongDrift(a) - alongDrift(b));
-		for (const [rank, flight] of ordered.entries()) {
-			flight.speed = randomBetween(0.66, 0.74) + rank * 0.22;
-		}
-		for (const flight of candidates) {
-			add(flight);
-		}
-	}
+		for (let row = firstRow; row <= lastRow; row++) {
+			for (let slot = 0; slot < 2; slot++) {
+				const phase = seconds / flightSeconds + 0.125 + (row & 1) * 0.25 + slot * 0.5;
+				const cycle = Math.floor(phase);
+				const time = phase - cycle;
+				const hash = flightHash(seed, row, slot, cycle);
+				const speed = ((hash & 255) / 127.5 - 1) * speedVariation;
+				const progress = time + speed * time * (1 - time);
+				const opening = cycle === 0 && row >= 0 && row < 2;
+				const form = forms[(opening ? row * 2 + slot : hash >>> 16) % forms.length];
+				const baseRadius = form.radius * (0.88 + ((hash >>> 8) & 255) / 255 * 0.18);
+				const scale = Math.min(preferredScale, limit / (baseRadius * form.extent));
+				const radius = baseRadius * scale;
+				const bound = radius * form.extent;
+				const x = width + padding - progress * pathWidth;
+				const y = (row + 0.5) * rowStep + (progress - 0.5) * drop - scrollOffset;
+				const edge = Math.min(y, height - y);
+				const opacity = boundedOpacity((edge / bound + 0.5) / fadeSpan);
+				if (x + bound <= 0 || x - bound >= width || opacity === 0) continue;
 
-	function spawn({ halfWidth, halfHeight }: View, seconds: number) {
-		for (let attempt = 0; attempt < 12; attempt++) {
-			const candidate: Flight = {
-				kind: kinds[Math.floor(Math.random() * kinds.length)],
-				x: halfWidth,
-				y: randomBetween(-0.86, 0.42) * halfHeight,
-				start: seconds,
-				scale: randomBetween(0.89, 1.12),
-				speed: randomBetween(0.65, 1.45),
-				tilt: randomBetween(-0.8, 0.8),
-				rotation: randomBetween(0, 2 * Math.PI),
-			};
-			candidate.x += bounds(candidate) + 0.08;
-			if (add(candidate)) return true;
-		}
-		return false;
-	}
-
-	return function update(view: View, seconds: number) {
-		if (!seeded) {
-			seed(view, seconds);
-			seeded = true;
+				const rotationOffset = opening ? 0 : (hash >>> 24) / 255 * 2 * Math.PI;
+				shapes.push({
+					centerX: x,
+					centerY: y,
+					radius,
+					scale,
+					opacity,
+					extent: form.extent,
+					intersect: form.intersect,
+					angleX: form.tilt + rotationOffset * 0.2 + seconds * form.spinX,
+					angleY: form.rotation + rotationOffset + seconds * form.spinY,
+				});
+			}
 		}
 
-		flights = flights.filter((flight) => {
-			const { x, y } = positionAt(flight, seconds);
-			const bound = bounds(flight);
-			return x + bound >= -view.halfWidth && y - bound - maxParallax <= view.halfHeight;
-		});
-
-		if (seconds >= nextSpawn && flights.length < 4) {
-			nextSpawn = seconds + (spawn(view, seconds) ? randomBetween(4, 8) : randomBetween(0.8, 1.5));
-		}
-
-		return flights.map((flight) => {
-			const form = forms[flight.kind];
-			const age = seconds - flight.start;
-			return {
-				...positionAt(flight, seconds),
-				radius: radius(flight),
-				extent: form.extent,
-				intersect: form.intersect,
-				angleX: flight.tilt + age * form.spinX,
-				angleY: flight.rotation + age * form.spinY,
-				depth: depth(flight),
-			};
-		});
+		return shapes;
 	};
 }
