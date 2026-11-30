@@ -37,7 +37,7 @@ const socialIcons = {
 		<nav class="hero-contact" id="contact" aria-label="連絡先">
 			{socials.map(({ label, href, external }) => (
 				<a class="hero-icon" href={href} aria-label={label} target={external ? "_blank" : undefined} rel={external ? "noreferrer" : undefined}>
-					<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="currentColor">
+					<svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="currentColor">
 						<path d={socialIcons[label]} />
 					</svg>
 				</a>
@@ -49,7 +49,7 @@ const socialIcons = {
 				aria-disabled={profile.email ? undefined : "true"}
 				aria-label={profile.email ? "メール" : "メール（未設定）"}
 			>
-				<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round">
+				<svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round">
 					<rect x="2.5" y="4.5" width="19" height="15" rx="2" />
 					<path d="m3.5 6 8.5 7 8.5-7" />
 				</svg>
@@ -68,9 +68,10 @@ const socialIcons = {
 
 	.hero-copy {
 		display: grid;
-		justify-items: center;
-		inline-size: min(100%, 54rem);
-		text-align: center;
+		grid-template-columns: minmax(0, 1fr);
+		inline-size: fit-content;
+		max-inline-size: 100%;
+		text-align: start;
 	}
 
 	.hero-identity {
@@ -89,7 +90,7 @@ const socialIcons = {
 		aspect-ratio: 1;
 		object-fit: cover;
 		border: 1px solid var(--home-border);
-		border-radius: 26%;
+		border-radius: 50%;
 		background: var(--home-soft);
 	}
 
@@ -113,12 +114,17 @@ const socialIcons = {
 		letter-spacing: -0.02em;
 	}
 
+	/* The avatar and name set the column width. */
+	.hero-intro,
+	.hero-contact {
+		contain: inline-size;
+	}
+
 	.hero-intro {
-		max-inline-size: 35em;
 		margin-block-start: clamp(1.25rem, 3vw, 2rem);
 		font-size: clamp(1rem, 0.9rem + 0.3vw, 1.1875rem);
 		line-height: 1.95;
-		text-wrap: balance;
+		text-wrap: pretty;
 	}
 
 	.hero-about {
@@ -128,37 +134,32 @@ const socialIcons = {
 		color: var(--home-blue);
 		font-weight: 700;
 		text-decoration: underline;
+		text-decoration-thickness: 0.14em;
 		text-underline-offset: 0.22em;
 	}
 
 	.hero-about:hover {
 		color: #0046c9;
-		text-decoration-thickness: 2px;
 	}
 
 	.hero-contact {
 		display: flex;
-		justify-content: center;
 		flex-wrap: wrap;
-		gap: 0.65rem;
+		gap: 0.45rem;
 		margin-block-start: 1.15rem;
 		scroll-margin-block: 2rem;
 	}
 
 	.hero-icon {
 		display: grid;
-		place-items: center;
+		place-items: center start;
 		inline-size: 2.75rem;
 		block-size: 2.75rem;
-		border: 1px solid var(--home-border);
-		border-radius: 50%;
-		background: var(--home-white);
 		color: var(--home-ink);
 	}
 
-	.hero-icon[href]:is(:hover, :focus-visible) {
-		border-color: var(--home-blue);
-		background: var(--home-soft);
+	.hero-icon[href]:hover {
+		opacity: 0.72;
 	}
 
 	.hero-icon[aria-disabled="true"] {
