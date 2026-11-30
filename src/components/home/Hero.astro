@@ -59,6 +59,14 @@ const socialIcons = {
 </section>
 
 <style>
+	@font-face {
+		font-family: "Space Grotesk";
+		src: url("../../assets/home/space-grotesk.woff2") format("woff2");
+		font-style: normal;
+		font-weight: 300 700;
+		font-display: swap;
+	}
+
 	.home-hero {
 		display: grid;
 		place-items: center;
@@ -96,12 +104,14 @@ const socialIcons = {
 
 	.hero-name {
 		min-inline-size: 0;
+		font-family: "Space Grotesk", system-ui, sans-serif;
+		font-size-adjust: from-font;
 	}
 
 	h1 {
 		font-size: clamp(2rem, 0.9rem + 4.6vw, 5rem);
-		font-weight: 850;
-		letter-spacing: -0.07em;
+		font-weight: 700;
+		letter-spacing: -0.055em;
 		line-height: 1.04;
 		overflow-wrap: anywhere;
 	}
@@ -110,8 +120,8 @@ const socialIcons = {
 		margin-block-start: 0.4rem;
 		color: var(--home-blue);
 		font-size: clamp(1rem, 0.8rem + 1.2vw, 1.75rem);
-		font-weight: 720;
-		letter-spacing: -0.02em;
+		font-weight: 600;
+		letter-spacing: -0.015em;
 	}
 
 	/* The avatar and name set the column width. */
@@ -125,6 +135,7 @@ const socialIcons = {
 		font-size: clamp(1rem, 0.9rem + 0.3vw, 1.1875rem);
 		line-height: 1.95;
 		text-wrap: pretty;
+		word-break: auto-phrase;
 	}
 
 	.hero-about {
