@@ -17,7 +17,26 @@ interface Shape {
 	angleY: number;
 }
 
-const glyphs = ".:-=+x*#%@";
+const glyphBands = [
+	".,'`",
+	":;!|",
+	"-_/~",
+	"=+<>",
+	"xv^+",
+	"*xo0",
+	"XsK9",
+	"#8R&",
+	"%#&B",
+	"@WMB",
+];
+
+function glyphAt(ink: number, column: number, row: number) {
+	const band = glyphBands[Math.round(ink * (glyphBands.length - 1))];
+	// Hash shape-local coordinates so each cell keeps its variation while the shape drifts.
+	const cell = Math.imul(column, 0x1f123bb5) ^ Math.imul(row, 0x5f356495);
+	const hash = Math.imul(cell ^ (cell >>> 16), 0x45d9f3b);
+	return band[((hash ^ (hash >>> 16)) >>> 0) % band.length];
+}
 
 export function dot(a: Vector, b: Vector) {
 	return a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
@@ -64,9 +83,8 @@ export function drawAsciiShape(
 			const lightness = 0.12 + 0.62 * diffuse + 0.11 * fill + 0.24 * highlight + 0.35 * (hit.texture ?? 0);
 			// Sparse, pale glyphs look lit on white; dense blue glyphs read as shadow.
 			const ink = Math.min(1, Math.max(0, 1 - lightness));
-			const glyph = glyphs[Math.round(ink * (glyphs.length - 1))];
-			context.globalAlpha = Math.min(1, 0.20 + 1.36 * ink * ink);
-			context.fillText(glyph, centerX + x, centerY + y);
+			context.globalAlpha = Math.min(1, 0.24 + 1.32 * ink * ink);
+			context.fillText(glyphAt(ink, column, row), centerX + x, centerY + y);
 		}
 	}
 }
