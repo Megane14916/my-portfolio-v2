@@ -1,0 +1,22 @@
+.ascii-shape {
+	position: absolute;
+	inset: 0 auto auto 0;
+	will-change: transform, translate;
+}
+
+@supports (animation-timeline: scroll(root block)) and (animation-range: 0px 1px) {
+	.ascii-native-scroll > .ascii-shape {
+		animation: ascii-parallax auto linear both;
+		animation-timeline: scroll(root block);
+	}
+}
+
+@keyframes ascii-parallax {
+	from {
+		translate: 0 0;
+	}
+
+	to {
+		translate: 0 calc(-1 * var(--ascii-scroll-distance, 0px) * var(--ascii-scroll-rate));
+	}
+}

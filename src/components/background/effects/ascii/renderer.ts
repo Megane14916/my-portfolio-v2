@@ -15,6 +15,7 @@ interface Shape {
 	extent: number;
 	angleX: number;
 	angleY: number;
+	angleZ: number;
 	opacity: number;
 }
 
@@ -47,17 +48,21 @@ export function drawAsciiShape(
 	context: CanvasRenderingContext2D, shape: Shape, width: number, height: number,
 	[cellWidth, cellHeight]: readonly [number, number],
 ) {
-	const { intersect, centerX, centerY, radius, extent, angleX, angleY, opacity } = shape;
+	const { intersect, centerX, centerY, radius, extent, angleX, angleY, angleZ, opacity } = shape;
 	const sinX = Math.sin(angleX);
 	const cosX = Math.cos(angleX);
 	const sinY = Math.sin(angleY);
 	const cosY = Math.cos(angleY);
+	const sinZ = Math.sin(angleZ);
+	const cosZ = Math.cos(angleZ);
 	const toLocal = (x: number, y: number, z: number): Vector => {
-		const rotatedZ = x * sinY + z * cosY;
+		const rolledX = x * cosZ + y * sinZ;
+		const rolledY = y * cosZ - x * sinZ;
+		const rotatedZ = rolledX * sinY + z * cosY;
 		return [
-			x * cosY - z * sinY,
-			y * cosX + rotatedZ * sinX,
-			rotatedZ * cosX - y * sinX,
+			rolledX * cosY - z * sinY,
+			rolledY * cosX + rotatedZ * sinX,
+			rotatedZ * cosX - rolledY * sinX,
 		];
 	};
 	const direction = toLocal(0, 0, -1);
