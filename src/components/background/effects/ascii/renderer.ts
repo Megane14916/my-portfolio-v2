@@ -18,7 +18,7 @@ interface Shape {
 	opacity: number;
 }
 
-const glyphs = ".:+*xX%#@";
+const glyphs = ".:-=+x*#%@";
 
 export function dot(a: Vector, b: Vector) {
 	return a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
@@ -42,7 +42,9 @@ export function drawAsciiShape(
 		];
 	};
 	const direction = toLocal(0, 0, -1);
-	const light = toLocal(-0.37, -0.04, 0.93);
+	const keyLight = toLocal(-0.60, -0.45, 0.66);
+	const fillLight = toLocal(0.46, 0.30, 0.835);
+	const highlightDirection = toLocal(-0.33, -0.25, 0.91);
 	const bound = radius * extent;
 	const firstColumn = Math.max(0, Math.floor((centerX - bound) / cellWidth));
 	const lastColumn = Math.min(Math.ceil(width / cellWidth), Math.ceil((centerX + bound) / cellWidth));
@@ -57,10 +59,14 @@ export function drawAsciiShape(
 			const hit = intersect(origin, direction);
 			if (!hit) continue;
 
-			const lighting = 0.46 + 0.32 * dot(hit.normal, light) + (hit.texture ?? 0);
-			const tone = Math.min(1, Math.max(0, lighting));
-			const glyph = glyphs[Math.round(tone * (glyphs.length - 1))];
-			context.globalAlpha = opacity * (0.52 + 0.45 * tone);
+			const diffuse = Math.max(0, dot(hit.normal, keyLight));
+			const fill = Math.max(0, dot(hit.normal, fillLight));
+			const highlight = Math.max(0, dot(hit.normal, highlightDirection)) ** 8;
+			const lightness = 0.12 + 0.62 * diffuse + 0.11 * fill + 0.24 * highlight + 0.35 * (hit.texture ?? 0);
+			// Sparse, pale glyphs look lit on white; dense blue glyphs read as shadow.
+			const ink = Math.min(1, Math.max(0, 1 - lightness));
+			const glyph = glyphs[Math.round(ink * (glyphs.length - 1))];
+			context.globalAlpha = opacity * (0.28 + 0.85 * ink);
 			context.fillText(glyph, x, y);
 		}
 	}
