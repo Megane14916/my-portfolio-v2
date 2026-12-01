@@ -1,0 +1,13 @@
+---
+import Layout from "../layouts/Layout.astro";
+---
+
+<Layout title="アクティビティのデータの取り扱い" description="ダッシュボードに表示するGitHubとSpotifyのデータの取り扱いについて。">
+	<main class="mx-auto max-w-3xl space-y-5 px-6 py-16">
+		<h1 class="text-3xl font-bold">アクティビティのデータの取り扱い</h1>
+		<p>ダッシュボードは、サイト運営者が認可したSpotifyアカウントの最近の再生履歴を最大3件表示します。曲・アーティスト・アルバムの情報と再生日時を表示用に保存します。アルバム画像と曲へのリンクはSpotifyが提供するものです。</p>
+		<p>閲覧者のSpotifyアカウントへのログインや認可は不要です。画像を表示するときはSpotifyの配信サーバーにアクセスします。</p>
+		<p>運営者はSpotifyのアカウント設定からアプリ連携を解除できます。連携を停止する場合はWorkerの認証情報と保存済みのSpotifyデータを削除します。</p>
+		<p>GitHubにはサイト運営者の公開コミットへのリンクを表示します。データの取り扱いについては <a class="underline" href="https://github.com/Megane14916">GitHubの公開プロフィール</a> を通じてご連絡ください。</p>
+	</main>
+</Layout>

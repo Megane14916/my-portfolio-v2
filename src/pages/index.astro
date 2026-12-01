@@ -1,9 +1,7 @@
 ---
 import Dashboard from "../components/home/Dashboard.astro";
 import Hero from "../components/home/Hero.astro";
-import { mockCommits } from "../data/home/mock-commits";
 import { mockGames } from "../data/home/mock-games";
-import { mockTracks } from "../data/home/mock-tracks";
 import { dashboardNavigation, homeSocials } from "../data/home/navigation";
 import { siteNavigation } from "../data/navigation";
 import { profile } from "../data/profile";
@@ -29,8 +27,6 @@ const [books, projects, posts] = await Promise.all([
 			posts={posts}
 			skills={getHomeSkills()}
 			games={mockGames}
-			commits={mockCommits}
-			tracks={mockTracks}
 			navigation={dashboardNavigation}
 		/>
 	</main>

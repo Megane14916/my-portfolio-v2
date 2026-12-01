@@ -33,3 +33,4 @@ export interface DashboardData {
 
 export type Service = keyof DashboardData;
 export const dashboardServices = ["github", "spotify"] as const;
+export const activityMaxAge = { github: 30 * 60_000, spotify: 60 * 60_000 };

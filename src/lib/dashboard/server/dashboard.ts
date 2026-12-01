@@ -1,4 +1,4 @@
-import { dashboardServices, type DashboardData, type RecentCommit, type RecentTrack, type Service } from "../types.ts";
+import { activityMaxAge, dashboardServices, type DashboardData, type RecentCommit, type RecentTrack, type Service } from "../types.ts";
 import { readActivity, type ActivityKV, type Lifetime } from "./cache.ts";
 import { loadGitHub } from "./github.ts";
 import { loadSpotify, spotifyScope } from "./spotify.ts";
@@ -31,13 +31,13 @@ export async function dashboardResponse(request: Request, env: DashboardEnv, lif
 	const username = env.GITHUB_USERNAME?.trim();
 	const spotifyEnabled = Object.values(credentials).every(Boolean);
 	const readSpotify = async () => readActivity<RecentTrack>(kv, lifetime, {
-		key: "spotify:recent-tracks", ttl: 5 * minute, maxAge: 60 * minute,
+		key: "spotify:recent-tracks", ttl: 5 * minute, maxAge: activityMaxAge.spotify,
 		enabled: spotifyEnabled, cacheOnly, scope: spotifyEnabled ? await spotifyScope(credentials) : undefined,
 		load: () => loadSpotify(kv, credentials),
 	});
 	const [github, spotify] = await Promise.allSettled([
 		service === "spotify" ? undefined : readActivity<RecentCommit>(kv, lifetime, {
-			key: "github:recent-commits", ttl: 10 * minute, maxAge: 30 * minute,
+			key: "github:recent-commits", ttl: 10 * minute, maxAge: activityMaxAge.github,
 			enabled: Boolean(username), cacheOnly, scope: username?.toLowerCase(),
 			load: (previous, defer) => loadGitHub(username, env.GITHUB_TOKEN?.trim(), previous, defer),
 		}),
@@ -46,14 +46,17 @@ export async function dashboardResponse(request: Request, env: DashboardEnv, lif
 	const responses = { github, spotify };
 	const data: Partial<DashboardData> = {};
 	const pending: Service[] = [];
+	const discard: Service[] = [];
 	for (const key of dashboardServices) {
 		if (service && service !== key) continue;
 		const result = responses[key];
 		if (result.status === "rejected") console.warn("Dashboard cache unavailable", { service: key });
 		const value = result.status === "fulfilled" ? result.value : undefined;
 		if (value?.pending) pending.push(key);
+		if (value?.discard) discard.push(key);
 		Object.assign(data, { [key]: value?.snapshot ?? { items: [], updatedAt: null, status: "unavailable" } });
 	}
 	if (pending.length) headers.set("X-Dashboard-Pending", pending.join(","));
+	if (discard.length) headers.set("X-Dashboard-Discard", discard.join(","));
 	return Response.json(data, { headers });
 }

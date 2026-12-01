@@ -2,9 +2,7 @@
 import type { CollectionEntry } from "astro:content";
 
 import { blogPath } from "../../data/blog-urls";
-import type { MockCommit } from "../../data/home/mock-commits";
 import type { MockRecentGame } from "../../data/home/mock-games";
-import type { MockTrack } from "../../data/home/mock-tracks";
 import type { Skill } from "../../data/skills";
 import type { getHomePosts } from "../../lib/home/get-home-posts";
 import DashboardCard from "./DashboardCard.astro";
@@ -23,12 +21,10 @@ interface Props {
 	posts: Awaited<ReturnType<typeof getHomePosts>>;
 	skills: Skill[];
 	games: readonly MockRecentGame[];
-	commits: readonly MockCommit[];
-	tracks: readonly MockTrack[];
 	navigation: readonly { label: string; href: string }[];
 }
 
-const { books, projects, posts, skills, games, commits, tracks, navigation } = Astro.props;
+const { books, projects, posts, skills, games, navigation } = Astro.props;
 ---
 
 <section class="dashboard" aria-labelledby="dashboard-title">
@@ -49,17 +45,21 @@ const { books, projects, posts, skills, games, commits, tracks, navigation } = A
 		<DashboardCard class="blog-tile" title="Blog" variant="outline" href={blogPath}>
 			<BlogCard items={posts} />
 		</DashboardCard>
-		<DashboardCard class="commits-tile" title="Recent Commits" variant="black" size="large" mock>
-			<RecentCommitsCard items={commits} />
+		<DashboardCard class="commits-tile" title="Recent Commits" variant="black" size="large">
+			<RecentCommitsCard />
 		</DashboardCard>
 		<DashboardCard class="books-tile" title="Recently Read">
 			<RecentBooksCard items={books} />
 		</DashboardCard>
-		<DashboardCard class="music-tile" title="Recently Played Music" mock>
-			<RecentTracksCard items={tracks} />
+		<DashboardCard class="music-tile" title="Recently Played Music">
+			<RecentTracksCard />
 		</DashboardCard>
 	</div>
 </section>
+
+<script>
+	import "../../scripts/dashboard-activity";
+</script>
 
 <style>
 	.dashboard {

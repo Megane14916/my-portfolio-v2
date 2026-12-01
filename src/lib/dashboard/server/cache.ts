@@ -44,14 +44,16 @@ const unavailable = { items: [], updatedAt: null, status: "unavailable" } as con
 export async function readActivity<T>(kv: ActivityKV, lifetime: Lifetime, options: Options<T>): Promise<{
 	snapshot: ActivitySnapshot<T>;
 	pending: boolean;
+	discard?: boolean;
 }> {
 	const { key, ttl, maxAge, enabled, cacheOnly, scope, load } = options;
-	if (!enabled) return { snapshot: { ...unavailable, items: [] }, pending: false };
+	if (!enabled) return { snapshot: { ...unavailable, items: [] }, pending: false, discard: true };
 
 	const now = Date.now();
 	const cached = await kv.get<Stored<T>>(key, "json").catch(() => null);
 	const valid = cached && cached.scope === scope && Array.isArray(cached.items) && Number.isFinite(cached.updatedAt) ? cached : null;
 	const held = valid && now - valid.updatedAt < maxAge && (!valid.failed || valid.items.length) ? valid : null;
+	let discard = Boolean(cached && !held);
 	const snapshot: ActivitySnapshot<T> = held
 		? { items: held.items, updatedAt: new Date(held.updatedAt).toISOString(), status: "stale" }
 		: { ...unavailable, items: [] };
@@ -62,8 +64,8 @@ export async function readActivity<T>(kv: ActivityKV, lifetime: Lifetime, option
 	const retryKey = scope ? `${key}:retry:${scope}` : `${key}:retry`;
 	const retryAt = Math.max(valid?.refreshAfter ?? 0, retryByKey.get(retryKey) ?? 0,
 		await kv.get<number>(retryKey, "json").catch(() => null) ?? 0);
-	if (retryAt > now || updating.has(retryKey)) return { snapshot, pending: !held && retryAt <= now };
-	if (!held && cacheOnly) return { snapshot, pending: true };
+	if (retryAt > now || updating.has(retryKey)) return { snapshot, pending: !held && retryAt <= now, discard };
+	if (!held && cacheOnly) return { snapshot, pending: true, discard };
 
 	async function refresh() {
 		updating.add(retryKey);
@@ -87,9 +89,10 @@ export async function readActivity<T>(kv: ActivityKV, lifetime: Lifetime, option
 				status: reason instanceof UpstreamError ? reason.status : undefined,
 			});
 			const writes = [kv.put(retryKey, JSON.stringify(retryAt), { expirationTtl: Math.ceil((retryAt - now) / 1000) })];
-			if (failure instanceof ActivityRefreshError && valid) {
-				const safe = valid.items.filter((item) => failure.verifiedPrevious.includes(item));
-				writes.push(kv.put(key, JSON.stringify({ ...valid, items: safe, refreshAfter: retryAt, failed: true })));
+			if (failure instanceof ActivityRefreshError) {
+				const safe = (valid?.items ?? []).filter((item) => failure.verifiedPrevious.includes(item));
+				if (valid) writes.push(kv.put(key, JSON.stringify({ ...valid, items: safe, refreshAfter: retryAt, failed: true })));
+				discard = !held || !safe.length;
 				await Promise.allSettled(writes);
 				return held && safe.length ? { ...snapshot, items: safe } : { ...unavailable, items: [] };
 			}
@@ -104,5 +107,6 @@ export async function readActivity<T>(kv: ActivityKV, lifetime: Lifetime, option
 		lifetime.waitUntil(refresh());
 		return { snapshot, pending: false };
 	}
-	return { snapshot: await refresh(), pending: false };
+	const refreshed = await refresh();
+	return { snapshot: refreshed, pending: false, discard: discard && refreshed.status === "unavailable" };
 }

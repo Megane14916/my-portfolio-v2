@@ -1,0 +1,64 @@
+---
+import type { Service } from "../../../lib/dashboard/types";
+
+interface Props { service: Service }
+
+const { service } = Astro.props;
+---
+
+<div data-activity={service} aria-busy="true">
+	<p class="activity-status card-meta" role="status" data-activity-status>読み込み中…</p>
+	<div class="activity-body">
+		<ul data-activity-skeleton aria-hidden="true" class="activity-list">
+			{[0, 1, 2].map(() => <li class="activity-row activity-placeholder"><span></span><span></span></li>)}
+		</ul>
+		<ul data-activity-items hidden class="activity-list"></ul>
+		<slot />
+		<noscript><p class="card-meta">履歴を表示するには JavaScript を有効にしてください。</p></noscript>
+	</div>
+</div>
+
+<style>
+	[data-activity] {
+		--activity-row-size: 5.375rem;
+	}
+
+	.activity-status {
+		min-block-size: 1.35rem;
+	}
+
+	.activity-body {
+		min-block-size: calc(3 * var(--activity-row-size));
+	}
+
+	.activity-list:not([hidden]) {
+		display: grid;
+	}
+
+	.activity-list > :global(.activity-row) {
+		min-block-size: var(--activity-row-size);
+		padding-block: 0.38rem;
+		min-inline-size: 0;
+	}
+
+	.activity-list > :global(.activity-row + .activity-row) {
+		border-block-start: 1px solid var(--card-line);
+	}
+
+	.activity-placeholder {
+		display: grid;
+		align-content: center;
+		gap: 0.6rem;
+	}
+
+	.activity-placeholder span {
+		block-size: 0.65rem;
+		inline-size: min(90%, 14rem);
+		border-radius: 0.2rem;
+		background: var(--card-line);
+	}
+
+	.activity-placeholder span + span {
+		inline-size: min(65%, 9rem);
+	}
+</style>

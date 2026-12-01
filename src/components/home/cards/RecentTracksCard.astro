@@ -1,18 +1,83 @@
 ---
-import type { MockTrack } from "../../../data/home/mock-tracks";
-
-interface Props {
-	items: readonly MockTrack[];
-}
-
-const { items } = Astro.props;
+import ActivityCardContent from "./ActivityCardContent.astro";
 ---
 
-<ul class="card-list">
-	{items.map(({ title, artist, playedAt }) => (
-		<li class="card-entry">
-			<p class="card-title">{title}</p>
-			<p class="card-meta">{artist} <span aria-hidden="true">·</span> <time datetime={playedAt}>{playedAt.replaceAll("-", "/")}</time></p>
+<ActivityCardContent service="spotify">
+	<template data-activity-row>
+		<li class="activity-row">
+			<a class="track-link card-link" data-track-link>
+				<span class="album-art" aria-hidden="true">
+					<img hidden alt="" width="44" height="44" loading="lazy" decoding="async" fetchpriority="low" referrerpolicy="no-referrer" />
+				</span>
+				<span class="track-details">
+					<span class="card-title" data-title></span>
+					<span class="card-meta" data-artists></span>
+					<span class="card-meta" data-album></span>
+				</span>
+			</a>
+			<time class="card-meta"></time>
 		</li>
-	))}
-</ul>
+	</template>
+</ActivityCardContent>
+
+<div class="spotify-attribution">
+	<a href="https://open.spotify.com/" aria-label="Spotify を開く"><img src="/spotify-logo.svg" alt="Spotify" width="84" height="23" /></a>
+	<a class="card-meta card-link" href="/activity-privacy/">データの取り扱い</a>
+</div>
+
+<style>
+	.track-link {
+		display: flex;
+		align-items: center;
+		gap: 0.55rem;
+		min-inline-size: 0;
+	}
+
+	.album-art {
+		display: block;
+		flex: 0 0 44px;
+		block-size: 44px;
+		border-radius: 4px;
+		background: var(--home-soft);
+	}
+
+	.album-art img {
+		border-radius: inherit;
+		object-fit: contain;
+	}
+
+	.track-details {
+		min-inline-size: 0;
+	}
+
+	.track-details > span {
+		display: block;
+		line-height: 1.2;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+
+	time {
+		display: block;
+		margin-inline-start: calc(44px + 0.55rem);
+		line-height: 1.1;
+	}
+
+	.spotify-attribution {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 0.6rem;
+		margin-block-start: 0.8rem;
+	}
+
+	.spotify-attribution img {
+		inline-size: 84px;
+		block-size: auto;
+	}
+
+	@media (min-width: 64rem) {
+		.album-art { border-radius: 8px; }
+	}
+</style>

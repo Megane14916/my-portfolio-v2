@@ -1,35 +1,39 @@
 ---
-import { formatBlogDate } from "../../../data/blog";
-import type { MockCommit } from "../../../data/home/mock-commits";
-
-interface Props {
-	items: readonly MockCommit[];
-}
-
-const { items } = Astro.props;
+import ActivityCardContent from "./ActivityCardContent.astro";
 ---
 
-<ul class="card-list">
-	{items.map(({ repository, message, time }) => (
-		<li class="card-entry">
+<ActivityCardContent service="github">
+	<template data-activity-row>
+		<li class="activity-row">
 			<div class="commit-meta card-meta">
-				<span>{repository}</span>
-				<time datetime={time}>{formatBlogDate(Date.parse(time))}</time>
+				<a class="card-link commit-repository" data-repository></a>
+				<time></time>
 			</div>
-			<p class="card-title">{message}</p>
+			<a class="card-title card-link commit-message" data-message></a>
+			<p class="card-meta commit-revision" data-revision></p>
 		</li>
-	))}
-</ul>
+	</template>
+</ActivityCardContent>
 
 <style>
 	.commit-meta {
 		display: flex;
 		justify-content: space-between;
-		flex-wrap: wrap;
-		column-gap: 0.5rem;
+		gap: 0.5rem;
 	}
 
-	.commit-meta span {
+	time {
+		flex: none;
+		white-space: nowrap;
+	}
+
+	.commit-repository, .commit-message, .commit-revision {
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+
+	.commit-repository, .commit-revision {
 		font-family: ui-monospace, monospace;
 	}
 </style>

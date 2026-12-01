@@ -1,0 +1,99 @@
+import { refreshDashboard, watchDashboard } from "../lib/dashboard/client";
+import { dashboardServices, type ActivitySnapshot, type RecentCommit, type RecentTrack } from "../lib/dashboard/types";
+import { onPageLoad } from "./page-lifecycle";
+
+const dateFormat = new Intl.DateTimeFormat("ja-JP", { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit", timeZone: "Asia/Tokyo" });
+
+function text(row: ParentNode, field: string, value: string) {
+	const element = row.querySelector<HTMLElement>(`[data-${field}]`);
+	if (!element) return;
+	element.textContent = value;
+	element.title = value;
+}
+
+function link(row: ParentNode, field: string, value: string, host: string) {
+	try {
+		const url = new URL(value);
+		if (url.protocol === "https:" && url.host === host && !url.username && !url.password) {
+			row.querySelector(`[data-${field}]`)?.setAttribute("href", url.href);
+		}
+	} catch {
+		// Invalid URLs leave the link without a destination.
+	}
+}
+
+function time(row: ParentNode, value: string) {
+	const element = row.querySelector("time");
+	const instant = Date.parse(value);
+	if (!element || !Number.isFinite(instant)) return;
+	element.dateTime = value;
+	element.textContent = dateFormat.format(instant);
+}
+
+function commitRow(row: DocumentFragment, item: RecentCommit) {
+	text(row, "repository", `${item.owner}/${item.repository}`);
+	text(row, "message", item.message);
+	text(row, "revision", [item.sha.slice(0, 7), item.branch].filter(Boolean).join(" · "));
+	row.querySelector("[data-revision]")?.setAttribute("title", [item.sha, item.branch].filter(Boolean).join(" · "));
+	link(row, "repository", item.repositoryUrl, "github.com");
+	link(row, "message", item.commitUrl, "github.com");
+	time(row, item.committedAt);
+}
+
+function trackRow(row: DocumentFragment, item: RecentTrack) {
+	text(row, "title", item.title);
+	text(row, "artists", item.artists.join(", "));
+	text(row, "album", item.album);
+	link(row, "track-link", item.spotifyUrl, "open.spotify.com");
+	time(row, item.playedAt);
+	const image = row.querySelector("img");
+	if (image && item.imageUrl && /^https:\/\/(?:i|image-cdn-[a-z0-9-]+)\.scdn\.co\/[a-z0-9/_-]+$/i.test(item.imageUrl)) {
+		image.src = item.imageUrl;
+		image.hidden = false;
+	}
+}
+
+function card<T>(root: HTMLElement, drawRow: (row: DocumentFragment, item: T) => void) {
+	const template = root.querySelector<HTMLTemplateElement>("template[data-activity-row]");
+	const list = root.querySelector<HTMLElement>("[data-activity-items]");
+	const skeleton = root.querySelector<HTMLElement>("[data-activity-skeleton]");
+	const status = root.querySelector("[data-activity-status]");
+	let rendered: ActivitySnapshot<T> | undefined;
+	return (snapshot: ActivitySnapshot<T> | undefined) => {
+		if (!snapshot || rendered === snapshot || !template || !list || !skeleton || !status) return;
+		const rows = document.createDocumentFragment();
+		for (const item of snapshot.items.slice(0, 3)) {
+			const row = document.importNode(template.content, true);
+			drawRow(row, item);
+			rows.append(row);
+		}
+		list.replaceChildren(rows);
+		list.hidden = snapshot.items.length === 0;
+		skeleton.hidden = true;
+		root.removeAttribute("aria-busy");
+		if (snapshot.status === "unavailable") status.textContent = "現在取得できません";
+		else if (snapshot.status === "stale") status.textContent = snapshot.items.length ? "前回のデータを表示中" : "前回の記録はありません";
+		else status.textContent = snapshot.items.length ? "" : "最近の記録はありません";
+		rendered = snapshot;
+	};
+}
+
+onPageLoad((signal) => {
+	const github = document.querySelector<HTMLElement>('[data-activity="github"]');
+	const spotify = document.querySelector<HTMLElement>('[data-activity="spotify"]');
+	if (!github || !spotify) return;
+	const updateGithub = card(github, commitRow);
+	const updateSpotify = card(spotify, trackRow);
+	let retryId: ReturnType<typeof setTimeout> | undefined;
+	signal.addEventListener("abort", () => clearTimeout(retryId), { once: true });
+	watchDashboard((data, retry) => {
+		updateGithub(data.github);
+		updateSpotify(data.spotify);
+		if (retry && retryId === undefined) {
+			retryId = setTimeout(async () => {
+				await refreshDashboard();
+				if (!signal.aborted && dashboardServices.some((service) => data[service]?.status !== "fresh")) void refreshDashboard(true);
+			}, 8_000);
+		}
+	}, signal);
+});
