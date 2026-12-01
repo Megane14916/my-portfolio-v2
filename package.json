@@ -8,9 +8,11 @@
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
+    "test": "node --test tests/dashboard.test.mjs",
     "preview": "astro preview",
     "check": "astro check",
-    "astro": "astro"
+    "astro": "astro",
+    "spotify:auth": "node scripts/spotify-auth.mjs"
   },
   "dependencies": {
     "@astrojs/cloudflare": "^14.4.9",
