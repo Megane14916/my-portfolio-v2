@@ -3,6 +3,14 @@
 	"name": "my-portfolio-v2",
 	"compatibility_date": "2026-11-28",
 	"compatibility_flags": ["nodejs_compat"],
+	"vars": { "GITHUB_USERNAME": "Megane14916" },
+	"kv_namespaces": [
+		{
+			"binding": "ACTIVITY_KV",
+			// Local placeholder. Set the namespace ID before deployment.
+			"id": "00000000000000000000000000000000"
+		}
+	],
 	"d1_databases": [
 		{
 			"binding": "BLOG_DB",
