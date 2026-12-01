@@ -1,0 +1,59 @@
+import { dashboardServices, type DashboardData, type RecentCommit, type RecentTrack, type Service } from "../types.ts";
+import { readActivity, type ActivityKV, type Lifetime } from "./cache.ts";
+import { loadGitHub } from "./github.ts";
+import { loadSpotify, spotifyScope } from "./spotify.ts";
+
+export interface DashboardEnv {
+	ACTIVITY_KV: ActivityKV;
+	GITHUB_USERNAME: string;
+	GITHUB_TOKEN?: string;
+	SPOTIFY_CLIENT_ID?: string;
+	SPOTIFY_CLIENT_SECRET?: string;
+	SPOTIFY_REFRESH_TOKEN?: string;
+}
+
+const minute = 60_000;
+
+export async function dashboardResponse(request: Request, env: DashboardEnv, lifetime: Lifetime) {
+	const query = new URL(request.url).searchParams;
+	const service = query.get("service");
+	const cacheOnly = query.get("view") === "cache";
+	const headers = new Headers({ "Cache-Control": "no-store" });
+	if (service && service !== "github" && service !== "spotify") {
+		return Response.json({ error: "invalid_service" }, { status: 400, headers });
+	}
+	const kv = env.ACTIVITY_KV;
+	const credentials = {
+		clientId: env.SPOTIFY_CLIENT_ID?.trim() ?? "",
+		clientSecret: env.SPOTIFY_CLIENT_SECRET?.trim() ?? "",
+		refreshToken: env.SPOTIFY_REFRESH_TOKEN?.trim() ?? "",
+	};
+	const username = env.GITHUB_USERNAME?.trim();
+	const spotifyEnabled = Object.values(credentials).every(Boolean);
+	const readSpotify = async () => readActivity<RecentTrack>(kv, lifetime, {
+		key: "spotify:recent-tracks", ttl: 5 * minute, maxAge: 60 * minute,
+		enabled: spotifyEnabled, cacheOnly, scope: spotifyEnabled ? await spotifyScope(credentials) : undefined,
+		load: () => loadSpotify(kv, credentials),
+	});
+	const [github, spotify] = await Promise.allSettled([
+		service === "spotify" ? undefined : readActivity<RecentCommit>(kv, lifetime, {
+			key: "github:recent-commits", ttl: 10 * minute, maxAge: 30 * minute,
+			enabled: Boolean(username), cacheOnly, scope: username?.toLowerCase(),
+			load: (previous, defer) => loadGitHub(username, env.GITHUB_TOKEN?.trim(), previous, defer),
+		}),
+		service === "github" ? undefined : readSpotify(),
+	]);
+	const responses = { github, spotify };
+	const data: Partial<DashboardData> = {};
+	const pending: Service[] = [];
+	for (const key of dashboardServices) {
+		if (service && service !== key) continue;
+		const result = responses[key];
+		if (result.status === "rejected") console.warn("Dashboard cache unavailable", { service: key });
+		const value = result.status === "fulfilled" ? result.value : undefined;
+		if (value?.pending) pending.push(key);
+		Object.assign(data, { [key]: value?.snapshot ?? { items: [], updatedAt: null, status: "unavailable" } });
+	}
+	if (pending.length) headers.set("X-Dashboard-Pending", pending.join(","));
+	return Response.json(data, { headers });
+}
