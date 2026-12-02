@@ -2,7 +2,6 @@
 import type { CollectionEntry } from "astro:content";
 
 import { blogPath } from "../../data/blog-urls";
-import type { MockRecentGame } from "../../data/home/mock-games";
 import type { Skill } from "../../data/skills";
 import type { getHomePosts } from "../../lib/home/get-home-posts";
 import DashboardCard from "./DashboardCard.astro";
@@ -20,11 +19,10 @@ interface Props {
 	projects: CollectionEntry<"works">[];
 	posts: Awaited<ReturnType<typeof getHomePosts>>;
 	skills: Skill[];
-	games: readonly MockRecentGame[];
 	navigation: readonly { label: string; href: string }[];
 }
 
-const { books, projects, posts, skills, games, navigation } = Astro.props;
+const { books, projects, posts, skills, navigation } = Astro.props;
 ---
 
 <section class="dashboard" aria-labelledby="dashboard-title">
@@ -33,8 +31,8 @@ const { books, projects, posts, skills, games, navigation } = Astro.props;
 		<DashboardCard class="projects-tile" title="Projects" variant="outline" size="large" href="/works/">
 			<ProjectsCard items={projects} />
 		</DashboardCard>
-		<DashboardCard class="games-tile" title="Nintendo Switch" variant="blue" size="large" mock>
-			<RecentGamesCard items={games} />
+		<DashboardCard class="games-tile" title="Nintendo Switch" variant="blue" size="large">
+			<RecentGamesCard />
 		</DashboardCard>
 		<DashboardCard class="skills-tile" title="Skills" size="small">
 			<SkillsCard items={skills} />
@@ -122,16 +120,6 @@ const { books, projects, posts, skills, games, navigation } = Astro.props;
 			aspect-ratio: 1;
 			display: flex;
 			flex-direction: column;
-		}
-
-		.dashboard-masonry :global(.games-tile .game-list) {
-			flex: 1;
-			display: grid;
-			grid-auto-rows: 1fr;
-		}
-
-		.dashboard-masonry :global(.games-tile .game-list > li) {
-			align-content: center;
 		}
 	}
 

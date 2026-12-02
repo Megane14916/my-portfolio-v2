@@ -1,6 +1,7 @@
-import { activityMaxAge, dashboardServices, type DashboardData, type RecentCommit, type RecentTrack, type Service } from "../types.ts";
+import { activityMaxAge, dashboardServices, type DashboardData, type RecentCommit, type RecentGame, type RecentTrack, type Service } from "../types.ts";
 import { readActivity, type ActivityKV, type Lifetime } from "./cache.ts";
 import { loadGitHub } from "./github.ts";
+import { loadNintendo } from "./nintendo.ts";
 import { loadSpotify, spotifyScope } from "./spotify.ts";
 
 export interface DashboardEnv {
@@ -19,7 +20,7 @@ export async function dashboardResponse(request: Request, env: DashboardEnv, lif
 	const service = query.get("service");
 	const cacheOnly = query.get("view") === "cache";
 	const headers = new Headers({ "Cache-Control": "no-store" });
-	if (service && service !== "github" && service !== "spotify") {
+	if (service && !dashboardServices.some((key) => key === service)) {
 		return Response.json({ error: "invalid_service" }, { status: 400, headers });
 	}
 	const kv = env.ACTIVITY_KV;
@@ -35,15 +36,20 @@ export async function dashboardResponse(request: Request, env: DashboardEnv, lif
 		enabled: spotifyEnabled, cacheOnly, scope: spotifyEnabled ? await spotifyScope(credentials) : undefined,
 		load: () => loadSpotify(kv, credentials),
 	});
-	const [github, spotify] = await Promise.allSettled([
-		service === "spotify" ? undefined : readActivity<RecentCommit>(kv, lifetime, {
+	const [github, spotify, nintendo] = await Promise.allSettled([
+		service && service !== "github" ? undefined : readActivity<RecentCommit>(kv, lifetime, {
 			key: "github:recent-commits", ttl: 10 * minute, maxAge: activityMaxAge.github,
 			enabled: Boolean(username), cacheOnly, scope: username?.toLowerCase(),
 			load: (previous, defer) => loadGitHub(username, env.GITHUB_TOKEN?.trim(), previous, defer),
 		}),
-		service === "github" ? undefined : readSpotify(),
+		service && service !== "spotify" ? undefined : readSpotify(),
+		service && service !== "nintendo" ? undefined : readActivity<RecentGame>(kv, lifetime, {
+			key: "nintendo:recent-games", ttl: 2 * minute, maxAge: activityMaxAge.nintendo,
+			enabled: true, cacheOnly,
+			load: loadNintendo,
+		}),
 	]);
-	const responses = { github, spotify };
+	const responses = { github, spotify, nintendo };
 	const data: Partial<DashboardData> = {};
 	const pending: Service[] = [];
 	const discard: Service[] = [];

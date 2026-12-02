@@ -8,6 +8,7 @@ import { UpstreamError } from "../src/lib/dashboard/server/upstream.ts";
 
 const githubKey = "github:recent-commits";
 const spotifyKey = "spotify:recent-tracks";
+const nintendoKey = "nintendo:recent-games";
 
 function mockKV() {
 	const entries = new Map();
@@ -131,6 +132,7 @@ test("revalidation removes a repository that became private even when Events is 
 	const ctx = lifetime();
 	const stored = { repositoryId: 1, owner: username, repository: "became-private", message: "formerly public" };
 	kv.seed(githubKey, [stored], 700_000, username.toLowerCase());
+	kv.seed(nintendoKey, [], 0);
 	t.mock.method(globalThis, "fetch", async (input) => new URL(input).pathname.endsWith("/events/public")
 		? new Response(null, { status: 429, headers: { "Retry-After": "180" } })
 		: new Response(null, { status: 404 }));
@@ -184,6 +186,7 @@ test("the combined cache view returns ready data without waiting for the other s
 	const kv = mockKV();
 	const ctx = lifetime();
 	kv.seed(githubKey, [], 0, username.toLowerCase());
+	kv.seed(nintendoKey, [], 0);
 	const env = { ACTIVITY_KV: kv, GITHUB_USERNAME: username,
 		SPOTIFY_CLIENT_ID: "cold-test", SPOTIFY_CLIENT_SECRET: "secret", SPOTIFY_REFRESH_TOKEN: "refresh" };
 	const gate = Promise.withResolvers();
@@ -209,6 +212,7 @@ test("a Spotify failure keeps its previous snapshot while the GitHub card stays 
 	const kv = mockKV();
 	const ctx = lifetime();
 	kv.seed(githubKey, [], 0, username.toLowerCase());
+	kv.seed(nintendoKey, [], 0);
 	kv.seed(spotifyKey, [{ title: "Previous audio" }], 360_000,
 		await spotifyScope({ clientId: "failure-test", clientSecret: "secret", refreshToken: "refresh" }));
 	t.mock.method(globalThis, "fetch", async () => new Response(null, { status: 503 }));
@@ -226,6 +230,41 @@ test("a Spotify failure keeps its previous snapshot while the GitHub card stays 
 	assert.equal(peek.headers.get("X-Dashboard-Pending"), "spotify");
 	assert.equal(peek.headers.get("X-Dashboard-Discard"), "spotify");
 	assert.equal((await peek.json()).spotify.status, "unavailable");
+});
+
+test("Nintendo history uses the public endpoint, resolves covers, and keeps missing covers optional", async (t) => {
+	const kv = mockKV();
+	const ctx = lifetime();
+	const date = "2026-12-02T03:00:00.000Z";
+	const origin = "https://nintendo-github-presence.yoanz.workers.dev";
+	const cover = "/api/games/0100000000000000/image";
+	let games = [
+		{ titleId: "0100000000000000", title: "First game", totalPlayTimeMinutes: 125, lastObservedAt: date, imageUrl: cover },
+		{ titleId: "0100000000000001", title: "Second game", totalPlayTimeMinutes: null, lastObservedAt: date, imageUrl: null },
+		{ titleId: "0100000000000002", title: "Third game", totalPlayTimeMinutes: 0, lastObservedAt: date, imageUrl: "//other.example/cover.png" },
+	];
+	const upstream = t.mock.method(globalThis, "fetch", async (input, init) => {
+		assert.equal(input, `${origin}/api/recent-games?limit=3`);
+		assert.equal(new Headers(init.headers).has("Authorization"), false);
+		return Response.json({ items: games });
+	});
+	const env = { ACTIVITY_KV: kv, GITHUB_USERNAME: username };
+	const req = new Request("https://example.test/api/dashboard?service=nintendo");
+	const result = await (await dashboardResponse(req, env, ctx)).json();
+	assert.deepEqual(Object.keys(result), ["nintendo"]);
+	assert.equal(result.nintendo.status, "fresh");
+	assert.deepEqual(result.nintendo.items.map(({ imageUrl }) => imageUrl), [`${origin}${cover}`, null, null]);
+	assert.equal(result.nintendo.items[0].totalPlayTimeMinutes, 125);
+	await dashboardResponse(req, env, ctx);
+	assert.equal(upstream.mock.callCount(), 1);
+	const stale = result.nintendo.items;
+	kv.seed(nintendoKey, stale, 121_000);
+	games = [];
+	assert.equal((await (await dashboardResponse(req, env, ctx)).json()).nintendo.status, "stale");
+	await ctx.flush();
+	const empty = (await (await dashboardResponse(req, env, ctx)).json()).nintendo;
+	assert.equal(empty.status, "fresh");
+	assert.deepEqual(empty.items, []);
 });
 
 test("client shares a request across routes, drops old listeners, and reuses the 60-second cache", async (t) => {

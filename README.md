@@ -20,7 +20,7 @@ npm run preview   # 本番ビルドをプレビュー
 
 ## ダッシュボードのアクティビティ
 
-トップページは静的生成されます。ブラウザーが表示後に `/api/dashboard` を呼び、既存のWorkerがGitHubとSpotifyを並行して処理します。Nintendo Switchはモックデータです。
+トップページは静的生成されます。ブラウザーが表示後に `/api/dashboard` を呼び、既存のWorkerがGitHub・Spotify・Nintendo Switchを並行して処理します。
 
 ### ローカル設定
 
@@ -56,14 +56,19 @@ npm run preview   # 本番ビルドをプレビュー
 
 公開されるのは認可したアカウントの直近3件の再生履歴です。アカウントとの連携を終了する場合は、Spotifyでアプリの許可を取り消し、WorkerからSpotifyのSecretsを外してください。KVから `spotify:recent-tracks`、関連するretryキー、`spotify:credentials:` と `spotify:revoked:` で始まるキーを削除します。表示にはSpotify配布のロゴとジャケット画像を使い、曲をSpotifyへリンクしています。[Spotify Design & Branding Guidelines](https://developer.spotify.com/documentation/design)
 
+### Nintendo Switch
+
+公開の `nintendo-github-profile` Workerから最近遊んだゲームを最大3件取得し、累計プレイ時間とカバー画像を表示します。カバー画像は取得元Workerから読み込みます。取得元で画像が未登録の場合は、画像枠にプレースホルダーを表示します。ポートフォリオ側の追加の認証情報は不要です。[最近遊んだゲームAPIの仕様](https://github.com/Megane14916/nintendo-github-profile/blob/main/docs/recent-games-api.md)
+
 ### キャッシュ
 
 | KVキー | 新鮮とみなす時間 | 古い結果の表示上限 |
 | --- | --- | --- |
 | `github:recent-commits` | 10分 | 30分 |
 | `spotify:recent-tracks` | 5分 | 60分 |
+| `nintendo:recent-games` | 2分 | 60分 |
 
-新しい結果はKVから返します。古い結果は先に返し、Workerの `waitUntil()` で更新します。結果がない場合、通常の `/api/dashboard` は両サービスの取得を並行で待ちます。トップページは `?view=cache` を先に呼び、キャッシュがないサービスだけ `?service=github` または `?service=spotify` で取得します。このため、片方のキャッシュが空でも取得済みのカードを先に表示できます。通信エラー時は最後の結果を鮮度の上限内で利用し、プライバシーの再確認に失敗したGitHubリポジトリや失効したSpotify認可のデータを除外します。
+新しい結果はKVから返します。古い結果は先に返し、Workerの `waitUntil()` で更新します。結果がない場合、通常の `/api/dashboard` は各サービスの取得を並行で待ちます。トップページは `?view=cache` を先に呼び、キャッシュがないサービスだけ `?service=github`、`?service=spotify`、`?service=nintendo` で取得します。このため、取得済みのカードを先に表示できます。通信エラー時は最後の結果を鮮度の上限内で利用し、プライバシーの再確認に失敗したGitHubリポジトリや失効したSpotify認可のデータを除外します。
 
 ブラウザーのメモリは60秒再利用します。古い結果は表示したまま取得し直し、必要に応じて8秒後に1回だけ確認します。一時的な取得失敗では表示上限内のメモリを使い、公開確認や認可の変更によってWorkerが破棄を通知した結果は取り除きます。サーバーはHTTPレスポンスに `Cache-Control: no-store` を指定し、鮮度をKVとメモリで管理します。
 

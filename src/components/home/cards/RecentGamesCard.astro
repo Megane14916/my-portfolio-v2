@@ -1,39 +1,55 @@
 ---
-import type { MockRecentGame } from "../../../data/home/mock-games";
-
-interface Props {
-	items: readonly MockRecentGame[];
-}
-
-const { items } = Astro.props;
+import ActivityCardContent from "./ActivityCardContent.astro";
 ---
 
-<ul class="card-list game-list">
-	{items.map(({ title, playTime, image }) => (
-		<li class="card-entry">
-			{image && <img src={image} width="44" height="44" alt="" loading="lazy" />}
-			<span class="card-title">{title}</span>
-			<span class="card-meta">{playTime}</span>
+<ActivityCardContent service="nintendo">
+	<template data-activity-row>
+		<li class="activity-row game-row">
+			<span class="game-cover" aria-hidden="true">
+				<img data-game-cover hidden alt="" width="40" height="40" loading="lazy" decoding="async" referrerpolicy="no-referrer" />
+			</span>
+			<div class="game-details">
+				<span class="card-title game-title" data-game-title></span>
+				<span class="card-meta game-time" data-game-time></span>
+			</div>
 		</li>
-	))}
-</ul>
+	</template>
+</ActivityCardContent>
 
 <style>
-	.game-list li {
+	.game-row {
 		display: grid;
-		grid-template-columns: auto 1fr auto;
-		align-items: baseline;
+		grid-template-columns: 40px minmax(0, 1fr);
+		align-items: center;
 		column-gap: 0.65rem;
 	}
 
-	.game-list li > span:first-child {
-		grid-column: 1 / 3;
+	.game-cover {
+		display: block;
+		block-size: 40px;
+		border-radius: 0.3rem;
+		background: var(--card-line);
 	}
 
-	.game-list .card-meta {
+	.game-cover img {
+		inline-size: 100%;
+		block-size: 100%;
+		border-radius: inherit;
+		object-fit: contain;
+	}
+
+	.game-title, .game-time {
+		display: block;
+		overflow: hidden;
+		text-overflow: ellipsis;
 		white-space: nowrap;
-		font-size: 0.875rem;
-		font-weight: 650;
+	}
+
+	.game-details > .game-title {
+		line-height: 1.25;
+	}
+
+	.game-time {
 		font-variant-numeric: tabular-nums;
 	}
 </style>

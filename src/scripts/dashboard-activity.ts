@@ -1,5 +1,5 @@
 import { refreshDashboard, watchDashboard } from "../lib/dashboard/client";
-import { dashboardServices, type ActivitySnapshot, type RecentCommit, type RecentTrack } from "../lib/dashboard/types";
+import { dashboardServices, type ActivitySnapshot, type RecentCommit, type RecentGame, type RecentTrack } from "../lib/dashboard/types";
 import { onPageLoad } from "./page-lifecycle";
 
 const dateFormat = new Intl.DateTimeFormat("ja-JP", { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit", timeZone: "Asia/Tokyo" });
@@ -53,6 +53,20 @@ function trackRow(row: DocumentFragment, item: RecentTrack) {
 	}
 }
 
+function gameRow(row: DocumentFragment, item: RecentGame) {
+	text(row, "game-title", item.title);
+	const minutes = item.totalPlayTimeMinutes;
+	const playTime = minutes === null ? "プレイ時間不明" : minutes < 60 ? `${minutes}分` :
+		`${Math.floor(minutes / 60)}時間${minutes % 60 ? `${minutes % 60}分` : ""}`;
+	text(row, "game-time", playTime);
+	const cover = row.querySelector<HTMLImageElement>("[data-game-cover]");
+	if (cover && item.imageUrl) {
+		cover.addEventListener("error", () => { cover.hidden = true; }, { once: true });
+		cover.src = item.imageUrl;
+		cover.hidden = false;
+	}
+}
+
 function card<T>(root: HTMLElement, drawRow: (row: DocumentFragment, item: T) => void) {
 	const template = root.querySelector<HTMLTemplateElement>("template[data-activity-row]");
 	const list = root.querySelector<HTMLElement>("[data-activity-items]");
@@ -81,14 +95,17 @@ function card<T>(root: HTMLElement, drawRow: (row: DocumentFragment, item: T) =>
 onPageLoad((signal) => {
 	const github = document.querySelector<HTMLElement>('[data-activity="github"]');
 	const spotify = document.querySelector<HTMLElement>('[data-activity="spotify"]');
-	if (!github || !spotify) return;
+	const nintendo = document.querySelector<HTMLElement>('[data-activity="nintendo"]');
+	if (!github || !spotify || !nintendo) return;
 	const updateGithub = card(github, commitRow);
 	const updateSpotify = card(spotify, trackRow);
+	const updateNintendo = card(nintendo, gameRow);
 	let retryId: ReturnType<typeof setTimeout> | undefined;
 	signal.addEventListener("abort", () => clearTimeout(retryId), { once: true });
 	watchDashboard((data, retry) => {
 		updateGithub(data.github);
 		updateSpotify(data.spotify);
+		updateNintendo(data.nintendo);
 		if (retry && retryId === undefined) {
 			retryId = setTimeout(async () => {
 				await refreshDashboard();
