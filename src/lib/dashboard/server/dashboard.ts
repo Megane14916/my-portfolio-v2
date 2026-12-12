@@ -2,15 +2,13 @@ import { activityMaxAge, dashboardServices, type DashboardData, type RecentCommi
 import { readActivity, type ActivityKV, type Lifetime } from "./cache.ts";
 import { loadGitHub } from "./github.ts";
 import { loadNintendo } from "./nintendo.ts";
-import { loadSpotify, spotifyScope } from "./spotify.ts";
+import { loadListenBrainz } from "./listenbrainz.ts";
 
 export interface DashboardEnv {
 	ACTIVITY_KV: ActivityKV;
 	GITHUB_USERNAME: string;
 	GITHUB_TOKEN?: string;
-	SPOTIFY_CLIENT_ID?: string;
-	SPOTIFY_CLIENT_SECRET?: string;
-	SPOTIFY_REFRESH_TOKEN?: string;
+	LISTENBRAINZ_USERNAME?: string;
 }
 
 const minute = 60_000;
@@ -24,32 +22,26 @@ export async function dashboardResponse(request: Request, env: DashboardEnv, lif
 		return Response.json({ error: "invalid_service" }, { status: 400, headers });
 	}
 	const kv = env.ACTIVITY_KV;
-	const credentials = {
-		clientId: env.SPOTIFY_CLIENT_ID?.trim() ?? "",
-		clientSecret: env.SPOTIFY_CLIENT_SECRET?.trim() ?? "",
-		refreshToken: env.SPOTIFY_REFRESH_TOKEN?.trim() ?? "",
-	};
 	const username = env.GITHUB_USERNAME?.trim();
-	const spotifyEnabled = Object.values(credentials).every(Boolean);
-	const readSpotify = async () => readActivity<RecentTrack>(kv, lifetime, {
-		key: "spotify:recent-tracks", ttl: 5 * minute, maxAge: activityMaxAge.spotify,
-		enabled: spotifyEnabled, cacheOnly, scope: spotifyEnabled ? await spotifyScope(credentials) : undefined,
-		load: () => loadSpotify(kv, credentials),
-	});
-	const [github, spotify, nintendo] = await Promise.allSettled([
+	const musicUsername = env.LISTENBRAINZ_USERNAME?.trim() ?? "";
+	const [github, music, nintendo] = await Promise.allSettled([
 		service && service !== "github" ? undefined : readActivity<RecentCommit>(kv, lifetime, {
 			key: "github:recent-commits", ttl: 10 * minute, maxAge: activityMaxAge.github,
 			enabled: Boolean(username), cacheOnly, scope: username?.toLowerCase(),
 			load: (previous, defer) => loadGitHub(username, env.GITHUB_TOKEN?.trim(), previous, defer),
 		}),
-		service && service !== "spotify" ? undefined : readSpotify(),
+		service && service !== "music" ? undefined : readActivity<RecentTrack>(kv, lifetime, {
+			key: "listenbrainz:recent-tracks", ttl: 5 * minute, maxAge: activityMaxAge.music,
+			enabled: Boolean(musicUsername), cacheOnly, scope: musicUsername,
+			load: () => loadListenBrainz(musicUsername),
+		}),
 		service && service !== "nintendo" ? undefined : readActivity<RecentGame>(kv, lifetime, {
 			key: "nintendo:recent-games", ttl: 2 * minute, maxAge: activityMaxAge.nintendo,
 			enabled: true, cacheOnly,
 			load: loadNintendo,
 		}),
 	]);
-	const responses = { github, spotify, nintendo };
+	const responses = { github, music, nintendo };
 	const data: Partial<DashboardData> = {};
 	const pending: Service[] = [];
 	const discard: Service[] = [];

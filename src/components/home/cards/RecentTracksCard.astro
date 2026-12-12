@@ -2,7 +2,7 @@
 import ActivityCardContent from "./ActivityCardContent.astro";
 ---
 
-<ActivityCardContent service="spotify">
+<ActivityCardContent service="music">
 	<template data-activity-row>
 		<li class="activity-row">
 			<a class="track-link card-link" data-track-link>
@@ -20,8 +20,8 @@ import ActivityCardContent from "./ActivityCardContent.astro";
 	</template>
 </ActivityCardContent>
 
-<div class="spotify-attribution">
-	<a href="https://open.spotify.com/" aria-label="Spotify を開く"><img src="/spotify-logo.svg" alt="Spotify" width="84" height="23" /></a>
+<div class="music-attribution">
+	<a class="card-meta card-link" href="https://listenbrainz.org/">ListenBrainz</a>
 	<a class="card-meta card-link" href="/activity-privacy/">データの取り扱い</a>
 </div>
 
@@ -64,17 +64,12 @@ import ActivityCardContent from "./ActivityCardContent.astro";
 		line-height: 1.1;
 	}
 
-	.spotify-attribution {
+	.music-attribution {
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
 		gap: 0.6rem;
 		margin-block-start: 0.8rem;
-	}
-
-	.spotify-attribution img {
-		inline-size: 84px;
-		block-size: auto;
 	}
 
 	@media (min-width: 64rem) {

@@ -44,10 +44,11 @@ function trackRow(row: DocumentFragment, item: RecentTrack) {
 	text(row, "title", item.title);
 	text(row, "artists", item.artists.join(", "));
 	text(row, "album", item.album);
-	link(row, "track-link", item.spotifyUrl, "open.spotify.com");
+	if (item.trackUrl) row.querySelector("[data-track-link]")?.setAttribute("href", item.trackUrl);
 	time(row, item.playedAt);
 	const image = row.querySelector("img");
-	if (image && item.imageUrl && /^https:\/\/(?:i|image-cdn-[a-z0-9-]+)\.scdn\.co\/[a-z0-9/_-]+$/i.test(item.imageUrl)) {
+	if (image && item.imageUrl) {
+		image.addEventListener("error", () => { image.hidden = true; }, { once: true });
 		image.src = item.imageUrl;
 		image.hidden = false;
 	}
@@ -94,17 +95,17 @@ function card<T>(root: HTMLElement, drawRow: (row: DocumentFragment, item: T) =>
 
 onPageLoad((signal) => {
 	const github = document.querySelector<HTMLElement>('[data-activity="github"]');
-	const spotify = document.querySelector<HTMLElement>('[data-activity="spotify"]');
+	const music = document.querySelector<HTMLElement>('[data-activity="music"]');
 	const nintendo = document.querySelector<HTMLElement>('[data-activity="nintendo"]');
-	if (!github || !spotify || !nintendo) return;
+	if (!github || !music || !nintendo) return;
 	const updateGithub = card(github, commitRow);
-	const updateSpotify = card(spotify, trackRow);
+	const updateMusic = card(music, trackRow);
 	const updateNintendo = card(nintendo, gameRow);
 	let retryId: ReturnType<typeof setTimeout> | undefined;
 	signal.addEventListener("abort", () => clearTimeout(retryId), { once: true });
 	watchDashboard((data, retry) => {
 		updateGithub(data.github);
-		updateSpotify(data.spotify);
+		updateMusic(data.music);
 		updateNintendo(data.nintendo);
 		if (retry && retryId === undefined) {
 			retryId = setTimeout(async () => {

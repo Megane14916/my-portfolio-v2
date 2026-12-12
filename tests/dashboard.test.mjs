@@ -3,11 +3,11 @@ import { test } from "node:test";
 import { readActivity } from "../src/lib/dashboard/server/cache.ts";
 import { dashboardResponse } from "../src/lib/dashboard/server/dashboard.ts";
 import { loadGitHub } from "../src/lib/dashboard/server/github.ts";
-import { loadSpotify, spotifyScope } from "../src/lib/dashboard/server/spotify.ts";
+import { loadListenBrainz } from "../src/lib/dashboard/server/listenbrainz.ts";
 import { UpstreamError } from "../src/lib/dashboard/server/upstream.ts";
 
 const githubKey = "github:recent-commits";
-const spotifyKey = "spotify:recent-tracks";
+const musicKey = "listenbrainz:recent-tracks";
 const nintendoKey = "nintendo:recent-games";
 
 function mockKV() {
@@ -81,11 +81,22 @@ const commit = (hex, date, login = username) => ({
 const repository = (id, owner, name, visibility = "public") => ({
 	id, owner: { login: owner }, name, visibility, private: visibility === "private", default_branch: "main",
 });
-const spotifyId = "abcdefghijklmnopqrstuv";
+const musicUsername = "Portfolio Listener";
+const trackTime = "2026-11-30T12:00:00.000Z";
+const releaseMbid = "f1418001-7f1e-46af-bfdb-95faeded8841";
+const recordingMbid = "30d08f4c-d825-4ae1-b79c-44242cddd7c0";
 const playback = () => ({
-	played_at: "2026-11-30T12:00:00Z", track: { id: spotifyId, name: "Track", artists: [{ name: "Artist" }],
-		album: { name: "Album", images: [{ url: "https://i.scdn.co/image/abcdef", width: 64 }, { url: "https://unsafe.test/bad", width: 128 }] } },
+	listened_at: Date.parse(trackTime) / 1000,
+	recording_msid: "a92955d0-1424-4f75-913b-c0826bddcecf",
+	track_metadata: {
+		track_name: "Track",
+		artist_name: "Artist",
+		release_name: "Album",
+		additional_info: { origin_url: "https://music.youtube.com/watch?v=ZjrCNlMoeSo" },
+		mbid_mapping: { recording_mbid: recordingMbid, caa_id: 32916450708, caa_release_mbid: releaseMbid },
+	},
 });
+const history = (listens) => Response.json({ payload: { listens } });
 
 test("GitHub groups branches by repository and checks public visibility and author attribution", async (t) => {
 	const events = [event(1, `${username}/one`, "feature/special"), event(1, `${username}/one`, "main"),
@@ -140,46 +151,44 @@ test("revalidation removes a repository that became private even when Events is 
 	assert.equal((await (await dashboardResponse(new Request("https://example.test/api/dashboard"), env, ctx)).json()).github.status, "stale");
 	await ctx.flush();
 	const later = await dashboardResponse(new Request("https://example.test/api/dashboard"), env, ctx);
-	assert.equal(later.headers.get("X-Dashboard-Discard"), "github,spotify");
+	assert.equal(later.headers.get("X-Dashboard-Discard"), "github,music");
 	assert.equal((await later.json()).github.status, "unavailable");
 	assert.deepEqual((await kv.get(githubKey, "json")).items, []);
 });
 
-test("Spotify reuses access tokens, encrypts a rotated refresh token, and records revocation", async (t) => {
-	const kv = mockKV();
-	const credentials = { clientId: "test-client", clientSecret: "test-secret", refreshToken: "test-original" };
-	let exchanges = 0;
-	let rejectHistory = false;
-	let revoke = false;
-	t.mock.method(globalThis, "fetch", async (input, init) => {
-		const url = new URL(input);
-		if (url.hostname === "accounts.spotify.com") {
-			exchanges++;
-			assert.equal(init.body.get("refresh_token"), exchanges === 1 ? "test-original" : "test-rotated");
-			if (revoke) return Response.json({ error: "invalid_grant" }, { status: 400 });
-			return Response.json({ access_token: `test-access-${exchanges}`, expires_in: 3600,
-				...(exchanges === 1 ? { refresh_token: "test-rotated" } : {}) });
-		}
-		assert.equal(url.searchParams.get("limit"), "3");
-		if (rejectHistory && new Headers(init.headers).get("authorization") === `Bearer test-access-${revoke ? 2 : 1}`) {
-			return new Response(null, { status: 401 });
-		}
-		return Response.json({ items: [playback()] });
+test("ListenBrainz reads three public listens and handles optional covers and links", async (t) => {
+	const matched = playback();
+	const minimal = { listened_at: matched.listened_at - 1, track_metadata: { track_name: "Unmatched", artist_name: "Artist" } };
+	const unsafe = { ...playback(), track_metadata: {
+		...matched.track_metadata,
+		additional_info: { origin_url: "javascript:alert(1)", spotify_id: "https://open.spotify.com.other.test/" },
+		mbid_mapping: { recording_mbid: recordingMbid, caa_release_mbid: "../bad", caa_id: 1 },
+	} };
+	let listens = [matched, minimal, unsafe, playback()];
+	const fetchMock = t.mock.method(globalThis, "fetch", async (input, init) => {
+		assert.equal(input, "https://api.listenbrainz.org/1/user/Portfolio%20Listener/listens?count=3");
+		const headers = new Headers(init.headers);
+		assert.equal(headers.has("Authorization"), false);
+		assert.match(headers.get("User-Agent"), /my-portfolio-v2/);
+		return history(listens);
 	});
-	assert.equal((await loadSpotify(kv, credentials))[0].imageUrl, "https://i.scdn.co/image/abcdef");
-	assert.equal((await loadSpotify(kv, credentials))[0].spotifyUrl, `https://open.spotify.com/track/${spotifyId}`);
-	assert.equal(exchanges, 1);
-	const stored = [...kv.entries].find(([key]) => key.startsWith("spotify:credentials:"));
-	assert.ok(stored);
-	assert.doesNotMatch(stored[1], /test-(?:original|rotated|secret|access)/);
-	rejectHistory = true;
-	assert.equal((await loadSpotify(kv, credentials)).length, 1);
-	assert.equal(exchanges, 2);
-	revoke = true;
-	const invalid = { validate: (e) => e.reason?.code === "spotify_reauthorization_required" };
-	await assert.rejects(loadSpotify(kv, credentials), invalid.validate);
-	await assert.rejects(loadSpotify(kv, credentials), invalid.validate);
-	assert.equal(exchanges, 3);
+	const items = await loadListenBrainz(musicUsername);
+	assert.equal(fetchMock.mock.callCount(), 1);
+	assert.equal(items.length, 3);
+	assert.deepEqual(items[0], {
+		id: matched.recording_msid, title: "Track", artists: ["Artist"], album: "Album", playedAt: trackTime,
+		trackUrl: matched.track_metadata.additional_info.origin_url,
+		imageUrl: `https://coverartarchive.org/release/${releaseMbid}/32916450708-250.jpg`,
+	});
+	assert.equal(items[1].title, "Unmatched");
+	assert.equal(items[1].imageUrl, null);
+	assert.equal(items[1].trackUrl, null);
+	assert.equal(items[2].imageUrl, null);
+	assert.equal(items[2].trackUrl, `https://musicbrainz.org/recording/${recordingMbid}`);
+	listens = [];
+	assert.deepEqual(await loadListenBrainz(musicUsername), []);
+	listens = [{ listened_at: 1e20 }];
+	await assert.rejects(loadListenBrainz(musicUsername), { code: "invalid_listenbrainz_listen" });
 });
 
 test("the combined cache view returns ready data without waiting for the other service", async (t) => {
@@ -187,49 +196,48 @@ test("the combined cache view returns ready data without waiting for the other s
 	const ctx = lifetime();
 	kv.seed(githubKey, [], 0, username.toLowerCase());
 	kv.seed(nintendoKey, [], 0);
-	const env = { ACTIVITY_KV: kv, GITHUB_USERNAME: username,
-		SPOTIFY_CLIENT_ID: "cold-test", SPOTIFY_CLIENT_SECRET: "secret", SPOTIFY_REFRESH_TOKEN: "refresh" };
+	const env = { ACTIVITY_KV: kv, GITHUB_USERNAME: username, LISTENBRAINZ_USERNAME: musicUsername };
 	const gate = Promise.withResolvers();
-	t.mock.method(globalThis, "fetch", async (input) => {
-		if (new URL(input).hostname === "accounts.spotify.com") return gate.promise;
-		return Response.json({ items: [playback()] });
+	const fetchMock = t.mock.method(globalThis, "fetch", async (input) => {
+		assert.equal(new URL(input).hostname, "api.listenbrainz.org");
+		return gate.promise;
 	});
 	const request = (query) => new Request(`https://example.test/api/dashboard${query}`);
 	const peek = await dashboardResponse(request("?view=cache"), env, ctx);
-	assert.equal(peek.headers.get("X-Dashboard-Pending"), "spotify");
+	assert.equal(peek.headers.get("X-Dashboard-Pending"), "music");
 	assert.equal(peek.headers.get("X-Dashboard-Discard"), null);
 	assert.deepEqual((await peek.json()).github.items, []);
 	assert.equal((await dashboardResponse(request("?service=not-allowed"), env, ctx)).status, 400);
-	const pending = dashboardResponse(request("?service=spotify"), env, ctx);
-	gate.resolve(Response.json({ access_token: "cold-access", expires_in: 3600 }));
-	const spotify = await (await pending).json();
-	assert.equal(spotify.spotify.items[0].title, "Track");
-	assert.ok(!Object.hasOwn(spotify, "github"));
-	assert.ok(!JSON.stringify(spotify).includes("cold-access"));
+	assert.equal(fetchMock.mock.callCount(), 0);
+	const pending = dashboardResponse(request("?service=music"), env, ctx);
+	gate.resolve(history([playback()]));
+	const snapshot = await (await pending).json();
+	assert.deepEqual(Object.keys(snapshot), ["music"]);
+	assert.equal(snapshot.music.items[0].title, "Track");
+	await dashboardResponse(request("?service=music"), env, ctx);
+	assert.equal(fetchMock.mock.callCount(), 1);
 });
 
-test("a Spotify failure keeps its previous snapshot while the GitHub card stays fresh", async (t) => {
+test("a ListenBrainz failure keeps its previous snapshot only for the configured account", async (t) => {
 	const kv = mockKV();
 	const ctx = lifetime();
 	kv.seed(githubKey, [], 0, username.toLowerCase());
 	kv.seed(nintendoKey, [], 0);
-	kv.seed(spotifyKey, [{ title: "Previous audio" }], 360_000,
-		await spotifyScope({ clientId: "failure-test", clientSecret: "secret", refreshToken: "refresh" }));
+	kv.seed(musicKey, [{ title: "Previous audio" }], 360_000, musicUsername);
 	t.mock.method(globalThis, "fetch", async () => new Response(null, { status: 503 }));
-	const env = { ACTIVITY_KV: kv, GITHUB_USERNAME: username,
-		SPOTIFY_CLIENT_ID: "failure-test", SPOTIFY_CLIENT_SECRET: "secret", SPOTIFY_REFRESH_TOKEN: "refresh" };
+	const env = { ACTIVITY_KV: kv, GITHUB_USERNAME: username, LISTENBRAINZ_USERNAME: musicUsername };
 	const response = await dashboardResponse(new Request("https://example.test/api/dashboard"), env, ctx);
 	const result = await response.json();
 	assert.equal(result.github.status, "fresh");
-	assert.equal(result.spotify.status, "stale");
-	assert.equal(result.spotify.items[0].title, "Previous audio");
+	assert.equal(result.music.status, "stale");
+	assert.equal(result.music.items[0].title, "Previous audio");
 	await ctx.flush();
-	assert.equal((await kv.get(spotifyKey, "json")).items[0].title, "Previous audio");
-	const reauthorized = { ...env, SPOTIFY_REFRESH_TOKEN: "new-refresh" };
-	const peek = await dashboardResponse(new Request("https://example.test/api/dashboard?view=cache"), reauthorized, ctx);
-	assert.equal(peek.headers.get("X-Dashboard-Pending"), "spotify");
-	assert.equal(peek.headers.get("X-Dashboard-Discard"), "spotify");
-	assert.equal((await peek.json()).spotify.status, "unavailable");
+	assert.equal((await kv.get(musicKey, "json")).items[0].title, "Previous audio");
+	const changedAccount = { ...env, LISTENBRAINZ_USERNAME: "Another Listener" };
+	const peek = await dashboardResponse(new Request("https://example.test/api/dashboard?view=cache"), changedAccount, ctx);
+	assert.equal(peek.headers.get("X-Dashboard-Pending"), "music");
+	assert.equal(peek.headers.get("X-Dashboard-Discard"), "music");
+	assert.equal((await peek.json()).music.status, "unavailable");
 });
 
 test("Nintendo history uses the public endpoint, resolves covers, and keeps missing covers optional", async (t) => {
@@ -285,7 +293,7 @@ test("client shares a request across routes, drops old listeners, and reuses the
 	watchDashboard((data) => newUpdates.push(data.github?.status), current.signal);
 	assert.equal(upstream.mock.callCount(), 1);
 	gate.resolve(Response.json({ github: { items: [], updatedAt: new Date().toISOString(), status: "fresh" },
-		spotify: { items: [], updatedAt: null, status: "unavailable" } }));
+		music: { items: [], updatedAt: null, status: "unavailable" } }));
 	await inFlight;
 	current.abort();
 	watchDashboard((data) => newUpdates.push(data.github?.status), back.signal);
@@ -296,13 +304,13 @@ test("client shares a request across routes, drops old listeners, and reuses the
 
 	const unavailable = { items: [], status: "unavailable", updatedAt: null };
 	now += 61_000;
-	reply = Promise.resolve(Response.json({ github: unavailable, spotify: unavailable }));
+	reply = Promise.resolve(Response.json({ github: unavailable, music: unavailable }));
 	const last = new AbortController();
 	watchDashboard((data) => newUpdates.push(data.github?.status), last.signal);
 	await refreshDashboard();
 	assert.equal(newUpdates.at(-1), "stale");
 	now += 61_000;
-	reply = Promise.resolve(Response.json({ github: unavailable, spotify: unavailable }, { headers: { "X-Dashboard-Discard": "github" } }));
+	reply = Promise.resolve(Response.json({ github: unavailable, music: unavailable }, { headers: { "X-Dashboard-Discard": "github" } }));
 	await refreshDashboard();
 	assert.equal(newUpdates.at(-1), "unavailable");
 	last.abort();

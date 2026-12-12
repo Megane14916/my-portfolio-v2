@@ -11,8 +11,7 @@
     "test": "node --test tests/dashboard.test.mjs",
     "preview": "astro preview",
     "check": "astro check",
-    "astro": "astro",
-    "spotify:auth": "node scripts/spotify-auth.mjs"
+    "astro": "astro"
   },
   "dependencies": {
     "@astrojs/cloudflare": "^14.4.9",

@@ -1,8 +1,5 @@
 # Optional. Use a public-read, least-privilege GitHub token for the events endpoint.
 GITHUB_TOKEN=
 
-# Copy the client values from the Spotify Developer Dashboard.
-SPOTIFY_CLIENT_ID=
-SPOTIFY_CLIENT_SECRET=
-# npm run spotify:auth writes this into .dev.vars after local authorization.
-SPOTIFY_REFRESH_TOKEN=
+# Optional. Use the username shown on your public ListenBrainz profile.
+LISTENBRAINZ_USERNAME=

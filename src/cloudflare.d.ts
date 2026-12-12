@@ -4,8 +4,6 @@ declare module "cloudflare:workers" {
 		ACTIVITY_KV: import("@cloudflare/workers-types/index.ts").KVNamespace;
 		GITHUB_USERNAME: string;
 		GITHUB_TOKEN?: string;
-		SPOTIFY_CLIENT_ID?: string;
-		SPOTIFY_CLIENT_SECRET?: string;
-		SPOTIFY_REFRESH_TOKEN?: string;
+		LISTENBRAINZ_USERNAME?: string;
 	};
 }

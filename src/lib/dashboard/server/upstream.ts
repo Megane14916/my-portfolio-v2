@@ -30,14 +30,8 @@ export async function requestJson<T>(url: string, options: RequestInit & { onHea
 		const reset = response.headers.get("X-RateLimit-Remaining") === "0"
 			? Number(response.headers.get("X-RateLimit-Reset")) * 1000 : 0;
 		const until = after && /^\d+$/.test(after) ? Date.now() + Number(after) * 1000 : Date.parse(after ?? "");
-		let code = "http_error";
-		if (response.status === 400) {
-			const body = await response.json().catch(() => null) as { error?: unknown } | null;
-			if (body?.error === "invalid_grant") code = "invalid_grant";
-		} else {
-			await response.body?.cancel().catch(() => {});
-		}
-		throw new UpstreamError(code, Math.max(until || 0, reset || 0), response.status);
+		await response.body?.cancel().catch(() => {});
+		throw new UpstreamError("http_error", Math.max(until || 0, reset || 0), response.status);
 	}
 	try {
 		return await response.json() as T;

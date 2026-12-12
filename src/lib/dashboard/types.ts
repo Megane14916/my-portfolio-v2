@@ -16,7 +16,7 @@ export interface RecentTrack {
 	artists: string[];
 	album: string;
 	imageUrl: string | null;
-	spotifyUrl: string;
+	trackUrl: string | null;
 	playedAt: string;
 }
 
@@ -36,10 +36,10 @@ export interface ActivitySnapshot<T> {
 
 export interface DashboardData {
 	github: ActivitySnapshot<RecentCommit>;
-	spotify: ActivitySnapshot<RecentTrack>;
+	music: ActivitySnapshot<RecentTrack>;
 	nintendo: ActivitySnapshot<RecentGame>;
 }
 
 export type Service = keyof DashboardData;
-export const dashboardServices = ["github", "spotify", "nintendo"] as const;
-export const activityMaxAge = { github: 30 * 60_000, spotify: 60 * 60_000, nintendo: 60 * 60_000 };
+export const dashboardServices = ["github", "music", "nintendo"] as const;
+export const activityMaxAge = { github: 30 * 60_000, music: 60 * 60_000, nintendo: 60 * 60_000 };
