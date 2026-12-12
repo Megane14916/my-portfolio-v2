@@ -1,0 +1,186 @@
+---
+import avatar from "../../assets/home/avatar.png";
+
+interface Props {
+	profile: {
+		name: string;
+		role: string;
+		description: string;
+		email?: string;
+	};
+	socials: readonly { label: "GitHub" | "X"; href: string; external: boolean }[];
+	aboutHref: string;
+}
+
+const { profile, socials, aboutHref } = Astro.props;
+
+// Brand paths from Simple Icons.
+const socialIcons = {
+	GitHub: "M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12",
+	X: "M14.234 10.162 22.977 0h-2.072l-7.591 8.824L7.251 0H.258l9.168 13.343L.258 24H2.33l8.016-9.318L16.749 24h6.993zm-2.837 3.299-.929-1.329L3.076 1.56h3.182l5.965 8.532.929 1.329 7.754 11.09h-3.182z",
+};
+---
+
+<section class="home-hero" aria-labelledby="home-title">
+	<div class="hero-copy">
+		<div class="hero-identity">
+			<img class="hero-avatar" src={avatar.src} width="100" height="100" alt="" />
+			<div class="hero-name">
+				<h1 id="home-title">{profile.name}</h1>
+				<p class="hero-role">{profile.role}</p>
+			</div>
+		</div>
+		<p class="hero-intro">
+			{profile.description}<wbr />
+			<a class="hero-about" href={aboutHref}>About を見る</a>
+		</p>
+		<nav class="hero-contact" id="contact" aria-label="連絡先">
+			{socials.map(({ label, href, external }) => (
+				<a class="hero-icon" href={href} aria-label={label} target={external ? "_blank" : undefined} rel={external ? "noreferrer" : undefined}>
+					<svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="currentColor">
+						<path d={socialIcons[label]} />
+					</svg>
+				</a>
+			))}
+			<a
+				class="hero-icon"
+				href={profile.email ? `mailto:${profile.email}` : undefined}
+				role={profile.email ? undefined : "link"}
+				aria-disabled={profile.email ? undefined : "true"}
+				aria-label={profile.email ? "メール" : "メール（未設定）"}
+			>
+				<svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round">
+					<rect x="2.5" y="4.5" width="19" height="15" rx="2" />
+					<path d="m3.5 6 8.5 7 8.5-7" />
+				</svg>
+			</a>
+		</nav>
+	</div>
+</section>
+
+<style>
+	@font-face {
+		font-family: "Space Grotesk";
+		src: url("../../assets/home/space-grotesk.woff2") format("woff2");
+		font-style: normal;
+		font-weight: 300 700;
+		font-display: swap;
+	}
+
+	.home-hero {
+		display: grid;
+		place-items: center;
+		min-block-size: clamp(29rem, 67dvh, 43rem);
+		padding-block: clamp(3rem, 7dvh, 6rem);
+	}
+
+	.hero-copy {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		inline-size: fit-content;
+		max-inline-size: 100%;
+		text-align: start;
+	}
+
+	.hero-identity {
+		display: flex;
+		align-items: center;
+		gap: clamp(0.65rem, 2.35vw, 2rem);
+		max-inline-size: 100%;
+		text-align: start;
+	}
+
+	.hero-avatar {
+		display: block;
+		flex: none;
+		inline-size: clamp(2.75rem, 7.2vw, 6.25rem);
+		block-size: auto;
+		aspect-ratio: 1;
+		object-fit: cover;
+		border: 1px solid var(--home-border);
+		border-radius: 50%;
+		background: var(--home-soft);
+	}
+
+	.hero-name {
+		min-inline-size: 0;
+		font-family: "Space Grotesk", system-ui, sans-serif;
+		font-size-adjust: from-font;
+	}
+
+	h1 {
+		font-size: clamp(2rem, 0.9rem + 4.6vw, 5rem);
+		font-weight: 700;
+		letter-spacing: -0.055em;
+		line-height: 1.04;
+		overflow-wrap: anywhere;
+	}
+
+	.hero-role {
+		margin-block-start: 0.4rem;
+		color: var(--home-blue);
+		font-size: clamp(1rem, 0.8rem + 1.2vw, 1.75rem);
+		font-weight: 600;
+		letter-spacing: -0.015em;
+	}
+
+	/* The avatar and name set the column width. */
+	.hero-intro,
+	.hero-contact {
+		contain: inline-size;
+	}
+
+	.hero-intro {
+		margin-block-start: clamp(1.25rem, 3vw, 2rem);
+		font-size: clamp(1rem, 0.9rem + 0.3vw, 1.1875rem);
+		line-height: 1.95;
+		text-wrap: pretty;
+		word-break: auto-phrase;
+	}
+
+	.hero-about {
+		display: inline-block;
+		margin-inline-start: 0.4em;
+		border-radius: 0.15rem;
+		color: var(--home-blue);
+		font-weight: 700;
+		text-decoration: underline;
+		text-decoration-thickness: 0.14em;
+		text-underline-offset: 0.22em;
+	}
+
+	.hero-about:hover {
+		color: #0046c9;
+	}
+
+	.hero-contact {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.45rem;
+		margin-block-start: 1.15rem;
+		scroll-margin-block: 2rem;
+	}
+
+	.hero-icon {
+		display: grid;
+		place-items: center start;
+		inline-size: 2.75rem;
+		block-size: 2.75rem;
+		color: var(--home-ink);
+	}
+
+	.hero-icon[href]:hover {
+		opacity: 0.72;
+	}
+
+	.hero-icon[aria-disabled="true"] {
+		color: var(--home-muted);
+	}
+
+	@media (max-width: 40rem) {
+		.home-hero {
+			min-block-size: clamp(27rem, 61dvh, 34rem);
+			padding-block: 3rem;
+		}
+	}
+</style>

@@ -1,0 +1,39 @@
+---
+import type { MockRecentGame } from "../../../data/home/mock-games";
+
+interface Props {
+	items: readonly MockRecentGame[];
+}
+
+const { items } = Astro.props;
+---
+
+<ul class="card-list game-list">
+	{items.map(({ title, playTime, image }) => (
+		<li class="card-entry">
+			{image && <img src={image} width="44" height="44" alt="" loading="lazy" />}
+			<span class="card-title">{title}</span>
+			<span class="card-meta">{playTime}</span>
+		</li>
+	))}
+</ul>
+
+<style>
+	.game-list li {
+		display: grid;
+		grid-template-columns: auto 1fr auto;
+		align-items: baseline;
+		column-gap: 0.65rem;
+	}
+
+	.game-list li > span:first-child {
+		grid-column: 1 / 3;
+	}
+
+	.game-list .card-meta {
+		white-space: nowrap;
+		font-size: 0.875rem;
+		font-weight: 650;
+		font-variant-numeric: tabular-nums;
+	}
+</style>

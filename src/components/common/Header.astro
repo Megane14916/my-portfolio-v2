@@ -1,19 +1,21 @@
 ---
 import { blogPath } from "../../data/blog-urls";
 import { links } from "../../data/links";
+import { siteNavigation } from "../../data/navigation";
 import { profile } from "../../data/profile";
 
 const isBlogIndex = Astro.url.pathname === "/blog" || Astro.url.pathname === blogPath;
 const isBlog = isBlogIndex || Astro.url.pathname.startsWith(blogPath);
+const isHome = Astro.url.pathname === "/";
 ---
 
 <header class="border-b border-slate-200" transition:animate="none">
-	<nav class="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-x-5 gap-y-3 px-6 py-6" aria-label="メインナビゲーション">
+	<nav class:list={["mx-auto flex flex-wrap items-center justify-between gap-x-5 gap-y-3 py-6", isHome ? "max-w-[80rem] px-[clamp(1.25rem,4vw,2.5rem)]" : "max-w-5xl px-6"]} aria-label="メインナビゲーション">
 		<a class="font-semibold text-slate-900" href="/" data-astro-prefetch="load">{profile.name}</a>
 		<div class="flex gap-4 text-sm text-slate-600">
-			<a class="hover:text-slate-900" href="/about/" data-astro-prefetch="load">About</a>
-			<a class="hover:text-slate-900" href="/works/" data-astro-prefetch="load">Works</a>
-			<a class="hover:text-slate-900 aria-[current=location]:font-semibold aria-[current=location]:text-slate-900" href={blogPath} data-astro-prefetch={isBlogIndex ? "false" : "load"} aria-current={isBlog ? "location" : undefined}>Blog</a>
+			{siteNavigation.map(({ label, href }) => (
+				<a class="hover:text-slate-900 aria-[current=location]:font-semibold aria-[current=location]:text-slate-900" href={href} data-astro-prefetch={href === blogPath && isBlogIndex ? "false" : "load"} aria-current={href === blogPath && isBlog ? "location" : undefined}>{label}</a>
+			))}
 			{links.map((link) => (
 				<a class="hover:text-slate-900" href={link.href} target={link.external ? "_blank" : undefined} rel={link.external ? "noreferrer" : undefined}>
 					{link.label}

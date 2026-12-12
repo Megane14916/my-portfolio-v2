@@ -1,5 +1,7 @@
 ---
 import { defaultEffect } from "./registry";
+// Astro must include these styles on every page that preserves the background.
+import "./effects/ascii/parallax.css";
 ---
 
 <site-background data-effect={defaultEffect} aria-hidden="true" transition:persist="site-background" transition:animate="none"></site-background>
@@ -25,6 +27,10 @@ import { defaultEffect } from "./registry";
 	site-background > :global(.background-effect) {
 		position: absolute;
 		inset: 0;
+	}
+
+	site-background[data-effect="ascii"] {
+		background: white;
 	}
 
 	site-background :global(:where(canvas, svg)) {

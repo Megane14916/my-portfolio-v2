@@ -1,0 +1,21 @@
+---
+import type { Skill } from "../../../data/skills";
+
+interface Props {
+	items: Skill[];
+}
+
+const { items } = Astro.props;
+---
+
+<ul class="card-tags skill-list" aria-label="主要スキル">
+	{items.map(({ name }) => <li>{name}</li>)}
+</ul>
+
+<style>
+	.skill-list li {
+		font-size: 0.875rem;
+		font-weight: 620;
+		padding: 0.35rem 0.6rem;
+	}
+</style>

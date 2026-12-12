@@ -1,0 +1,26 @@
+.ascii-shape {
+	position: absolute;
+	inset: 0 auto auto 0;
+	will-change: transform, translate;
+}
+
+@supports (animation-timeline: scroll(root block)) and (animation-range: 0px 1px) {
+	.ascii-native-scroll > .ascii-shape {
+		/* Keep the timeline out of the shorthand when production CSS is minified. */
+		animation-name: ascii-parallax;
+		animation-duration: auto;
+		animation-timing-function: linear;
+		animation-fill-mode: both;
+		animation-timeline: scroll(root block);
+	}
+}
+
+@keyframes ascii-parallax {
+	from {
+		translate: 0 0;
+	}
+
+	to {
+		translate: 0 calc(-1 * var(--ascii-scroll-distance, 0px) * var(--ascii-scroll-rate));
+	}
+}

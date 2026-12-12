@@ -1,0 +1,158 @@
+---
+import type { CollectionEntry } from "astro:content";
+
+import { blogPath } from "../../data/blog-urls";
+import type { MockCommit } from "../../data/home/mock-commits";
+import type { MockRecentGame } from "../../data/home/mock-games";
+import type { MockTrack } from "../../data/home/mock-tracks";
+import type { Skill } from "../../data/skills";
+import type { getHomePosts } from "../../lib/home/get-home-posts";
+import DashboardCard from "./DashboardCard.astro";
+import BlogCard from "./cards/BlogCard.astro";
+import NavigationCard from "./cards/NavigationCard.astro";
+import ProjectsCard from "./cards/ProjectsCard.astro";
+import RecentBooksCard from "./cards/RecentBooksCard.astro";
+import RecentCommitsCard from "./cards/RecentCommitsCard.astro";
+import RecentGamesCard from "./cards/RecentGamesCard.astro";
+import RecentTracksCard from "./cards/RecentTracksCard.astro";
+import SkillsCard from "./cards/SkillsCard.astro";
+
+interface Props {
+	books: CollectionEntry<"books">[];
+	projects: CollectionEntry<"works">[];
+	posts: Awaited<ReturnType<typeof getHomePosts>>;
+	skills: Skill[];
+	games: readonly MockRecentGame[];
+	commits: readonly MockCommit[];
+	tracks: readonly MockTrack[];
+	navigation: readonly { label: string; href: string }[];
+}
+
+const { books, projects, posts, skills, games, commits, tracks, navigation } = Astro.props;
+---
+
+<section class="dashboard" aria-labelledby="dashboard-title">
+	<h2 id="dashboard-title">Dashboard</h2>
+	<div class="dashboard-masonry">
+		<DashboardCard class="projects-tile" title="Projects" variant="outline" size="large" href="/works/">
+			<ProjectsCard items={projects} />
+		</DashboardCard>
+		<DashboardCard class="games-tile" title="Nintendo Switch" variant="blue" size="large" mock>
+			<RecentGamesCard items={games} />
+		</DashboardCard>
+		<DashboardCard class="skills-tile" title="Skills" size="small">
+			<SkillsCard items={skills} />
+		</DashboardCard>
+		<DashboardCard class="navigation-tile" title="Navigation" size="small">
+			<NavigationCard items={navigation} />
+		</DashboardCard>
+		<DashboardCard class="blog-tile" title="Blog" variant="outline" href={blogPath}>
+			<BlogCard items={posts} />
+		</DashboardCard>
+		<DashboardCard class="commits-tile" title="Recent Commits" variant="black" size="large" mock>
+			<RecentCommitsCard items={commits} />
+		</DashboardCard>
+		<DashboardCard class="books-tile" title="Recently Read">
+			<RecentBooksCard items={books} />
+		</DashboardCard>
+		<DashboardCard class="music-tile" title="Recently Played Music" mock>
+			<RecentTracksCard items={tracks} />
+		</DashboardCard>
+	</div>
+</section>
+
+<style>
+	.dashboard {
+		--card-gap: clamp(0.9rem, 2vw, 1.35rem);
+		border-block-start: 1px solid var(--home-border);
+		padding-block: clamp(1.6rem, 4vw, 2.75rem) clamp(3.25rem, 7vw, 6rem);
+	}
+
+	h2 {
+		margin-block-end: 1.5rem;
+		font-size: clamp(1.85rem, 1.4rem + 2vw, 3rem);
+		font-weight: 820;
+		letter-spacing: -0.055em;
+		line-height: 1.15;
+	}
+
+	.dashboard-masonry {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		gap: var(--card-gap);
+	}
+
+	.dashboard-masonry > :global(.dashboard-card) {
+		min-inline-size: 0;
+	}
+
+	@media (min-width: 42rem) {
+		.dashboard-masonry {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+			grid-template-areas:
+				"projects   games"
+				"projects   skills"
+				"navigation navigation"
+				"blog       blog"
+				"commits    books"
+				"music      music";
+		}
+
+		.dashboard-masonry > :global(.projects-tile) { grid-area: projects; }
+		.dashboard-masonry > :global(.games-tile) { grid-area: games; }
+		.dashboard-masonry > :global(.skills-tile) { grid-area: skills; }
+		.dashboard-masonry > :global(.navigation-tile) { grid-area: navigation; }
+		.dashboard-masonry > :global(.blog-tile) { grid-area: blog; }
+		.dashboard-masonry > :global(.commits-tile) { grid-area: commits; }
+		.dashboard-masonry > :global(.books-tile) { grid-area: books; }
+		.dashboard-masonry > :global(.music-tile) { grid-area: music; }
+	}
+
+	@media (min-width: 64rem) {
+		.dashboard-masonry {
+			grid-template-columns: repeat(2, minmax(0, 1fr)) minmax(0, 1.25fr) minmax(0, 1.02fr);
+			grid-template-areas:
+				"projects projects games skills"
+				"projects projects games navigation"
+				"blog     blog     blog  blog"
+				"commits  commits  books music";
+		}
+
+		.dashboard-masonry > :global(.games-tile) {
+			aspect-ratio: 1;
+			display: flex;
+			flex-direction: column;
+		}
+
+		.dashboard-masonry :global(.games-tile .game-list) {
+			flex: 1;
+			display: grid;
+			grid-auto-rows: 1fr;
+		}
+
+		.dashboard-masonry :global(.games-tile .game-list > li) {
+			align-content: center;
+		}
+	}
+
+	@media (prefers-reduced-motion: no-preference) {
+		.dashboard-masonry > :global(.dashboard-card) {
+			animation: card-appear 220ms ease-out both;
+		}
+
+		.dashboard-masonry > :global(.dashboard-card:nth-child(3n + 2)) {
+			animation-delay: 45ms;
+		}
+
+		.dashboard-masonry > :global(.dashboard-card:nth-child(3n)) {
+			animation-delay: 90ms;
+		}
+	}
+
+	@keyframes card-appear {
+		from {
+			opacity: 0.8;
+			transform: translateY(0.375rem);
+		}
+	}
+</style>

@@ -1,6 +1,6 @@
 import { statSync } from "node:fs";
 import { defineCollection } from "astro:content";
-import { glob } from "astro/loaders";
+import { file, glob } from "astro/loaders";
 import { z } from "astro/zod";
 
 const workSchema = z.object({
@@ -46,6 +46,16 @@ const experiences = defineCollection({
 	schema: experienceSchema,
 });
 
+const books = defineCollection({
+	loader: file("./src/content/books.json"),
+	schema: z.object({
+		title: z.string(),
+		author: z.string(),
+		readAt: z.iso.date().optional(),
+		order: z.number().int().positive().optional(),
+	}),
+});
+
 const blog = defineCollection({
 	loader: glob({
 		pattern: ["*.{md,mdx}", "*/index.{md,mdx}"],
@@ -72,5 +82,6 @@ const blog = defineCollection({
 export const collections = {
 	works,
 	experiences,
+	books,
 	blog,
 };
