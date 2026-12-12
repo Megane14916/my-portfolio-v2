@@ -10,22 +10,88 @@ interface Props {
 const { items } = Astro.props;
 ---
 
-<ul class="card-list">
+<ul class="projects-list">
 	{items.map(({ data }) => (
-		<li class="card-entry">
-			<a class="card-title card-link" href={`/works/${data.slug}/`}>{data.title}</a>
-			<p class="card-meta project-description">{data.description}</p>
-			{data.skills.length > 0 && (
-				<ul class="card-tags" aria-label="使用技術">
-					{data.skills.map((skill) => <li>{getSkillName(skill)}</li>)}
-				</ul>
-			)}
+		<li>
+			<a href={`/works/${data.slug}/`}>
+				<svg class="sprite" viewBox="0 0 20 20" shape-rendering="crispEdges" aria-hidden="true">
+					{data.slug === "netatsui-grandprix" ? (
+						<>
+							<path fill="#ffb522" d="M2 4h16v5h-2v2H4V9H2zm1 2v2h2v1h10V8h2V6z" fill-rule="evenodd"/>
+							<path fill="#ffdb53" d="M5 2h10v8h-1v2h-2v1h-1v2h3v2H6v-2h3v-2H8v-1H6v-2H5z"/>
+							<path fill="#ff9f22" d="M13 4h2v6h-1v2h-2v1H9v-1h2v-2h2zM6 16h8v1H6z"/>
+							<path fill="#fffde4" d="M5 2h10v1H5zm2 3h1v4H7z"/>
+							<path fill="#152968" d="M5 17h10v2H5z"/>
+						</>
+					) : data.slug === "walk-city" ? (
+						<>
+							<path fill="#97ddff" d="M3 8h6V5h2V2h1v3h2v12H3z"/>
+							<path fill="white" d="M2 8h6v9H2zm7-3h3v12H9z"/>
+							<path fill="#1465cf" d="M3 10h3v2H3zm0 4h3v2H3zm7-7h1v2h-1zm0 4h1v2h-1z"/>
+							<path fill="#ff9166" d="M13 10h5v7h-5z"/><path fill="#fff8bb" d="M14 12h3v2h-3z"/>
+							<path fill="#5ffaac" d="M1 17h18v2H1zm5-2h3v2H6z"/>
+						</>
+					) : (
+						<>
+							<path fill="#bcdeff" d="M5 3h10v4h-1v1h-1v1h-1v2h1v1h1v1h1v4H5v-4h1v-1h1v-1h1V9H7V8H6V7H5z"/>
+							<path fill="#f9faff" d="M6 4h7v2H8v1H6zm0 10h2v2H6z"/>
+							<path fill="#ffb17d" d="M7 6h6v1h-1v1h-1v5h1v1h2v2H6v-2h2v-1h1V8H8V7H7z"/>
+							<path fill="#ffccef" d="M4 1h12v2H4zm0 16h12v2H4z"/>
+						</>
+					)}
+				</svg>
+				<div>
+					<h4>{data.title}</h4>
+					<p>{data.description}</p>
+					{data.skills.length > 0 && (
+						<ul aria-label="使用技術">
+							{data.skills.map((skill) => <li>{getSkillName(skill)}</li>)}
+						</ul>
+					)}
+				</div>
+				<svg class="arrow" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+					<path d="M2 8h12m-5-5 5 5-5 5"/>
+				</svg>
+			</a>
 		</li>
 	))}
 </ul>
 
 <style>
-	.project-description {
-		line-height: 1.65;
+	ul { display: grid; flex: 1; }
+	.projects-list { container-type: inline-size; }
+	li { display: flex; }
+	li + li { border-top: 1px solid var(--card-line); }
+	a {
+		flex: 1;
+		display: grid;
+		grid-template-columns: auto 1fr auto;
+		align-items: center;
+		gap: clamp(0.6rem, 1vw, 1rem);
+		padding-block: 0.9rem;
+	}
+	li:last-child a { padding-bottom: 0; }
+	.sprite { width: clamp(2.4rem, 4vw, 3.35rem); }
+	.arrow { width: 1.1rem; }
+	h4 { font-size: 1.22rem; font-weight: 700; letter-spacing: -0.02em; line-height: 1.35; }
+	a:hover h4 { text-decoration: underline; text-underline-offset: 0.15em; }
+	p { margin: 0.25rem 0 0.5rem; font-size: 0.825rem; text-wrap: pretty; }
+	ul ul { display: flex; flex-wrap: wrap; gap: 0.3rem; }
+	ul ul li {
+		border: 0;
+		border-radius: 0.35rem;
+		padding: 0.12rem 0.4rem;
+		background: #ffffff26;
+		font-size: 0.7rem;
+		font-weight: 600;
+	}
+	@media (prefers-reduced-motion: no-preference) {
+		.sprite, .arrow { transition: transform 160ms ease-out; }
+		a:hover .sprite { transform: translateY(-3px); }
+		a:hover .arrow { transform: translateX(3px); }
+	}
+	@container (width < 20rem) {
+		.arrow { display: none; }
+		a { grid-template-columns: auto 1fr; }
 	}
 </style>

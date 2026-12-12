@@ -20,23 +20,36 @@ const { service } = Astro.props;
 
 <style>
 	[data-activity] {
-		--activity-row-size: 5.375rem;
+		--activity-row-size: 4.875rem;
+		display: flex;
+		flex: 1;
+		flex-direction: column;
 	}
 
 	[data-activity="nintendo"] {
-		--activity-row-size: 3.45rem;
+		--activity-row-size: 3.25rem;
 	}
 
 	.activity-status {
-		min-block-size: 1.35rem;
+		margin-bottom: 0.25rem;
 	}
-
-	.activity-body {
-		min-block-size: calc(3 * var(--activity-row-size));
+	.activity-status:empty { display: none; }
+	.activity-body, .activity-list:not([hidden]) { flex: 1; }
+	.activity-body { display: flex; flex-direction: column; min-block-size: calc(3 * var(--activity-row-size)); }
+	[data-activity]:not([aria-busy]):has([data-activity-items][hidden]) .activity-status {
+		margin-block: auto;
+		padding: 1rem;
+		text-align: center;
+		border: 1px dashed var(--card-line);
+		border-radius: 0.75rem;
+	}
+	.activity-body:has([data-activity-items][hidden]):has([data-activity-skeleton][hidden]) {
+		display: none;
 	}
 
 	.activity-list:not([hidden]) {
 		display: grid;
+		grid-template-columns: minmax(0, 1fr);
 	}
 
 	.activity-list > :global(.activity-row) {
