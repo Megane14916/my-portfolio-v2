@@ -44,3 +44,21 @@ test("new figures enter from offscreen and both sides stay populated over time",
 		assert.ok(arrivals > 0);
 	}
 });
+
+
+test("the scroll buffer prepares incoming tiles without shifting the current frame", () => {
+	const initial = scene(1366, 768, 0, 0);
+	const buffered = scene(1366, 768, 0, 0, 240);
+	assert.ok(initial.some(({ form, x, y }) => form === "saturn" && x > 0 && x < 1366 && y > 0 && y < 768));
+	assert.ok(buffered.length > initial.length);
+	for (const { id, x, y } of initial) {
+		const tile = buffered.find((entry) => entry.id === id);
+		assert.equal(tile.x, x);
+		assert.equal(tile.y, y);
+	}
+	for (const scroll of [0, 120, 240]) {
+		for (const figure of scene(1366, 768, 0, scroll)) {
+			assert.ok(buffered.some(({ id }) => id === figure.id));
+		}
+	}
+});

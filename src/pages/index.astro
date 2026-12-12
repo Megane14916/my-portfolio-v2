@@ -31,13 +31,6 @@ const [books, projects, posts] = await Promise.all([
 </Layout>
 
 <style>
-	@font-face {
-		font-family: "Space Grotesk";
-		src: url("../assets/home/space-grotesk.woff2") format("woff2");
-		font-weight: 300 700;
-		font-display: swap;
-	}
-
 	.home-main {
 		--home-ink: #101528;
 		--home-blue: #154fff;
@@ -46,7 +39,6 @@ const [books, projects, posts] = await Promise.all([
 		max-inline-size: 74rem;
 		margin-inline: auto;
 		padding-inline: clamp(1rem, 4vw, 2.5rem);
-		font-family: "Space Grotesk", "Yu Gothic Medium", "Hiragino Kaku Gothic ProN", sans-serif;
 		color: var(--home-ink);
 	}
 

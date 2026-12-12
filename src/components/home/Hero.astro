@@ -67,7 +67,12 @@ const socialIcons = {
 		padding-block: 3.25rem 5rem;
 	}
 
-	.hero-copy { min-width: 0; }
+	/* Let the clear area around the profile scroll with the content. */
+	.hero-copy {
+		min-width: 0;
+		background: #fbfcff;
+		box-shadow: 0 0 clamp(2rem, 5vw, 5rem) 1rem #fbfcff;
+	}
 	.hero-identity, .hero-contact, .hero-about {
 		display: flex;
 		align-items: center;
