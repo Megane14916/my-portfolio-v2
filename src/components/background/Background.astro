@@ -41,6 +41,21 @@ import "./effects/ascii/parallax.css";
 		translate: 0 var(--dot-offset, 0px);
 	}
 
+	/* Keep the moving field out of the name, description and contact links. */
+	site-background :global(.profile-field) {
+		--left: calc((100% - var(--profile-width)) / 2 - 0.5rem);
+		--top: calc(var(--profile-top) - var(--page-offset) - 0.5rem);
+		--bottom: calc(var(--top) + var(--profile-height) + 1rem);
+		--soft: clamp(1.5rem, 5vw, 5rem);
+		mask-image:
+			linear-gradient(transparent calc(3.5rem - var(--page-offset)), black calc(7rem - var(--page-offset))),
+			linear-gradient(to right, black calc(var(--left) - var(--soft)), transparent var(--left),
+				transparent calc(100% - var(--left)), black calc(100% - var(--left) + var(--soft))),
+			linear-gradient(black calc(var(--top) - var(--soft)), transparent var(--top),
+				transparent var(--bottom), black calc(var(--bottom) + var(--soft)));
+		mask-composite: intersect, add;
+	}
+
 	/* Fade the figures into the margins of reading pages. Keep the grid behind the text. */
 	site-background :global(.reading-field) {
 		--edge: max(0.45rem, (100% - 62rem) / 2);
