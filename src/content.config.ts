@@ -51,6 +51,11 @@ const books = defineCollection({
 	schema: z.object({
 		title: z.string(),
 		author: z.string(),
+		publisherUrl: z.url().optional(),
+		cover: z.object({
+			src: z.string().startsWith("/book-covers/"),
+			credit: z.object({ label: z.string(), url: z.url() }).optional(),
+		}).optional(),
 		readAt: z.iso.date().optional(),
 		order: z.number().int().positive().optional(),
 	}),

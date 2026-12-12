@@ -11,10 +11,65 @@ const { items } = Astro.props;
 {items.length ? (
 	<ul class="card-list">
 		{items.map(({ data }) => (
-			<li class="card-entry">
-				<p class="card-title">{data.title}</p>
-				<p class="card-meta">{data.author}</p>
+			<li class="card-entry book-entry">
+				{data.cover ? (
+					<img class="book-cover" src={data.cover.src} alt="" width="54" height="72" loading="lazy" decoding="async" />
+				) : <span class="book-cover book-placeholder" aria-hidden="true"></span>}
+				<div class="book-details">
+					{data.publisherUrl ? (
+						<a class="card-title card-link book-title" href={data.publisherUrl}>{data.title}</a>
+					) : <p class="card-title">{data.title}</p>}
+					<p class="card-meta">{data.author}</p>
+					{data.cover?.credit && (
+						<a class="card-meta card-link cover-credit" href={data.cover.credit.url}>{data.cover.credit.label}</a>
+					)}
+				</div>
 			</li>
 		))}
 	</ul>
 ) : <p class="card-meta">公開している読書記録はまだありません。</p>}
+
+<style>
+	.book-entry {
+		display: grid;
+		grid-template-columns: auto minmax(0, 1fr);
+		align-items: start;
+		gap: 0.65rem;
+	}
+
+	.book-cover {
+		display: block;
+		inline-size: 3.375rem;
+		block-size: 4.5rem;
+		object-fit: contain;
+	}
+
+	.book-placeholder {
+		border: 1px solid var(--card-line);
+		border-inline-start: 0.3rem solid var(--card-line);
+		border-radius: 0.2rem 0.3rem 0.3rem 0.2rem;
+		background: var(--home-soft);
+	}
+
+	.book-placeholder::before {
+		content: "";
+		display: block;
+		inline-size: 55%;
+		block-size: 0.45rem;
+		margin: 0.85rem auto 0;
+		border-block: 1px solid var(--card-line);
+	}
+
+	.book-title:focus-visible,
+	.cover-credit:focus-visible {
+		outline-offset: 0.14em;
+	}
+
+	.book-entry .cover-credit {
+		display: inline-block;
+		margin-block-start: 0.25rem;
+		font-size: 0.6875rem;
+		text-decoration: underline;
+		text-underline-offset: 0.18em;
+	}
+</style>

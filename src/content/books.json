@@ -3,18 +3,28 @@
 		"id": "grokking-web-application-security",
 		"title": "実践理解！Webアプリケーションセキュリティ",
 		"author": "Malcolm McDonald",
+		"publisherUrl": "https://book.mynavi.jp/ec/products/detail/id=149289",
+		"cover": {
+			"src": "/book-covers/9784839990305.jpg",
+			"credit": {
+				"label": "画像提供：マイナビ出版",
+				"url": "https://pub.mynavi.jp/promotionalimageguidelines/"
+			}
+		},
 		"order": 1
 	},
 	{
 		"id": "web-technology-introduction",
 		"title": "プロになるためのWeb技術入門",
 		"author": "小森裕介",
+		"publisherUrl": "https://gihyo.jp/book/2010/978-4-7741-4235-7",
 		"order": 2
 	},
 	{
 		"id": "typescript-react-nextjs",
 		"title": "TypeScriptとReact/Next.jsでつくる 実践Webアプリケーション開発",
 		"author": "手島拓也、吉田健人、高林佳稀",
+		"publisherUrl": "https://gihyo.jp/book/2022/978-4-297-12916-3",
 		"order": 3
 	}
 ]

@@ -6,16 +6,54 @@ interface Props {
 }
 
 const { items } = Astro.props;
+
+const proficiencyLabels = {
+	confident: "得意",
+	practical: "実践レベル",
+	learning: "学習中",
+} satisfies Record<Skill["proficiency"], string>;
 ---
 
-<ul class="card-tags skill-list" aria-label="主要スキル">
-	{items.map(({ name }) => <li>{name}</li>)}
+<ul class="skill-list" aria-label="主要スキルと習熟度">
+	{items.map(({ name, proficiency }) => (
+		<li>
+			<span class="skill-name">{name}</span>
+			<span class="skill-level" data-level={proficiency}>{proficiencyLabels[proficiency]}</span>
+		</li>
+	))}
 </ul>
 
 <style>
+	.skill-list {
+		display: grid;
+		gap: 0.35rem;
+	}
+
 	.skill-list li {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) auto;
+		align-items: baseline;
+		gap: 0.5rem;
+	}
+
+	.skill-name {
 		font-size: 0.875rem;
-		font-weight: 620;
-		padding: 0.35rem 0.6rem;
+		font-weight: 660;
+		overflow-wrap: anywhere;
+	}
+
+	.skill-level {
+		padding: 0.12rem 0.38rem;
+		border-radius: 0.22rem;
+		background: var(--home-soft);
+		color: #25487e;
+		font-size: 0.6875rem;
+		line-height: 1.45;
+		white-space: nowrap;
+	}
+
+	.skill-level[data-level="confident"] {
+		background: #dce8ff;
+		color: #174389;
 	}
 </style>
