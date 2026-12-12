@@ -1,12 +1,10 @@
 ---
-import { defaultEffect, homeEffect } from "./registry";
+import { defaultEffect } from "./registry";
 // Astro must include these styles on every page that preserves the background.
 import "./effects/ascii/parallax.css";
-
-const home = Astro.url.pathname === "/";
 ---
 
-<site-background data-effect={home ? homeEffect : defaultEffect} aria-hidden="true" transition:persist={home ? "home-background" : "site-background"} transition:animate="none"></site-background>
+<site-background data-effect={defaultEffect} aria-hidden="true" transition:persist="site-background" transition:animate="none"></site-background>
 
 <script>
 	import "./controller";
@@ -32,7 +30,23 @@ const home = Astro.url.pathname === "/";
 	}
 
 	site-background[data-effect="constellation"] {
-		background: radial-gradient(#dce4f5 0.8px, transparent 1px) center / 24px 24px, #fbfcff;
+		background: #fbfcff;
+	}
+
+	site-background[data-effect="constellation"]::before {
+		content: "";
+		position: absolute;
+		inset: 0 0 -24px;
+		background: radial-gradient(#d8e2f8 0.9px, transparent 1.1px) center top / 24px 24px;
+		translate: 0 var(--dot-offset, 0px);
+	}
+
+	/* Fade the figures into the margins of reading pages. Keep the grid behind the text. */
+	site-background :global(.reading-field) {
+		--edge: max(0.45rem, (100% - 62rem) / 2);
+		--fade: calc(var(--edge) + 1.25rem);
+		mask-image: linear-gradient(to right, black, #000b var(--edge), #0001 var(--fade),
+			#0001 calc(100% - var(--fade)), #000b calc(100% - var(--edge)), black);
 	}
 
 	site-background[data-effect="ascii"] {
