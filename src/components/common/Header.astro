@@ -5,13 +5,8 @@ import { profile } from "../../data/profile";
 ---
 
 <header class="site-header" transition:animate="none">
-	<nav class="mx-auto flex max-w-[74rem] flex-wrap items-center justify-between gap-x-5 gap-y-3 px-[clamp(1rem,4vw,2.5rem)] py-6" aria-label="メインナビゲーション">
-		<a href="/" data-astro-prefetch="load">
-			<svg width="42" height="20" viewBox="0 0 21 10" fill="#154fff" aria-hidden="true">
-				<path fill-rule="evenodd" d="M0 1h9v2h3V1h9v6h-1v1h-1v1h-5V8h-1V7h-1V5H9v2H8v1H7v1H2V8H1V7H0zm2 2v3h1v1h3V6h1V3zm12 0v3h1v1h3V6h1V3z"/>
-			</svg>
-			<span>{profile.name}</span>
-		</a>
+	<nav class="mx-auto flex max-w-[74rem] flex-wrap items-center justify-between gap-x-3 gap-y-3 px-[clamp(1rem,4vw,2.5rem)] py-6" aria-label="メインナビゲーション">
+		<a class="wordmark" href="/" data-astro-prefetch="load">{profile.name}</a>
 		<div class="flex">
 			{siteNavigation.map(({ label, href }) => (
 				<a href={href} data-astro-prefetch="load">{label}</a>
@@ -37,10 +32,15 @@ import { profile } from "../../data/profile";
 	}
 	.site-header nav > div { gap: clamp(0.9rem, 3vw, 2.25rem); font-size: 0.95rem; letter-spacing: -0.02em; }
 	.site-header a { display: flex; gap: 0.5rem; align-items: center; color: #101528; min-height: 2rem; }
+	.site-header .wordmark {
+		color: #154fff;
+		font-size: clamp(1.25rem, 3vw, 1.65rem);
+		letter-spacing: -0.065em;
+	}
 	.site-header a:hover { color: #154fff; }
+	.site-header .wordmark:hover { color: #101528; }
 	.site-header div a:last-child { gap: 0.25rem; }
 	@media (max-width: 36rem) {
-		.site-header span { position: absolute; clip-path: inset(50%); }
-		.site-header nav > div { font-size: 0.85rem; gap: 3vw; }
+		.site-header nav > div { font-size: clamp(0.75rem, 3.5vw, 0.85rem); gap: 3vw; }
 	}
 </style>

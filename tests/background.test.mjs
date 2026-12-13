@@ -91,3 +91,26 @@ test("Saturn's rings visibly turn through a quarter rotation", () => {
 	assert.ok(start.width > 1.4 * start.height);
 	assert.ok(turned.height > 1.4 * turned.width);
 });
+
+test("each track has a stable 30/30/30/10 mix and only the nearest layer grows", () => {
+	for (const [width, height, base] of [[390, 844, 390 * 0.116], [1440, 900, 585 * 0.177]]) {
+		const tracks = new Map();
+		for (let t = 0; t < 480; t += 2) {
+			for (const { id, form, radius } of scene(width, height, t, 0)) {
+				const [depth, row, column] = id.split(":").map(Number);
+				if (row !== 0 || form === "plus") continue;
+				assert.equal(radius, base * [1.08, 0.73, 0.43][depth]);
+				if (!tracks.has(depth)) tracks.set(depth, new Map());
+				const track = tracks.get(depth);
+				if (track.has(column)) assert.equal(track.get(column), form);
+				track.set(column, form);
+			}
+		}
+		assert.equal(tracks.size, 3);
+		for (const track of tracks.values()) {
+			const counts = { box: 0, ball: 0, ring: 0, saturn: 0 };
+			for (const form of [...track.values()].slice(0, 10)) counts[form]++;
+			assert.deepEqual(counts, { box: 3, ball: 3, ring: 3, saturn: 1 });
+		}
+	}
+});

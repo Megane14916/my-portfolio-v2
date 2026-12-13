@@ -1,6 +1,6 @@
 export const profile = {
-	name: "Megane14916",
-	role: "Backend Engineer",
+	name: "yoanz",
+	role: "Web Enjineer",
 	introduction: "Webアプリケーション開発を中心に学習しています。",
 	description:
 		"バックエンドを中心に、フロントエンドやインフラも含めたWeb開発に取り組んでいます。",

@@ -1,14 +1,18 @@
 // Parallel tracks form a continuous field. Each depth has its own spacing,
 // velocity and vertical scroll rate, but all the tracks share one slope.
 const layers = [
-	{ offset: 0, spacing: 0.52, origin: 0.16, scale: 1, rate: 0.86, formOffset: 3 },
-	{ offset: 0.65, spacing: 0.33, origin: 0.185, scale: 0.73, rate: 0.54, formOffset: 2 },
+	{ offset: 0, spacing: 0.52, origin: 0.16, scale: 1.08, rate: 0.86, formOffset: 3 },
+	{ offset: 0.65, spacing: 0.33, origin: 0.185, scale: 0.73, rate: 0.54, formOffset: 9 },
 	// Closer spacing keeps both sides populated as larger forms pass behind the profile.
-	{ offset: 0.32, spacing: 0.315, origin: 0.17, scale: 0.43, rate: 0.25, formOffset: 2 },
+	{ offset: 0.32, spacing: 0.315, origin: 0.17, scale: 0.43, rate: 0.25, formOffset: 8 },
 	{ offset: 0.48, spacing: 0.41, origin: 0.29, scale: 0, rate: 0.18, formOffset: 0 },
 ];
 
-const forms = ["ring", "box", "ball", "saturn"] as const;
+// Every ten arrivals on a track contain three of each solid and one Saturn.
+// Keep the sequence tied to world coordinates so it survives scroll and resize.
+const forms = [
+	"ring", "box", "ball", "saturn", "ring", "box", "ball", "ring", "box", "ball",
+] as const;
 
 export interface Figure {
 	id: string;
@@ -50,7 +54,8 @@ export function scene(width: number, height: number, seconds: number, scroll: nu
 				const x = origin + column * spacing;
 				const y = intercept - slope * x;
 				if (y < -margin - buffer || y > height + margin + buffer) continue;
-				const index = column + row + layer.formOffset;
+				// Stagger neighboring rows so rare forms don't arrive together.
+				const index = column - 3 * row + layer.formOffset;
 				const form = scale ? forms[(index % forms.length + forms.length) % forms.length] : "plus";
 
 				// Scrolling can bring separate tracks together. Dim the rear object

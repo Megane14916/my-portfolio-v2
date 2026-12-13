@@ -65,13 +65,24 @@ const socialIcons = {
 		place-items: center;
 		min-block-size: clamp(26rem, 52svh, 33rem);
 		padding-block: 3.25rem 5rem;
+		overflow: clip;
+		overflow-clip-margin: clamp(1rem, 4vw, 2.5rem);
 	}
 
-	/* Let the clear area around the profile scroll with the content. */
+	/* Fade into the moving field without blurring the text or filtering each frame. */
 	.hero-copy {
+		position: relative;
+		isolation: isolate;
 		min-width: 0;
-		background: #fbfcff;
-		box-shadow: 0 0 clamp(2rem, 5vw, 5rem) 1rem #fbfcff;
+	}
+	.hero-copy::before {
+		content: "";
+		position: absolute;
+		inset: -26% -38%;
+		z-index: -1;
+		pointer-events: none;
+		background: radial-gradient(ellipse closest-side,
+			#fbfcffe0 35%, #fbfcffcf 56%, #fbfcff80 73%, transparent);
 	}
 	.hero-identity, .hero-contact, .hero-about {
 		display: flex;
@@ -89,7 +100,7 @@ const socialIcons = {
 	}
 
 	h1 {
-		font-size: clamp(2rem, 5.8vw, 4.85rem);
+		font-size: clamp(3.6rem, 6vw, 5rem);
 		font-weight: 700;
 		letter-spacing: -0.065em;
 		line-height: 1.06;
@@ -146,8 +157,8 @@ const socialIcons = {
 
 	@media (max-width: 44rem) {
 		.home-hero { min-block-size: 29rem; padding-block: 6rem; }
-		h1 { font-size: clamp(1.9rem, 9.2vw, 3rem); }
-		.hero-avatar { inline-size: 15vw; max-width: 4.5rem; }
+		h1 { font-size: clamp(2.8rem, 13vw, 3.6rem); }
+		.hero-avatar { inline-size: clamp(4rem, 19vw, 5rem); }
 		.hero-intro { max-width: 24em; margin-block: 1.25rem; }
 		.hero-about { margin-right: 0.4rem; padding-inline: 1rem; }
 	}

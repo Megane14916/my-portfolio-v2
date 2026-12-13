@@ -37,8 +37,8 @@ const { items } = Astro.props;
 		letter-spacing: -0.03em;
 	}
 	li:first-child a, li:last-child a { border-radius: 8rem; padding-inline: 1.25rem; }
-	li:nth-child(2) a { background: #ffccaf; }
-	li:nth-child(3) a { background: #debfff; }
+	li:nth-child(2) a { background: white; border: 1px solid var(--home-border); }
+	li:nth-child(3) a { background: var(--home-blue); color: white; }
 	li:last-child a { background: var(--home-ink); color: white; }
-	nav li a:hover { color: white; background: var(--home-blue); }
+	nav li a:hover { text-decoration: underline; text-underline-offset: 0.2em; }
 </style>

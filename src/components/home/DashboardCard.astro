@@ -27,14 +27,17 @@ const icons = {
 				<path d={icons[kind]} />
 			</svg>
 		)}
-		{href ? (
-			<a href={href} aria-label={`${title} の一覧を見る`}>
-				{title}
-				<svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 17 17 3M4 3h13v13"/></svg>
-			</a>
-		) : title}
+		{title}
 	</h3>
 	<slot />
+	{href && (
+		<a class="more" href={href} aria-label={`${title} をもっと見る`}>
+			もっと見る
+			<svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+				<path d="M2 10h15m-6-6 6 6-6 6"/>
+			</svg>
+		</a>
+	)}
 </article>
 
 <style>
@@ -51,7 +54,7 @@ const icons = {
 		border-radius: 1.6rem;
 	}
 
-	h3, h3 a {
+	h3, .more {
 		display: flex;
 		align-items: center;
 		gap: 0.6rem;
@@ -65,7 +68,20 @@ const icons = {
 		line-height: 1.2;
 	}
 
-	h3 a:hover { text-decoration: underline; text-underline-offset: 0.15em; }
+	.more {
+		align-self: flex-end;
+		gap: 0.4rem;
+		min-height: 2.5rem;
+		margin: 0.55rem 0 -0.55rem;
+		color: var(--card-accent);
+		font-size: 0.85rem;
+		font-weight: 700;
+	}
+	.more:hover { text-decoration: underline; text-underline-offset: 0.24em; }
+	@media (prefers-reduced-motion: no-preference) {
+		.more svg { transition: transform 160ms ease-out; }
+		.more:hover svg { transform: translateX(3px); }
+	}
 
 	.projects {
 		--card-muted: #e2ebff;
@@ -106,9 +122,9 @@ const icons = {
 	}
 
 	.music {
-		--card-muted: #534677;
+		--card-muted: #354367;
 		overflow: hidden;
-		background: #dcd2ff;
+		background: #c6d9ff;
 		border-radius: 1.6rem 3.5rem 1.6rem 1.6rem;
 	}
 	.music h3 {
@@ -127,26 +143,27 @@ const icons = {
 		aspect-ratio: 1;
 		border-radius: 50%;
 		background:
-			radial-gradient(circle, #17152c 3%, #ff8967 3.5% 23%, #100f20 24% 25%, transparent 26%),
+			radial-gradient(circle, white 3%, var(--home-blue) 3.5% 23%, #070a13 24% 25%, transparent 26%),
 			repeating-conic-gradient(from 30deg, transparent 0deg 35deg, #fff3 60deg, transparent 85deg 180deg),
-			repeating-radial-gradient(#151326 0 2px, #333045 2px 3px);
-		box-shadow: 0 5px 0 #41397735;
+			repeating-radial-gradient(#0c1120 0 2px, #2b3246 2px 3px);
+		box-shadow: 0 5px 0 #10152826;
 	}
 
 	.skills {
 		padding-inline: 1rem;
-		background: #baf4df;
+		background: white;
+		border: 1px solid var(--home-border);
 		border-radius: 2.6rem;
 	}
-	.skills h3 { padding-inline: 0.35rem; }
-	.games { background: #ffad91; --card-muted: #653527; }
+	.skills h3, .skills .more { padding-inline: 0.35rem; }
+	.games { background: #e5eeff; }
 	.games h3 { font-size: 1.23rem; }
 
 	.commits {
 		--card-muted: #b9c0d6;
 		--card-line: #ffffff26;
-		--card-accent: #86ffcf;
-		background: #171b2b;
+		--card-accent: #86aeff;
+		background: var(--home-ink);
 		border-radius: 0.95rem;
 		color: white;
 	}
@@ -157,13 +174,14 @@ const icons = {
 		margin-right: 2rem;
 		width: 0.55rem;
 		height: 0.55rem;
-		background: #ff9784;
-		box-shadow: 1rem 0 #ffe395, 2rem 0 #90efcd;
+		background: #487dff;
+		box-shadow: 1rem 0 #a6c1ff, 2rem 0 white;
 		border-radius: 100%;
 	}
 
 	.blog {
-		background: #fff1bd;
+		background: #f2f6ff;
+		border: 1px solid #d3e0ff;
 		border-radius: 0.5rem 1.5rem 1.5rem 0.5rem;
 		padding-left: calc(var(--pad) + 1rem);
 	}
@@ -172,9 +190,8 @@ const icons = {
 		position: absolute;
 		inset: 1rem auto 1rem 0.55rem;
 		width: 1rem;
-		background: radial-gradient(circle, #fbfcff 4px, #dcc882 5px, transparent 5.5px) center / 100% 1.6rem;
+		background: radial-gradient(circle, #fff 4px, #a4bfff 5px, transparent 5.5px) center / 100% 1.6rem;
 	}
-	.blog h3 a { flex: 1; justify-content: space-between; }
 
 	.books { background: #fff; border: 1px solid var(--home-border); }
 
