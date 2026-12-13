@@ -38,7 +38,7 @@ import ActivityCardContent from "./ActivityCardContent.astro";
 		flex: 0 0 44px;
 		block-size: 44px;
 		border-radius: 4px;
-		background: var(--home-soft);
+		background: radial-gradient(circle, #211d38 7%, #ffb993 8% 28%, #382654 30% 64%, transparent 65%);
 	}
 
 	.album-art img {
@@ -52,7 +52,7 @@ import ActivityCardContent from "./ActivityCardContent.astro";
 
 	.track-details > span {
 		display: block;
-		line-height: 1.2;
+		line-height: 1.3;
 		overflow: hidden;
 		text-overflow: ellipsis;
 		white-space: nowrap;
@@ -71,6 +71,7 @@ import ActivityCardContent from "./ActivityCardContent.astro";
 		gap: 0.6rem;
 		margin-block-start: 0.8rem;
 	}
+	.music-attribution .card-meta { font-size: 0.7rem; text-decoration: underline; }
 
 	@media (min-width: 64rem) {
 		.album-art { border-radius: 8px; }

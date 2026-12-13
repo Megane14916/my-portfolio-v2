@@ -32,20 +32,18 @@ const [books, projects, posts] = await Promise.all([
 
 <style>
 	.home-main {
-		--home-white: #fff;
-		--home-ink: #111111;
-		--home-muted: #5a5a5a;
-		--home-blue: #005bff;
-		--home-border: #cfdbef;
-		--home-soft: #f1f6ff;
-		max-inline-size: 80rem;
+		--home-ink: #101528;
+		--home-blue: #154fff;
+		--home-muted: #525b70;
+		--home-border: #dce1ef;
+		max-inline-size: 74rem;
 		margin-inline: auto;
-		padding-inline: clamp(1.25rem, 4vw, 2.5rem);
+		padding-inline: clamp(1rem, 4vw, 2.5rem);
 		color: var(--home-ink);
 	}
 
 	.home-main :global(a:focus-visible) {
-		outline: 2px solid var(--card-accent, var(--home-blue));
+		outline: 3px solid var(--card-accent, var(--home-blue));
 		outline-offset: 3px;
 	}
 </style>

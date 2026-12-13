@@ -9,51 +9,53 @@ const { items } = Astro.props;
 
 const proficiencyLabels = {
 	confident: "得意",
-	practical: "実践レベル",
+	practical: "実践",
 	learning: "学習中",
 } satisfies Record<Skill["proficiency"], string>;
 ---
 
-<ul class="skill-list" aria-label="主要スキルと習熟度">
-	{items.map(({ name, proficiency }) => (
-		<li>
-			<span class="skill-name">{name}</span>
-			<span class="skill-level" data-level={proficiency}>{proficiencyLabels[proficiency]}</span>
+<ul aria-label="主要スキルと習熟度">
+	{items.map(({ id, name, proficiency }) => (
+		<li title={`${name}（${proficiencyLabels[proficiency]}）`}>
+			<svg viewBox="0 0 32 32" width="34" height="34" aria-hidden="true">
+				{id === "python" && <>
+					<path fill="#2965a1" d="M16 1q-7 0-7 4v4h7v1H6Q1 10 1 17t5 7h2v-4q0-5 5-5h6q4 0 4-4V5q0-4-7-4"/>
+					<path fill="#ffca2a" d="M16 31q7 0 7-4v-4h-7v-1h10q5 0 5-7t-5-7h-2v4q0 5-5 5h-6q-4 0-4 4v6q0 4 7 4"/>
+					<circle fill="white" cx="13" cy="5" r="1.4"/><circle fill="white" cx="19" cy="27" r="1.4"/>
+				</>}
+				{id === "typescript" && <>
+					<rect x="1" y="1" width="30" height="30" rx="3" fill="#2675c5"/>
+					<text x="6" y="27" font-size="16" font-weight="bold" fill="white">TS</text>
+				</>}
+				{id === "flask" && <path d="M11 3h10m-8 0v10L4 26q-2 3 2 3h20q4 0 2-3l-9-13V3M9 20q4-2 7 0t7 0" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>}
+				{id === "react" && <>
+					<circle cx="16" cy="16" r="3" fill="#007ca5"/>
+					{[0,60,120].map(angle => <ellipse cx="16" cy="16" rx="15" ry="6" transform={`rotate(${angle} 16 16)`} fill="none" stroke="#007ca5" stroke-width="1.6"/>)}
+				</>}
+				{id === "supabase" && <path d="M18 1 2 18h12v13l16-18H18z" fill="#0a9768"/>}
+			</svg>
+			{name}
+			<span>{proficiencyLabels[proficiency]}</span>
 		</li>
 	))}
 </ul>
 
 <style>
-	.skill-list {
+	ul {
+		flex: 1;
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: 0.6rem 0.1rem;
+	}
+	li {
 		display: grid;
-		gap: 0.35rem;
+		justify-items: center;
+		gap: 0.25rem;
+		font-size: 0.7rem;
+		letter-spacing: -0.02em;
+		font-weight: 700;
 	}
-
-	.skill-list li {
-		display: grid;
-		grid-template-columns: minmax(0, 1fr) auto;
-		align-items: baseline;
-		gap: 0.5rem;
-	}
-
-	.skill-name {
-		font-size: 0.875rem;
-		font-weight: 660;
-		overflow-wrap: anywhere;
-	}
-
-	.skill-level {
-		padding: 0.12rem 0.38rem;
-		border-radius: 0.22rem;
-		background: var(--home-soft);
-		color: #25487e;
-		font-size: 0.6875rem;
-		line-height: 1.45;
-		white-space: nowrap;
-	}
-
-	.skill-level[data-level="confident"] {
-		background: #dce8ff;
-		color: #174389;
-	}
+	span { font-size: 0.675rem; font-weight: 500; color: var(--card-muted); }
 </style>

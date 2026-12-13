@@ -30,6 +30,12 @@ import ActivityCardContent from "./ActivityCardContent.astro";
 		border-radius: 0.3rem;
 		background: var(--card-line);
 	}
+	.game-cover:has(img[hidden]) {
+		background: linear-gradient(currentColor 0 0) center / 18px 6px no-repeat,
+			linear-gradient(currentColor 0 0) center / 6px 18px no-repeat, #ffffff75;
+		color: var(--home-blue);
+		border-radius: 50%;
+	}
 
 	.game-cover img {
 		inline-size: 100%;

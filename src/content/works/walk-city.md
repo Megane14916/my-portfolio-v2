@@ -1,6 +1,7 @@
 ---
 title: "Walk City"
 slug: "walk-city"
+emoji: "cityscape"
 start: "2026-08-21"
 end: "2026-08-30"
 description: "歩数を利用した街づくりWebアプリ"

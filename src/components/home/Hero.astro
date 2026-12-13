@@ -27,17 +27,18 @@ const socialIcons = {
 			<img class="hero-avatar" src={avatar.src} width="100" height="100" alt="" />
 			<div class="hero-name">
 				<h1 id="home-title">{profile.name}</h1>
-				<p class="hero-role">{profile.role}</p>
+				<p class="hero-role"><span aria-hidden="true">&gt;_</span> {profile.role}</p>
 			</div>
 		</div>
-		<p class="hero-intro">
-			{profile.description}<wbr />
-			<a class="hero-about" href={aboutHref}>About を見る</a>
-		</p>
+		<p class="hero-intro">{profile.description}</p>
 		<nav class="hero-contact" id="contact" aria-label="連絡先">
+			<a class="hero-about" href={aboutHref}>
+				About me
+				<svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 10h15m-6-6 6 6-6 6"/></svg>
+			</a>
 			{socials.map(({ label, href, external }) => (
 				<a class="hero-icon" href={href} aria-label={label} target={external ? "_blank" : undefined} rel={external ? "noreferrer" : undefined}>
-					<svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="currentColor">
+					<svg width="23" height="23" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="currentColor">
 						<path d={socialIcons[label]} />
 					</svg>
 				</a>
@@ -49,7 +50,7 @@ const socialIcons = {
 				aria-disabled={profile.email ? undefined : "true"}
 				aria-label={profile.email ? "メール" : "メール（未設定）"}
 			>
-				<svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round">
+				<svg width="23" height="23" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round">
 					<rect x="2.5" y="4.5" width="19" height="15" rx="2" />
 					<path d="m3.5 6 8.5 7 8.5-7" />
 				</svg>
@@ -59,128 +60,106 @@ const socialIcons = {
 </section>
 
 <style>
-	@font-face {
-		font-family: "Space Grotesk";
-		src: url("../../assets/home/space-grotesk.woff2") format("woff2");
-		font-style: normal;
-		font-weight: 300 700;
-		font-display: swap;
-	}
-
 	.home-hero {
 		display: grid;
 		place-items: center;
-		min-block-size: clamp(29rem, 67dvh, 43rem);
-		padding-block: clamp(3rem, 7dvh, 6rem);
+		min-block-size: clamp(26rem, 52svh, 33rem);
+		padding-block: 3.25rem 5rem;
+		overflow: clip;
+		overflow-clip-margin: clamp(1rem, 4vw, 2.5rem);
 	}
 
+	/* Fade into the moving field without blurring the text or filtering each frame. */
 	.hero-copy {
-		display: grid;
-		grid-template-columns: minmax(0, 1fr);
-		inline-size: fit-content;
-		max-inline-size: 100%;
-		text-align: start;
+		position: relative;
+		isolation: isolate;
+		min-width: 0;
 	}
-
-	.hero-identity {
+	.hero-copy::before {
+		content: "";
+		position: absolute;
+		inset: -26% -38%;
+		z-index: -1;
+		pointer-events: none;
+		background: radial-gradient(ellipse closest-side,
+			#fbfcffe0 35%, #fbfcffcf 56%, #fbfcff80 73%, transparent);
+	}
+	.hero-identity, .hero-contact, .hero-about {
 		display: flex;
 		align-items: center;
-		gap: clamp(0.65rem, 2.35vw, 2rem);
-		max-inline-size: 100%;
-		text-align: start;
+		justify-content: center;
 	}
+
+	.hero-identity { gap: clamp(0.75rem, 2vw, 1.75rem); }
 
 	.hero-avatar {
-		display: block;
-		flex: none;
-		inline-size: clamp(2.75rem, 7.2vw, 6.25rem);
-		block-size: auto;
+		inline-size: clamp(3.25rem, 8vw, 6.6rem);
 		aspect-ratio: 1;
-		object-fit: cover;
-		border: 1px solid var(--home-border);
 		border-radius: 50%;
-		background: var(--home-soft);
-	}
-
-	.hero-name {
-		min-inline-size: 0;
-		font-family: "Space Grotesk", system-ui, sans-serif;
-		font-size-adjust: from-font;
+		box-shadow: 0 0 0 4px white, 0 3px 16px #16244b20;
 	}
 
 	h1 {
-		font-size: clamp(2rem, 0.9rem + 4.6vw, 5rem);
+		font-size: clamp(3.6rem, 6vw, 5rem);
 		font-weight: 700;
-		letter-spacing: -0.055em;
-		line-height: 1.04;
-		overflow-wrap: anywhere;
+		letter-spacing: -0.065em;
+		line-height: 1.06;
 	}
 
 	.hero-role {
-		margin-block-start: 0.4rem;
+		margin-top: 0.35rem;
 		color: var(--home-blue);
-		font-size: clamp(1rem, 0.8rem + 1.2vw, 1.75rem);
-		font-weight: 600;
-		letter-spacing: -0.015em;
+		font-size: clamp(1rem, 1.85vw, 1.5rem);
+		font-weight: 700;
+		letter-spacing: -0.025em;
 	}
 
-	/* The avatar and name set the column width. */
-	.hero-intro,
-	.hero-contact {
-		contain: inline-size;
-	}
+	.hero-role span { margin-right: 0.14em; }
 
 	.hero-intro {
-		margin-block-start: clamp(1.25rem, 3vw, 2rem);
-		font-size: clamp(1rem, 0.9rem + 0.3vw, 1.1875rem);
+		margin: 1.6rem auto;
+		max-width: 28em;
+		font-size: clamp(0.92rem, 1.25vw, 1.0625rem);
+		font-weight: 500;
+		color: #384155;
 		line-height: 1.95;
-		text-wrap: pretty;
+		text-align: center;
+		letter-spacing: 0.025em;
+		text-wrap: balance;
 		word-break: auto-phrase;
 	}
 
+	.hero-contact { gap: 0.3rem; scroll-margin-block: 5rem; }
+
 	.hero-about {
-		display: inline-block;
-		margin-inline-start: 0.4em;
-		border-radius: 0.15rem;
-		color: var(--home-blue);
+		gap: 1rem;
+		margin-right: 0.9rem;
+		padding: 0 1.3rem;
+		height: 2.85rem;
+		border-radius: 2rem;
+		background: var(--home-ink);
+		color: white;
 		font-weight: 700;
-		text-decoration: underline;
-		text-decoration-thickness: 0.14em;
-		text-underline-offset: 0.22em;
+		font-size: 0.95rem;
 	}
 
-	.hero-about:hover {
-		color: #0046c9;
-	}
-
-	.hero-contact {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.45rem;
-		margin-block-start: 1.15rem;
-		scroll-margin-block: 2rem;
-	}
+	.hero-about:hover { background: var(--home-blue); }
 
 	.hero-icon {
 		display: grid;
-		place-items: center start;
-		inline-size: 2.75rem;
-		block-size: 2.75rem;
-		color: var(--home-ink);
+		place-items: center;
+		width: 2.65rem;
+		height: 2.75rem;
 	}
 
-	.hero-icon[href]:hover {
-		opacity: 0.72;
-	}
+	.hero-icon[href]:hover { color: var(--home-blue); }
+	.hero-icon[aria-disabled="true"] { color: var(--home-muted); }
 
-	.hero-icon[aria-disabled="true"] {
-		color: var(--home-muted);
-	}
-
-	@media (max-width: 40rem) {
-		.home-hero {
-			min-block-size: clamp(27rem, 61dvh, 34rem);
-			padding-block: 3rem;
-		}
+	@media (max-width: 44rem) {
+		.home-hero { min-block-size: 29rem; padding-block: 6rem; }
+		h1 { font-size: clamp(2.8rem, 13vw, 3.6rem); }
+		.hero-avatar { inline-size: clamp(4rem, 19vw, 5rem); }
+		.hero-intro { max-width: 24em; margin-block: 1.25rem; }
+		.hero-about { margin-right: 0.4rem; padding-inline: 1rem; }
 	}
 </style>

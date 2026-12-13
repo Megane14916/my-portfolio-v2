@@ -30,6 +30,15 @@ const { items } = Astro.props;
 ) : <p class="card-meta">公開している読書記録はまだありません。</p>}
 
 <style>
+	.card-list {
+		display: grid;
+		gap: 1rem;
+	}
+	@media (min-width: 44rem) {
+		.card-list { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+	}
+	.book-details .card-title { font-size: 0.84rem; }
+	.book-details .card-meta { margin-top: 0.25rem; }
 	.book-entry {
 		display: grid;
 		grid-template-columns: auto minmax(0, 1fr);
@@ -39,8 +48,8 @@ const { items } = Astro.props;
 
 	.book-cover {
 		display: block;
-		inline-size: 3.375rem;
-		block-size: 4.5rem;
+		inline-size: 2.65rem;
+		block-size: 3.8rem;
 		object-fit: contain;
 	}
 
@@ -48,8 +57,10 @@ const { items } = Astro.props;
 		border: 1px solid var(--card-line);
 		border-inline-start: 0.3rem solid var(--card-line);
 		border-radius: 0.2rem 0.3rem 0.3rem 0.2rem;
-		background: var(--home-soft);
+		background: var(--home-blue);
 	}
+
+	li:nth-child(odd) .book-placeholder { background: #c6d9ff; }
 
 	.book-placeholder::before {
 		content: "";

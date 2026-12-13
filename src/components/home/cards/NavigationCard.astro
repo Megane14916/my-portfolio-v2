@@ -9,37 +9,36 @@ const { items } = Astro.props;
 <nav aria-label="サイト内リンク">
 	<ul>
 		{items.map(({ label, href }) => (
-			<li><a href={href}>{label}<span aria-hidden="true">↗</span></a></li>
+			<li><a href={href}>{label}<span aria-hidden="true"><svg width="17" height="17" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M2 14 14 2M3 2h11v11"/></svg></span></a></li>
 		))}
 	</ul>
 </nav>
 
 <style>
+	nav { grid-area: navigation; }
 	ul {
 		display: grid;
-		grid-template-columns: repeat(auto-fit, minmax(min(100%, 6rem), 1fr));
-		gap: 0.55rem;
+		height: 100%;
+		grid-template-columns: 1fr 1fr;
+		gap: 0.75rem;
 	}
-
 	a {
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
-		gap: 0.35rem;
-		min-block-size: 2.75rem;
-		padding-inline: 0.65rem;
-		border: 1px solid var(--card-line);
-		border-radius: 0.35rem;
-		font-size: 0.875rem;
-		font-weight: 650;
+		gap: 0.5rem;
+		height: 100%;
+		min-height: 3.3rem;
+		padding: 0.9rem;
+		border-radius: 1.3rem;
+		background: #c5d9ff;
+		font-size: 1.1rem;
+		font-weight: 700;
+		letter-spacing: -0.03em;
 	}
-
-	a:hover {
-		border-color: var(--card-accent);
-		color: var(--card-accent);
-	}
-
-	span {
-		color: var(--card-accent);
-	}
+	li:first-child a, li:last-child a { border-radius: 8rem; padding-inline: 1.25rem; }
+	li:nth-child(2) a { background: white; border: 1px solid var(--home-border); }
+	li:nth-child(3) a { background: var(--home-blue); color: white; }
+	li:last-child a { background: var(--home-ink); color: white; }
+	nav li a:hover { text-decoration: underline; text-underline-offset: 0.2em; }
 </style>

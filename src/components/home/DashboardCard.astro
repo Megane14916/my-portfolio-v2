@@ -1,152 +1,215 @@
 ---
 interface Props {
 	title: string;
-	class?: string;
-	variant?: "blue" | "outline" | "black" | "white";
-	size?: "small" | "medium" | "large";
+	kind: "projects" | "music" | "skills" | "games" | "commits" | "blog" | "books";
 	href?: string;
-	mock?: boolean;
 }
 
-const { title, class: className, variant = "white", size = "medium", href, mock } = Astro.props;
+const { title, kind, href } = Astro.props;
+const icons = {
+	projects: "M2 6a2 2 0 0 1 2-2h5l3 3h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2Zm0 4h20",
+	skills: "m9 5-7 7 7 7m6-14 7 7-7 7",
+	games: "M9 6h6c5-4 7 5 7 11 0 4-4 2-7-2H9c-3 4-7 6-7 2 0-6 2-15 7-11Zm-4 5h4m-2-2v4m9-1h.1m2-2h.1",
+	commits: "m3 5 7 7-7 7m10-1h8",
+	blog: "M4 15 17 2l5 5L9 20l-7 2Zm10-10 5 5M4 15l5 5",
+	books: "M3 3h5v18H3zM8 5h5v16H8zm6 1 4-1 4 15-4 1z",
+};
 ---
 
-<article class:list={["dashboard-card", className]} data-variant={variant} data-size={size}>
-	<header class="card-heading">
-		<h3>{title}</h3>
-		{mock && <span class="card-mock">モック</span>}
-		{href && <a class="card-action" href={href} aria-label={`${title} の一覧を見る`}>一覧へ</a>}
-	</header>
+<article class:list={["tile", kind]} style={{ gridArea: kind }}>
+	<h3>
+		{kind === "music" ? (
+			<svg width="26" height="24" viewBox="0 0 26 24" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true">
+				<path d="M2 10v4m5-9v14m5-17v20m5-15v10m5-8v6"/>
+			</svg>
+		) : (
+			<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+				<path d={icons[kind]} />
+			</svg>
+		)}
+		{title}
+	</h3>
 	<slot />
+	{href && (
+		<a class="more" href={href} aria-label={`${title} をもっと見る`}>
+			もっと見る
+			<svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+				<path d="M2 10h15m-6-6 6 6-6 6"/>
+			</svg>
+		</a>
+	)}
 </article>
 
 <style>
-	.dashboard-card {
+	.tile {
 		--card-muted: var(--home-muted);
-		--card-line: var(--home-border);
+		--card-line: #19214326;
 		--card-accent: var(--home-blue);
-		inline-size: 100%;
-		padding: clamp(1rem, 2vw, 1.55rem);
-		border: 1px solid var(--card-line);
-		border-radius: 0.625rem;
-		background: var(--home-white);
-		color: var(--home-ink);
-	}
-
-	.dashboard-card[data-variant="outline"] {
-		border-color: var(--home-blue);
-	}
-
-	.dashboard-card[data-variant="blue"] {
-		--card-muted: #e1ecff;
-		--card-line: #ffffff55;
-		--card-accent: white;
-		border-color: var(--home-blue);
-		background: var(--home-blue);
-		color: white;
-	}
-
-	.dashboard-card[data-variant="black"] {
-		--card-muted: #c1cbe1;
-		--card-line: #ffffff35;
-		--card-accent: #91b7ff;
-		border-color: var(--home-ink);
-		background: var(--home-ink);
-		color: white;
-	}
-
-	.dashboard-card[data-size="small"] {
-		padding-block: clamp(0.95rem, 1.8vw, 1.3rem);
-	}
-
-	@media (hover: hover) and (prefers-reduced-motion: no-preference) {
-		.dashboard-card {
-			transition: box-shadow 170ms ease;
-		}
-
-		.dashboard-card:hover {
-			box-shadow: 0 5px 15px #183f7b1c;
-		}
-	}
-
-	.card-heading {
+		--pad: clamp(1.1rem, 1.9vw, 1.6rem);
+		position: relative;
+		isolation: isolate;
 		display: flex;
-		align-items: baseline;
-		justify-content: space-between;
-		flex-wrap: wrap;
-		gap: 0.3rem 0.65rem;
-		margin-block-end: 1rem;
+		flex-direction: column;
+		padding: var(--pad);
+		border-radius: 1.6rem;
+	}
+
+	h3, .more {
+		display: flex;
+		align-items: center;
+		gap: 0.6rem;
 	}
 
 	h3 {
-		font-size: clamp(1.2rem, 1.05rem + 0.65vw, 1.45rem);
-		font-weight: 760;
-		letter-spacing: -0.035em;
+		margin-bottom: 0.8rem;
+		font-size: 1.35rem;
+		font-weight: 700;
+		letter-spacing: -0.04em;
 		line-height: 1.2;
 	}
 
-	.card-mock {
-		padding: 0.15rem 0.42rem;
-		border: 1px solid var(--card-line);
-		border-radius: 0.25rem;
-		color: var(--card-muted);
-		font-size: 0.6875rem;
-	}
-
-	.card-action {
+	.more {
+		align-self: flex-end;
+		gap: 0.4rem;
+		min-height: 2.5rem;
+		margin: 0.55rem 0 -0.55rem;
 		color: var(--card-accent);
-		font-size: 0.8125rem;
-		text-decoration: underline;
-		text-underline-offset: 0.22em;
+		font-size: 0.85rem;
+		font-weight: 700;
+	}
+	.more:hover { text-decoration: underline; text-underline-offset: 0.24em; }
+	@media (prefers-reduced-motion: no-preference) {
+		.more svg { transition: transform 160ms ease-out; }
+		.more:hover svg { transform: translateX(3px); }
 	}
 
-	.dashboard-card :global(.card-entry + .card-entry) {
-		margin-block-start: 0.65rem;
-		padding-block-start: 0.65rem;
-		border-block-start: 1px solid var(--card-line);
+	.projects {
+		--card-muted: #e2ebff;
+		--card-line: #ffffff48;
+		--card-accent: white;
+		color: white;
+		padding-top: 1.2rem;
 	}
 
-	.dashboard-card :global(.card-title) {
+	/* Folder tab, with a second sheet behind the front cover. */
+	.projects::before, .projects::after {
+		content: "";
+		position: absolute;
+		z-index: -1;
+		background: var(--home-blue);
+	}
+	.projects::before {
+		inset: 1.9rem 0 0;
+		border-radius: 0 1.35rem 1.6rem 1.6rem;
+		box-shadow: 0 -0.85rem 0 -0.28rem #a4bfff;
+	}
+	.projects::after {
+		inset: 0 auto auto 0;
+		width: max(52%, 12.5rem);
+		height: 3rem;
+		border-radius: 1.35rem 0.75rem 0 0;
+		transform-origin: bottom left;
+		transform: skewX(36deg);
+		margin-left: 2rem;
+	}
+	.projects h3 {
+		margin: -1.2rem 0 0 calc(-1 * var(--pad));
+		padding: 1.2rem 0 0.6rem var(--pad);
+		width: fit-content;
+		border-top-left-radius: 1.35rem;
+		font-size: 1.65rem;
+		background: var(--home-blue);
+	}
+
+	.music {
+		--card-muted: #354367;
+		overflow: hidden;
+		background: #c6d9ff;
+		border-radius: 1.6rem 3.5rem 1.6rem 1.6rem;
+	}
+	.music h3 {
+		align-items: flex-start;
+		flex-direction: column;
+		font-size: 1.65rem;
+		margin-bottom: 1.4rem;
+	}
+	.music::before {
+		content: "";
+		position: absolute;
+		top: -2.3rem;
+		right: -2.3rem;
+		z-index: -1;
+		width: min(49%, 9.5rem);
+		aspect-ratio: 1;
+		border-radius: 50%;
+		background:
+			radial-gradient(circle, #17152c 3%, #ff8967 3.5% 23%, #100f20 24% 25%, transparent 26%),
+			repeating-conic-gradient(from 30deg, transparent 0deg 35deg, #fff3 60deg, transparent 85deg 180deg),
+			repeating-radial-gradient(#151326 0 2px, #333045 2px 3px);
+		box-shadow: 0 5px 0 #41397735;
+	}
+
+	.skills {
+		padding-inline: 1rem;
+		background: white;
+		border: 1px solid var(--home-border);
+		border-radius: 2.6rem;
+	}
+	.skills h3, .skills .more { padding-inline: 0.35rem; }
+	.games { background: #e5eeff; }
+	.games h3 { font-size: 1.23rem; }
+
+	.commits {
+		--card-muted: #b9c0d6;
+		--card-line: #ffffff26;
+		--card-accent: #86aeff;
+		background: var(--home-ink);
+		border-radius: 0.95rem;
+		color: white;
+	}
+	.commits h3 svg { color: var(--card-accent); }
+	.commits h3::after {
+		content: "";
+		margin-left: auto;
+		margin-right: 2rem;
+		width: 0.55rem;
+		height: 0.55rem;
+		background: #ff9784;
+		box-shadow: 1rem 0 #ffe395, 2rem 0 #90efcd;
+		border-radius: 100%;
+	}
+
+	.blog {
+		background: #f2f6ff;
+		border: 1px solid #d3e0ff;
+		border-radius: 0.5rem 1.5rem 1.5rem 0.5rem;
+		padding-left: calc(var(--pad) + 1rem);
+	}
+	.blog::before {
+		content: "";
+		position: absolute;
+		inset: 1rem auto 1rem 0.55rem;
+		width: 1rem;
+		background: radial-gradient(circle, #fff 4px, #a4bfff 5px, transparent 5.5px) center / 100% 1.6rem;
+	}
+
+	.books { background: #fff; border: 1px solid var(--home-border); }
+
+	.tile :global(.card-title) {
 		display: block;
 		overflow-wrap: anywhere;
-		font-size: 0.9375rem;
-		font-weight: 660;
-		line-height: 1.5;
+		font-size: 0.94rem;
+		font-weight: 700;
+		line-height: 1.45;
 	}
-
-	.dashboard-card :global(.card-meta) {
+	.tile :global(.card-meta) {
 		color: var(--card-muted);
 		overflow-wrap: anywhere;
-		font-size: 0.8125rem;
+		font-size: 0.8rem;
 		line-height: 1.5;
 	}
-
-	.dashboard-card :global(.card-title + .card-meta) {
-		margin-block-start: 0.2rem;
-	}
-
-	.dashboard-card :global(.card-link:hover) {
-		color: var(--card-accent);
+	.tile :global(.card-link[href]:hover) {
 		text-decoration: underline;
 		text-underline-offset: 0.18em;
-	}
-
-	.dashboard-card :global(.card-tags) {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.25rem 0.35rem;
-	}
-
-	.dashboard-card :global(.card-entry .card-tags) {
-		margin-block-start: 0.55rem;
-	}
-
-	.dashboard-card :global(.card-tags li) {
-		padding: 0.13rem 0.42rem;
-		border-radius: 0.22rem;
-		background: var(--home-soft);
-		color: #25487e;
-		font-size: 0.6875rem;
-		line-height: 1.4;
 	}
 </style>

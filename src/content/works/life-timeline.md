@@ -1,6 +1,7 @@
 ---
 title: "Life Timeline"
 slug: "life-timeline"
+emoji: "hourglass-not-done"
 start: "2025-08-01"
 description: "学習や活動の記録を時系列で整理するアプリ"
 skills:

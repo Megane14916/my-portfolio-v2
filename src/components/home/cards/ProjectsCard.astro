@@ -10,22 +10,63 @@ interface Props {
 const { items } = Astro.props;
 ---
 
-<ul class="card-list">
+<ul class="projects-list">
 	{items.map(({ data }) => (
-		<li class="card-entry">
-			<a class="card-title card-link" href={`/works/${data.slug}/`}>{data.title}</a>
-			<p class="card-meta project-description">{data.description}</p>
-			{data.skills.length > 0 && (
-				<ul class="card-tags" aria-label="使用技術">
-					{data.skills.map((skill) => <li>{getSkillName(skill)}</li>)}
-				</ul>
-			)}
+		<li>
+			<a href={`/works/${data.slug}/`}>
+				<img class="project-emoji" src={`/fluent-emoji/${data.emoji}.png`} alt="" width="54" height="54" />
+				<div>
+					<h4>{data.title}</h4>
+					<p>{data.description}</p>
+					{data.skills.length > 0 && (
+						<ul aria-label="使用技術">
+							{data.skills.map((skill) => <li>{getSkillName(skill)}</li>)}
+						</ul>
+					)}
+				</div>
+				<svg class="arrow" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+					<path d="M2 8h12m-5-5 5 5-5 5"/>
+				</svg>
+			</a>
 		</li>
 	))}
 </ul>
 
 <style>
-	.project-description {
-		line-height: 1.65;
+	ul { display: grid; flex: 1; }
+	.projects-list { container-type: inline-size; }
+	li { display: flex; }
+	li + li { border-top: 1px solid var(--card-line); }
+	a {
+		flex: 1;
+		display: grid;
+		grid-template-columns: auto 1fr auto;
+		align-items: center;
+		gap: clamp(0.6rem, 1vw, 1rem);
+		padding-block: 0.9rem;
+	}
+	li:last-child a { padding-bottom: 0; }
+	.project-emoji { width: clamp(2.4rem, 4vw, 3.35rem); height: auto; }
+	.arrow { width: 1.1rem; }
+	h4 { font-size: 1.22rem; font-weight: 700; letter-spacing: -0.02em; line-height: 1.35; }
+	a:hover h4 { text-decoration: underline; text-underline-offset: 0.15em; }
+	p { margin: 0.25rem 0 0.5rem; font-size: 0.825rem; text-wrap: pretty; }
+	ul ul { display: flex; flex-wrap: wrap; gap: 0.3rem; }
+	ul ul li {
+		border: 0;
+		border-radius: 0.35rem;
+		padding: 0.12rem 0.4rem;
+		background: #ffffff26;
+		font-size: 0.7rem;
+		font-weight: 600;
+	}
+	@media (prefers-reduced-motion: no-preference) {
+		.project-emoji, .arrow { transition: transform 160ms ease-out; }
+		a:hover .project-emoji { transform: translateY(-3px); }
+		a:hover .arrow { transform: translateX(3px); }
+	}
+	@container (width < 20rem) {
+		.arrow { display: none; }
+		a { grid-template-columns: auto 1fr; }
 	}
 </style>

@@ -29,6 +29,48 @@ import "./effects/ascii/parallax.css";
 		inset: 0;
 	}
 
+	site-background[data-effect="constellation"] {
+		background: #fbfcff;
+	}
+
+	site-background[data-effect="constellation"]::before {
+		content: "";
+		position: absolute;
+		inset: 0 0 calc(-24px - var(--ascii-scroll-distance, 0px) * 0.1);
+		background: radial-gradient(#d8e2f8 0.9px, transparent 1.1px) center top / 24px 24px;
+		translate: 0 var(--dot-offset, 0px);
+	}
+
+	@supports (animation-timeline: scroll(root block)) and (animation-range: 0px 1px) {
+		site-background[data-effect="constellation"]::before {
+			animation-name: dot-scroll;
+			animation-duration: auto;
+			animation-timing-function: linear;
+			animation-fill-mode: both;
+			animation-timeline: scroll(root block);
+		}
+	}
+
+	@keyframes dot-scroll {
+		from { translate: 0 0; }
+		to { translate: 0 calc(-0.1 * var(--ascii-scroll-distance, 0px)); }
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		site-background[data-effect="constellation"]::before {
+			animation: none;
+			translate: none;
+		}
+	}
+
+	/* Fade the figures into the margins of reading pages. Keep the grid behind the text. */
+	site-background :global(.reading-field) {
+		--edge: max(0.45rem, (100% - 62rem) / 2);
+		--fade: calc(var(--edge) + 1.25rem);
+		mask-image: linear-gradient(to right, black, #000b var(--edge), #0001 var(--fade),
+			#0001 calc(100% - var(--fade)), #000b calc(100% - var(--edge)), black);
+	}
+
 	site-background[data-effect="ascii"] {
 		background: white;
 	}
