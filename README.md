@@ -18,6 +18,12 @@ npm run preview   # 本番ビルドをプレビュー
 
 開発サーバーの状態確認と停止には `npm run astro -- dev status` と `npm run astro -- dev stop` を使います。
 
+## プロフィール
+
+About 上部の長い自己紹介は [src/content/about.md](src/content/about.md) で編集します。空行で段落を分け、Markdown のリンクや箇条書きも使えます。トップの短い紹介文は [src/data/profile.ts](src/data/profile.ts) の `description` で変更できます。
+
+同じファイルの `email` に公開用のメールアドレスを設定すると、トップと About にメールリンクが表示されます。空文字の間は表示されません。SNS のリンクは [src/data/links.ts](src/data/links.ts) にあります。
+
 ## Projects のアイコン
 
 `src/content/works/*.md` の先頭にある設定で `emoji: "trophy"` のように指定します。省略時は `file-folder` が表示されます。

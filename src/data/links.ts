@@ -5,3 +5,8 @@ export const links = [
 		external: true,
 	},
 ] as const;
+
+export const socials = [
+	...links,
+	{ label: "X", href: "https://x.com/yoanz149", external: true },
+] as const;
