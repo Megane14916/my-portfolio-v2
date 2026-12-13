@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { aspect, center, createFrames, frameIndex, side } from "../src/components/background/effects/frames.ts";
 import { scene } from "../src/components/background/effects/flow.ts";
 
 test("time moves nearer figures down-left faster, while scrolling only changes height", () => {
@@ -61,4 +62,32 @@ test("the scroll buffer prepares incoming tiles without shifting the current fra
 			assert.ok(buffered.some(({ id }) => id === figure.id));
 		}
 	}
+});
+
+test("rotation loops share frames across figures, including negative phase offsets", () => {
+	const frame = createFrames();
+	for (const form of ["saturn", "box", "ball", "ring"]) {
+		const first = frame(form, frameIndex(0, -Math.PI));
+		assert.equal(first, frame(form, frameIndex(0, Math.PI)));
+		assert.equal(first, frame(form, frameIndex(12.8, -Math.PI)));
+		assert.notDeepEqual(first, frame(form, frameIndex(1, -Math.PI)));
+	}
+});
+
+test("Saturn's rings visibly turn through a quarter rotation", () => {
+	const frame = createFrames();
+	function bounds(phase) {
+		const tones = frame("saturn", frameIndex(0, phase));
+		let width = 0, height = 0;
+		for (let i = 0; i < tones.length; i++) {
+			if (!tones[i]) continue;
+			width = Math.max(width, Math.abs(i % side - center));
+			height = Math.max(height, Math.abs(Math.floor(i / side) - center));
+		}
+		return { width, height: height * aspect };
+	}
+	const start = bounds(0);
+	const turned = bounds(Math.PI / 2);
+	assert.ok(start.width > 1.4 * start.height);
+	assert.ok(turned.height > 1.4 * turned.width);
 });
