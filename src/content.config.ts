@@ -6,6 +6,11 @@ import { z } from "astro/zod";
 const workSchema = z.object({
 	title: z.string(),
 	slug: z.string(),
+	emoji: z.string().refine(
+		(name) => /^[a-z0-9-]+$/.test(name) &&
+			statSync(new URL(`../public/fluent-emoji/${name}.png`, import.meta.url), { throwIfNoEntry: false })?.isFile(),
+		"public/fluent-emoji にある PNG のファイル名を拡張子なしで指定してください。",
+	).default("file-folder"),
 	start: z.coerce.date(),
 	end: z.coerce.date().optional(),
 	description: z.string(),

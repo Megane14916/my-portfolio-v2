@@ -1,6 +1,7 @@
 ---
 title: "Netatsui Grand Prix"
 slug: "netatsui-grandprix"
+emoji: "trophy"
 start: "2026-08-21"
 end: "2026-08-30"
 description: "ハッカソンで制作したWebアプリケーション"

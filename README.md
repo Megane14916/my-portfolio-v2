@@ -18,6 +18,12 @@ npm run preview   # 本番ビルドをプレビュー
 
 開発サーバーの状態確認と停止には `npm run astro -- dev status` と `npm run astro -- dev stop` を使います。
 
+## Projects のアイコン
+
+`src/content/works/*.md` の先頭にある設定で `emoji: "trophy"` のように指定します。省略時は `file-folder` が表示されます。
+
+新しい絵柄を使う場合は [Microsoft Fluent Emoji](https://github.com/microsoft/fluentui-emoji/tree/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets) の各絵柄の `3D` フォルダーから PNG を取得し、`public/fluent-emoji/` に英小文字・数字・ハイフンの名前で保存します。例えば `cityscape.png` は `emoji: "cityscape"` と指定します。素材の配布時には同じフォルダーの [MIT ライセンス](public/fluent-emoji/LICENSE.txt) を含めてください。
+
 ## ダッシュボードのアクティビティ
 
 トップページは静的生成されます。ブラウザーが表示後に `/api/dashboard` を呼び、既存のWorkerがGitHub・ListenBrainz・Nintendo Switchを並行して処理します。
