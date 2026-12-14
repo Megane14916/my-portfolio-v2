@@ -1,23 +1,73 @@
 :root {
 	view-transition-name: none;
+	--page-shift: 1.25rem;
+	--lift-ease: cubic-bezier(.2, .75, .25, 1);
 }
 
-::view-transition-group(page-content) {
-	animation-name: none;
+:root[data-astro-transition="back"] { --page-shift: -1.25rem; }
+
+/* Keep the header and live ASCII field still while the content changes planes. */
+::view-transition-group(page-content) { animation-name: none; }
+::view-transition-old(page-content),
+::view-transition-new(page-content) {
+	mix-blend-mode: normal;
+	transform-origin: 50% 12rem;
 }
 
 @media (prefers-reduced-motion: no-preference) {
-	@keyframes page-content-exit {
-		to {
-			opacity: 0;
-			transform: translateY(-0.5rem);
-		}
+	@keyframes page-exit {
+		to { opacity: 0; transform: translateY(calc(-0.45 * var(--page-shift))) scale(0.992); }
+	}
+	@keyframes page-enter {
+		from { opacity: 0; transform: translateY(var(--page-shift)) scale(0.986); }
+		55% { opacity: 1; }
+		to { opacity: 1; transform: none; }
 	}
 
-	@keyframes page-content-enter {
-		from {
-			opacity: 0;
-			transform: translateY(0.5rem);
+	:where(a[href], button, select):not(.prose-flow *) {
+		transition: color 150ms, background-color 180ms, border-color 180ms,
+			box-shadow 200ms, translate 210ms var(--lift-ease), scale 160ms var(--lift-ease);
+	}
+	:where(a[href], button:enabled):not(.prose-flow *, .detail, #blog-posts h2 a):active {
+		scale: 0.96;
+		transition-duration: 65ms;
+	}
+	.site-header nav > div > a { position: relative; }
+	.site-header nav > div > a::after {
+		content: "";
+		position: absolute;
+		inset: auto 0 -0.1rem;
+		height: 2px;
+		background: var(--blue);
+		border-radius: 1rem;
+		scale: 0 1;
+		transform-origin: left;
+		transition: scale 190ms var(--lift-ease);
+	}
+	.site-header nav > div > a:is(:hover, :focus-visible)::after { scale: 1; }
+
+	#blog-posts article, article:has(> .detail) {
+		transition: translate 220ms var(--lift-ease), box-shadow 220ms, border-color 180ms, background-color 180ms;
+	}
+	#blog-posts h2 svg, .tiles nav svg, .back-link svg, .back-top svg, .hero-about svg, #toggle-tags svg {
+		transition: translate 220ms var(--lift-ease), rotate 200ms var(--lift-ease);
+	}
+
+	@media (hover: hover) and (pointer: fine) {
+		:where(.compact, .hero-about, #contact a, .back-top, .tiles nav a, .links a, .reading-page nav a,
+			.actions a, button:enabled, select):not(.prose-flow *):hover {
+			translate: 0 -2px;
 		}
+		:where(.hero-about, .tiles nav a, .back-top, #contact a:not(.compact)):hover {
+			box-shadow: 0 6px 15px #10266722;
+		}
+		.compact:hover { scale: 1.1; }
+		.tiles nav a:hover svg { translate: 2px -2px; }
+		.back-top:hover svg { translate: 0 -3px; }
+		.back-link:hover svg { translate: -3px 0; }
+		.hero-about:hover svg, #blog-posts h2 a:hover svg { translate: 3px 0; }
+		article:has(> .detail:hover), #blog-posts article:has(h2 a:hover) { translate: 0 -4px; }
+		#blog-posts article:has(h2 a:hover) { box-shadow: 0 8px 20px #17357413; }
+		.projects-list > li > a:hover, .post-card:hover, .track-link:hover { translate: 3px 0; }
 	}
 }

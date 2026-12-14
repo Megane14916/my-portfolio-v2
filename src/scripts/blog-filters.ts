@@ -1,0 +1,94 @@
+import { navigate, type TransitionBeforePreparationEvent, type TransitionBeforeSwapEvent } from "astro:transitions/client";
+import { blogPath } from "../data/blog-urls";
+import { onPageLoad } from "./page-lifecycle";
+
+const isBlogIndex = (url: URL) => url.pathname === blogPath || `${url.pathname}/` === blogPath;
+const changesFilters = ({ from, to }: Pick<TransitionBeforePreparationEvent, "from" | "to">) =>
+	isBlogIndex(from) && isBlogIndex(to) && from.search !== to.search;
+
+// Keep Astro's history and lifecycle events for local filter changes.
+document.addEventListener("astro:before-preparation", (event) => {
+	const preparation = event as TransitionBeforePreparationEvent;
+	if (changesFilters(preparation)) preparation.loader = async () => {};
+});
+
+document.addEventListener("astro:before-swap", (event) => {
+	const swap = event as TransitionBeforeSwapEvent;
+	if (changesFilters(swap)) swap.swap = () => {};
+});
+
+onPageLoad((signal) => {
+	const search = document.querySelector<HTMLElement>("#blog-search");
+	const pills = search?.querySelector<HTMLElement>("#tag-pills");
+	const toggle = search?.querySelector<HTMLButtonElement>("#toggle-tags");
+	const sortSelect = search?.querySelector<HTMLSelectElement>("#blog-sort");
+	const results = document.querySelector("#blog-results");
+	const empty = document.querySelector<HTMLElement>("#blog-empty");
+	const list = document.querySelector<HTMLUListElement>("#blog-posts");
+
+	if (search && pills && sortSelect && results && empty && list) {
+		const rows = [...list.querySelectorAll<HTMLLIElement>(":scope > li")].map((node) => ({
+			node,
+			date: Number(node.dataset.date),
+			id: node.dataset.id ?? "",
+			tags: JSON.parse(node.dataset.tags ?? "[]") as string[],
+		}));
+		const buttons = [...pills.querySelectorAll("button")];
+		let selected = "";
+		let currentOrder: string | undefined;
+
+		const updateResults = (query = location.search) => {
+			const params = new URLSearchParams(query);
+			const tag = params.get("tag") ?? "";
+			selected = buttons.some(button => button.value === tag) ? tag : "";
+			for (const button of buttons) {
+				button.setAttribute("aria-pressed", String(button.value === selected));
+			}
+			const oldest = params.get("sort") === "oldest";
+			sortSelect.value = oldest ? "oldest" : "newest";
+
+			if (sortSelect.value !== currentOrder) {
+				rows.sort((a, b) => (oldest ? a.date - b.date : b.date - a.date) || a.id.localeCompare(b.id, "en"));
+				for (const { node } of rows) {
+					if (typeof list.moveBefore === "function") list.moveBefore(node, null);
+					else list.append(node);
+				}
+				currentOrder = sortSelect.value;
+			}
+
+			let count = 0;
+			for (const { node, tags } of rows) {
+				node.hidden = selected !== "" && !tags.includes(selected);
+				if (!node.hidden) count++;
+			}
+
+			empty.hidden = count > 0;
+			list.hidden = count === 0;
+			results.textContent = `${count}件（${oldest ? "古い順" : "新しい順"}）`;
+		};
+
+		const applySelection = () => {
+			const url = new URL(location.href);
+			if (selected) url.searchParams.set("tag", selected);
+			else url.searchParams.delete("tag");
+			if (sortSelect.value === "oldest") url.searchParams.set("sort", "oldest");
+			else url.searchParams.delete("sort");
+			void navigate(url.href);
+			// Keep the result responsive while Astro prepares the URL/history entry.
+			updateResults(url.search);
+		};
+		for (const button of buttons) {
+			button.addEventListener("click", () => {
+				if (selected === button.value) return;
+				selected = button.value;
+				applySelection();
+			}, { signal });
+		}
+		toggle?.addEventListener("click", () => {
+			toggle.setAttribute("aria-expanded", String(pills.classList.toggle("expanded")));
+		}, { signal });
+		sortSelect.addEventListener("change", applySelection, { signal });
+		updateResults();
+		search.hidden = false;
+	}
+});

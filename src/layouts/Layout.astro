@@ -19,10 +19,9 @@ const {
 	article,
 } = Astro.props;
 
-const duration = "150ms";
 const contentAnimation = {
-	old: { name: "page-content-exit", duration, easing: "ease-in", fillMode: "both" },
-	new: { name: "page-content-enter", duration, easing: "ease-out", fillMode: "both" },
+	old: { name: "page-exit", duration: "110ms", easing: "ease-out", fillMode: "both" },
+	new: { name: "page-enter", duration: "285ms", easing: "cubic-bezier(.18,.78,.2,1)", fillMode: "both" },
 };
 ---
 
@@ -51,7 +50,7 @@ const contentAnimation = {
 			</>
 		)}
 		<title>{title}</title>
-		<ClientRouter />
+		<ClientRouter fallback="swap" />
 	</head>
 	<body transition:animate="none">
 		<Background />
@@ -65,6 +64,9 @@ const contentAnimation = {
 </html>
 
 <script>
+	// Register the blog controls before the first visit so filtering is ready on swap.
+	import "../scripts/blog-filters";
+	import "../scripts/interaction";
 	import type { TransitionBeforeSwapEvent } from "astro:transitions/client";
 
 	const pagePath = (url: URL | Location) => url.pathname.replace(/\/$/, "");
@@ -86,7 +88,7 @@ const contentAnimation = {
 
 	document.addEventListener("astro:before-swap", (event) => {
 		const { from, to, viewTransition } = event as TransitionBeforeSwapEvent;
-		if (pagePath(from) !== pagePath(to)) return;
+		if (pagePath(from) !== pagePath(to) && !matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
 		// Skipping a native transition rejects its ready promise.
 		void viewTransition.ready.catch(() => {});
