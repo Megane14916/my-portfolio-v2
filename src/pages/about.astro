@@ -13,7 +13,7 @@ import { skills } from "../data/skills";
 import Layout from "../layouts/Layout.astro";
 
 const experiences = (await getCollection("experiences")).sort(
-	(a, b) => a.data.start.getTime() - b.data.start.getTime(),
+	(a, b) => b.data.start.getTime() - a.data.start.getTime(),
 );
 
 const experienceEntries = await Promise.all(
@@ -94,6 +94,13 @@ const timelineEntries = experienceEntries.map(({ experience, Content }) => ({
 	nav { display: flex; justify-content: center; flex-wrap: wrap; gap: 0.65rem; margin-top: 1.65rem; }
 	.history { margin-top: clamp(2.25rem, 4vw, 3.5rem); }
 	@media (min-width: 48rem) {
-		.history { grid-template-columns: 1.15fr 1fr; }
+		.history { grid-template-columns: 1fr 1.15fr; }
+	}
+	@media (min-width: 48rem) and (min-height: 50rem) {
+		.history section[aria-labelledby="experience-title"] {
+			position: sticky;
+			top: 2rem;
+			align-self: start;
+		}
 	}
 </style>

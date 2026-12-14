@@ -1,7 +1,10 @@
 export const categories = {
 	frontend: "フロントエンド",
 	backend: "バックエンド",
+	database: "データベース",
 	infra: "インフラ",
+	desktop: "デスクトップ",
+	testing: "テスト・CI",
 } as const;
 
 export const proficiencyLabels = {
@@ -70,6 +73,84 @@ export const skills = [
 		name: "Vercel",
 		categories: ["infra"],
 		proficiency: "learning",
+	},
+	{
+		id: "next",
+		name: "Next.js",
+		categories: ["frontend"],
+		proficiency: "practical",
+	},
+	{
+		id: "vite",
+		name: "Vite",
+		categories: ["frontend"],
+		proficiency: "practical",
+	},
+	{
+		id: "hono",
+		name: "Hono",
+		categories: ["backend"],
+		proficiency: "practical",
+	},
+	{
+		id: "zod",
+		name: "Zod",
+		categories: ["backend"],
+		proficiency: "practical",
+	},
+	{
+		id: "postgres",
+		name: "PostgreSQL",
+		categories: ["database"],
+		proficiency: "practical",
+	},
+	{
+		id: "drizzle",
+		name: "Drizzle ORM",
+		categories: ["database"],
+		proficiency: "practical",
+	},
+	{
+		id: "d1",
+		name: "Cloudflare D1",
+		categories: ["database"],
+		proficiency: "practical",
+	},
+	{
+		id: "cloud-run",
+		name: "Cloud Run",
+		categories: ["infra"],
+		proficiency: "practical",
+	},
+	{
+		id: "tauri",
+		name: "Tauri",
+		categories: ["desktop"],
+		proficiency: "practical",
+	},
+	{
+		id: "rust",
+		name: "Rust",
+		categories: ["desktop"],
+		proficiency: "practical",
+	},
+	{
+		id: "vitest",
+		name: "Vitest",
+		categories: ["testing"],
+		proficiency: "practical",
+	},
+	{
+		id: "pytest",
+		name: "pytest",
+		categories: ["testing"],
+		proficiency: "practical",
+	},
+	{
+		id: "actions",
+		name: "GitHub Actions",
+		categories: ["testing"],
+		proficiency: "practical",
 	},
 ] as const satisfies readonly {
 	id: string;

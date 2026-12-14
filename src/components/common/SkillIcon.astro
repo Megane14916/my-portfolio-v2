@@ -35,4 +35,49 @@ const { id } = Astro.props;
 		<path fill="#faad3f" d="M22 22l3-8a8 8 0 0 1 6 8z"/>
 	</>}
 	{id === "vercel" && <path fill="currentColor" d="M16 3 32 29H0z"/>}
+	{id === "next" && <>
+		<circle cx="16" cy="16" r="15" fill="#111"/>
+		<path d="M10 23V9l14 19M22 9v10" stroke="white" stroke-width="2.5" fill="none"/>
+	</>}
+	{id === "vite" && <>
+		<path fill="#7961ff" d="m1 5 15 3 15-3-15 26z"/>
+		<path fill="#ffc31c" d="M13 3 23 1l-4 9 4-1-10 16 2-11-4 1z"/>
+	</>}
+	{id === "hono" && <>
+		<path fill="#f54b12" d="M16 1C15 9 4 13 5 21c2 14 23 12 22-2C26 12 20 6 16 1"/>
+		<path fill="#ffad24" d="M16 12Q5 26 16 28q12-1 0-16"/>
+	</>}
+	{id === "zod" && <>
+		<path fill="#244984" d="M8 4h16l7 9-15 16L1 13z"/>
+		<path d="M9 10h14l-11 9h10" fill="none" stroke="white" stroke-width="2.5"/>
+	</>}
+	{id === "postgres" && <>
+		<rect x="4" y="6" width="24" height="23" rx="5" fill="#346791"/>
+		{[7,14,21].map(y => <path d={`M4 ${y}c0 6 24 6 24 0`} stroke="white" stroke-width="1.5" fill="none"/>)}
+		<ellipse cx="16" cy="6" rx="12" ry="4" fill="#346791"/>
+	</>}
+	{id === "drizzle" && <path d="m3 17 5-9m2 16 5-9m2 2 5-9m2 16 5-9" stroke="#619510" stroke-width="4" stroke-linecap="round"/>}
+	{id === "d1" && <>
+		<rect x="1" y="3" width="30" height="26" rx="6" fill="#f5841f"/>
+		<text x="5" y="22" font-size="16" font-weight="700" fill="white">D1</text>
+	</>}
+	{id === "cloud-run" && <path d="m3 5 10 11L3 27M16 5l10 11-10 11" fill="none" stroke="#3879df" stroke-width="5"/>}
+	{id === "tauri" && <>
+		<circle cx="19" cy="11" r="9" stroke="#ffb51a" stroke-width="3" fill="none"/>
+		<circle cx="13" cy="21" r="9" stroke="#1ba2b5" stroke-width="3" fill="none"/>
+		<circle cx="19" cy="11" r="3" fill="#1ba2b5"/><circle cx="13" cy="21" r="3" fill="#ffb51a"/>
+	</>}
+	{id === "rust" && <>
+		<circle cx="16" cy="16" r="13" stroke="currentColor" stroke-width="4" stroke-dasharray="4 1" fill="none"/>
+		<text x="9" y="23" font-size="19" font-weight="800">R</text>
+	</>}
+	{id === "vitest" && <>
+		<path d="m2 17 10 10 18-18" stroke="#689e28" stroke-width="4" fill="none"/>
+		<path d="M13 2h8l-6 8h5l-10 10 2-8H7z" fill="#ffbb0b"/>
+	</>}
+	{id === "pytest" && <path d="M3 8h26M6 12v10m7-10v18m7-18v14m7-14v6" fill="none" stroke="#1586b8" stroke-width="4"/>}
+	{id === "actions" && <g fill="none" stroke="#2476e4" stroke-width="2.5">
+		<circle cx="9" cy="9" r="7"/><circle cx="24" cy="23" r="6"/>
+		<path d="M9 16v4q0 3 3 3h6M6 9l2 2 4-4"/>
+	</g>}
 </svg>
