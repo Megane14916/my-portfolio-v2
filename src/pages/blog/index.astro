@@ -22,7 +22,7 @@ const visibleTags = 5;
 		<SectionTitle as="h1" title="Blog" icon="blog" />
 		{posts.length ? (
 			<>
-				<search id="blog-search" aria-label="記事の絞り込みと並べ替え" transition:persist="blog-search" hidden>
+				<search id="blog-search" aria-label="記事の絞り込みと並べ替え">
 					<div id="tag-pills" role="group" aria-label="タグ">
 						<button type="button" value="" aria-pressed="true">すべて <span>{posts.length}</span></button>
 						{tags.map(([tag, count], index) => (
@@ -47,7 +47,7 @@ const visibleTags = 5;
 						</select>
 					</label>
 				</search>
-				<p id="blog-results" role="status">{posts.length}件</p>
+				<p id="blog-results" role="status">{posts.length}件（新しい順）</p>
 				<section id="blog-empty" hidden>
 					<p>該当する記事がありません。</p>
 					<a href={blogPath} data-astro-prefetch="false" class="back-link">絞り込みを解除</a>
@@ -79,7 +79,8 @@ const visibleTags = 5;
 </Layout>
 
 <style>
-	search:not([hidden]) { display: flex; align-items: center; flex-wrap: wrap; gap: 0.6rem; margin-top: 2rem; }
+	search { display: flex; align-items: center; flex-wrap: wrap; gap: 0.6rem; margin-top: 2rem; }
+	@media (scripting: none) { search { display: none; } }
 	#tag-pills { display: contents; }
 	search button {
 		display: inline-flex;
@@ -137,6 +138,9 @@ const visibleTags = 5;
 		grid-template-columns: repeat(auto-fit, minmax(min(100%, 25rem), 1fr));
 		gap: 1.25rem;
 	}
+	@media (prefers-reduced-motion: no-preference) {
+		#blog-posts { animation: rise-in 350ms var(--lift-ease) backwards; }
+	}
 	article {
 		position: relative;
 		height: 100%;
@@ -168,7 +172,7 @@ const visibleTags = 5;
 	@media (max-width: 42rem) {
 		article { gap: 0.35rem; padding: 1.1rem 1rem 1.1rem 2.25rem; }
 		time { font-size: 0.875rem; }
-		search:not([hidden]) { gap: 0.4rem; }
+		search { gap: 0.4rem; }
 		select { padding-inline: 0.8rem 2rem; font-size: 0.875rem; }
 		label::after { right: 0.85rem; }
 	}

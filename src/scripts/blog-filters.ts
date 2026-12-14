@@ -1,6 +1,5 @@
 import { navigate, type TransitionBeforePreparationEvent, type TransitionBeforeSwapEvent } from "astro:transitions/client";
 import { blogPath } from "../data/blog-urls";
-import { onPageLoad } from "./page-lifecycle";
 
 const isBlogIndex = (url: URL) => url.pathname === blogPath || `${url.pathname}/` === blogPath;
 const changesFilters = ({ from, to }: Pick<TransitionBeforePreparationEvent, "from" | "to">) =>
@@ -17,7 +16,10 @@ document.addEventListener("astro:before-swap", (event) => {
 	if (changesFilters(swap)) swap.swap = () => {};
 });
 
-onPageLoad((signal) => {
+// The filters are in the initial HTML. Apply URL state before the new view is captured.
+let filters: AbortController | undefined;
+function setupFilters() {
+	filters?.abort();
 	const search = document.querySelector<HTMLElement>("#blog-search");
 	const pills = search?.querySelector<HTMLElement>("#tag-pills");
 	const toggle = search?.querySelector<HTMLButtonElement>("#toggle-tags");
@@ -27,6 +29,8 @@ onPageLoad((signal) => {
 	const list = document.querySelector<HTMLUListElement>("#blog-posts");
 
 	if (search && pills && sortSelect && results && empty && list) {
+		filters = new AbortController();
+		const { signal } = filters;
 		const rows = [...list.querySelectorAll<HTMLLIElement>(":scope > li")].map((node) => ({
 			node,
 			date: Number(node.dataset.date),
@@ -35,7 +39,7 @@ onPageLoad((signal) => {
 		}));
 		const buttons = [...pills.querySelectorAll("button")];
 		let selected = "";
-		let currentOrder: string | undefined;
+		let currentOrder = list.dataset.order ?? "newest";
 
 		const updateResults = (query = location.search) => {
 			const params = new URLSearchParams(query);
@@ -54,6 +58,7 @@ onPageLoad((signal) => {
 					else list.append(node);
 				}
 				currentOrder = sortSelect.value;
+				list.dataset.order = currentOrder;
 			}
 
 			let count = 0;
@@ -89,6 +94,8 @@ onPageLoad((signal) => {
 		}, { signal });
 		sortSelect.addEventListener("change", applySelection, { signal });
 		updateResults();
-		search.hidden = false;
 	}
-});
+}
+
+setupFilters();
+document.addEventListener("astro:after-swap", setupFilters);

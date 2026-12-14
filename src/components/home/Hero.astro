@@ -1,4 +1,5 @@
 ---
+import { Image } from "astro:assets";
 import ContactLinks from "../common/ContactLinks.astro";
 import avatar from "../../assets/home/avatar.png";
 
@@ -17,7 +18,12 @@ const { profile, aboutHref } = Astro.props;
 <section class="home-hero" aria-labelledby="home-title">
 	<div class="hero-copy">
 		<div class="hero-identity">
-			<img class="hero-avatar" src={avatar.src} width="100" height="100" alt="" />
+			<div class="hero-avatar" aria-hidden="true">
+				<div class="portrait">
+					<Image src={avatar} alt="" quality={90} priority />
+					<span>&gt;_</span>
+				</div>
+			</div>
 			<div class="hero-name">
 				<h1 id="home-title">{profile.name}</h1>
 				<p class="hero-role"><span aria-hidden="true">&gt;_</span> {profile.role}</p>
@@ -70,8 +76,63 @@ const { profile, aboutHref } = Astro.props;
 	.hero-avatar {
 		inline-size: clamp(3.25rem, 8vw, 6.6rem);
 		aspect-ratio: 1;
+		position: relative;
+		perspective: 30rem;
+	}
+
+	.portrait {
+		height: 100%;
+		transform-style: preserve-3d;
+	}
+
+	.portrait img, .portrait span {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		backface-visibility: hidden;
 		border-radius: 50%;
 		box-shadow: 0 0 0 4px white, 0 3px 16px #16244b20;
+	}
+
+	.portrait span {
+		display: grid;
+		place-items: center;
+		background: var(--home-blue);
+		color: white;
+		font: 700 clamp(1.5rem, 3.5vw, 2.75rem)/1 var(--font-heading);
+		transform: rotateY(180deg);
+	}
+
+	@media (prefers-reduced-motion: no-preference) {
+		.portrait { animation: turn-portrait 650ms both; }
+		.hero-avatar::before {
+			content: "";
+			position: absolute;
+			inset: -5px;
+			border-radius: 50%;
+			border: 2px solid var(--home-blue);
+			animation: portrait-ring 420ms 290ms ease-out both;
+		}
+		.hero-name { animation: reveal-name 420ms var(--lift-ease) backwards; }
+		.hero-intro { animation: rise-in 360ms 65ms var(--lift-ease) backwards; }
+		.hero-contact { animation: rise-in 360ms 110ms var(--lift-ease) backwards; }
+	}
+
+	@keyframes turn-portrait {
+		0% { transform: rotateZ(-12deg) rotateY(-215deg) scale(0.76); animation-timing-function: ease-in; }
+		25% { transform: rotateZ(-6deg) rotateY(-155deg) scale(0.98); animation-timing-function: cubic-bezier(.3,.65,.3,1); }
+		67% { transform: rotateZ(3deg) rotateY(16deg) scale(1.055); animation-timing-function: ease-in-out; }
+		100% { transform: rotateZ(0) rotateY(0) scale(1); }
+	}
+	@keyframes portrait-ring {
+		from { opacity: 0; transform: scale(0.95); }
+		25% { opacity: 0.55; }
+		to { opacity: 0; transform: scale(1.45); }
+	}
+	@keyframes reveal-name {
+		from { opacity: 0; transform: translateX(-0.85rem); clip-path: inset(0 100% 0 0); }
+		to { opacity: 1; transform: none; clip-path: inset(0); }
 	}
 
 	h1 {

@@ -34,4 +34,11 @@ const { title, icon, id, as: Heading = "h2" } = Astro.props;
 	h1 { font-size: clamp(2.8rem, 6vw, 4.75rem); }
 	h2 { font-size: clamp(1.75rem, 3vw, 2.125rem); }
 	svg { width: 0.9em; height: 0.9em; color: var(--blue); }
+	@media (prefers-reduced-motion: no-preference) {
+		h1 svg { animation: title-mark 420ms var(--lift-ease); }
+	}
+	@keyframes title-mark {
+		from { transform: scale(0.68) rotate(-18deg); }
+		65% { transform: scale(1.06) rotate(4deg); }
+	}
 </style>

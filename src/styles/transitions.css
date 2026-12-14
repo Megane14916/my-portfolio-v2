@@ -15,6 +15,11 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
+	@keyframes rise-in {
+		from { opacity: 0; transform: translateY(0.85rem); }
+		to { opacity: 1; transform: none; }
+	}
+
 	@keyframes page-exit {
 		to { opacity: 0; transform: translateY(calc(-0.45 * var(--page-shift))) scale(0.992); }
 	}

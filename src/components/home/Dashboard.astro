@@ -66,6 +66,10 @@ const { books, projects, posts, skills, navigation } = Astro.props;
 <style>
 	.dashboard { padding-block: 0.5rem 5rem; }
 
+	@media (prefers-reduced-motion: no-preference) {
+		.dashboard { animation: rise-in 380ms 140ms var(--lift-ease) backwards; }
+	}
+
 	h2 {
 		width: fit-content;
 		background: #fbfcffb0;
