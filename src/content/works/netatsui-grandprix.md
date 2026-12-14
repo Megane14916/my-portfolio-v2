@@ -2,6 +2,8 @@
 title: "Netatsui Grand Prix"
 slug: "netatsui-grandprix"
 emoji: "trophy"
+github: "https://github.com/Megane14916/netatwi-frontend"
+website: "https://n-1gp.vercel.app/"
 start: "2026-08-21"
 end: "2026-08-30"
 description: "ハッカソンで制作したWebアプリケーション"

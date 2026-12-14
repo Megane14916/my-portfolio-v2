@@ -100,38 +100,41 @@ const tags = [...new Set(posts.flatMap(({ entry }) => entry.data.tags))].sort(
 	#blog-sort { color: var(--ink); background: #d4e2ff; }
 	select:hover { box-shadow: 0 0 0 2px var(--blue); }
 	#blog-results { margin-block: 1.7rem 0.9rem; font-size: 0.85rem; color: var(--muted); }
-	#blog-posts {
-		position: relative;
-		padding-inline: clamp(1.9rem, 5vw, 4rem) clamp(1rem, 3.5vw, 2.75rem);
-		border-radius: 0.55rem 1.8rem 1.8rem 0.55rem;
-		background: #e8f0ff94;
-		border: 1px solid #c4d6ff;
+	#blog-posts:not([hidden]) {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(min(100%, 25rem), 1fr));
+		gap: 1.25rem;
 	}
-	#blog-posts::before {
-		content: "";
-		position: absolute;
-		inset: 1rem auto 1rem clamp(0.7rem, 1.8vw, 1.5rem);
-		width: 0.85rem;
-		background: radial-gradient(circle, #fbfcff 4px, #8cacfc 5px, transparent 5.5px) top / 100% 1.8rem repeat-y;
-	}
-	#blog-posts > li:not([hidden]) ~ li { border-top: 1px solid var(--line); }
 	article {
 		position: relative;
-		display: grid;
-		grid-template-columns: 7rem minmax(0, 1fr);
-		gap: 1rem;
-		padding-block: 1.9rem;
+		height: 100%;
+		display: flex;
+		flex-direction: column;
+		gap: 0.6rem;
+		padding: 1.4rem 1.5rem 1.3rem 2.7rem;
+		border: 1px solid #c4d6ff;
+		border-radius: 0.5rem 1.5rem 1.5rem 0.5rem;
+		background: #edf3ffbf;
 		overflow-wrap: anywhere;
 	}
+	article::before {
+		content: "";
+		position: absolute;
+		inset: 1rem auto 1rem 0.8rem;
+		width: 0.8rem;
+		background: radial-gradient(circle, #fbfcff 4px, #97b2f7 5px, transparent 5.5px) center / 100% 1.7rem no-repeat round;
+	}
+	article:has(h2 a:is(:hover, :focus-visible)) { background: #e0ebffed; border-color: #84a5ff; }
+	article > div { display: flex; flex-direction: column; flex: 1; }
 	time { font: 700 1rem/1.6 var(--font-heading); color: #1548d9; margin-top: 0.2rem; }
 	h2 { text-wrap: balance; font-weight: 700; letter-spacing: -0.025em; line-height: 1.5; font-size: clamp(1.1rem, 2vw, 1.4rem); }
 	h2 a { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
 	h2 a::after { position: absolute; inset: 0; content: ""; }
 	h2 a:hover { color: #123fd0; }
 	h2 svg { flex: none; color: var(--blue); }
-	article p { color: #384565; margin-top: 0.45rem; font-size: 0.95rem; line-height: 1.8; }
+	article p { flex: 1; color: #384565; margin-top: 0.45rem; font-size: 0.95rem; line-height: 1.8; }
 	@media (max-width: 42rem) {
-		article { grid-template-columns: 1fr; gap: 0.25rem; padding-block: 1.35rem; }
+		article { gap: 0.35rem; padding: 1.1rem 1rem 1.1rem 2.25rem; }
 		time { font-size: 0.875rem; }
 		search:not([hidden]) { gap: 0.4rem; }
 		select { padding-inline: 0.8rem 2rem; font-size: 0.875rem; }

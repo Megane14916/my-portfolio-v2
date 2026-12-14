@@ -15,7 +15,7 @@ const { work } = Astro.props;
 		{work.data.featured && <span aria-label="Featured" role="img">★</span>}
 		{formatPeriod(work.data.start, work.data.end)}
 	</div>
-	<a href={`/works/${work.data.slug}/`} data-astro-prefetch="viewport" aria-label={`${work.data.title}を詳しく見る`}>
+	<a class="detail" href={`/works/${work.data.slug}/`} data-astro-prefetch="viewport" aria-label={`${work.data.title}を詳しく見る`}>
 		<div class="cover">
 			<img src={`/fluent-emoji/${work.data.emoji}.png`} width="96" height="96" alt="" />
 			<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
@@ -28,6 +28,12 @@ const { work } = Astro.props;
 			{work.data.skills.map((skill) => <li>{getSkillName(skill)}</li>)}
 		</ul>
 	</a>
+	<div class="links">
+		{work.data.github && (
+			<a href={work.data.github} target="_blank" rel="noreferrer">GitHub ↗</a>
+		)}
+		{work.data.website && <a href={work.data.website} target="_blank" rel="noreferrer">サイト ↗</a>}
+	</div>
 </article>
 
 <style>
@@ -62,15 +68,37 @@ const { work } = Astro.props;
 		background: var(--sheet);
 		z-index: -2;
 	}
-	a {
+	.detail {
 		display: flex;
 		flex-direction: column;
 		flex: 1;
-		padding: 1.65rem 1.35rem;
+		padding: 1.65rem 1.35rem 1.25rem;
 		margin-top: -1px;
 		background: var(--folder);
-		border-radius: 0 1.5rem 1.5rem 1.5rem;
+		border-radius: 0 1.5rem 0 0;
 	}
+	.links {
+		display: flex;
+		gap: 0.6rem;
+		flex-wrap: wrap;
+		padding: 0 1.35rem 1.25rem;
+		background: var(--folder);
+		border-radius: 0 0 1.5rem 1.5rem;
+	}
+	.links > * {
+		display: inline-flex;
+		align-items: center;
+		padding: 0.55rem 0.95rem;
+		min-height: 2.6rem;
+		font-weight: 700;
+		font-size: 0.85rem;
+	}
+	.links a {
+		border: 1px solid color-mix(in srgb, currentColor 45%, transparent);
+		border-radius: 2rem;
+	}
+	.links a:hover { background: color-mix(in srgb, currentColor 15%, transparent); }
+	.links a:focus-visible { outline-color: currentColor; }
 	.cover { display: flex; justify-content: space-between; align-items: flex-start; }
 	img { margin-left: -0.3rem; width: clamp(4rem, 8vw, 6rem); }
 	h2 { margin: 1.45rem 0 0.45rem; font-size: clamp(1.55rem, 2.25vw, 1.95rem); line-height: 1.12; font-weight: 700; letter-spacing: -0.05em; overflow-wrap: anywhere; }

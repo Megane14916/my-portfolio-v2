@@ -1,47 +1,82 @@
+export const categories = {
+	frontend: "フロントエンド",
+	backend: "バックエンド",
+	infra: "インフラ",
+} as const;
+
+export const proficiencyLabels = {
+	confident: "得意",
+	practical: "実践",
+	learning: "学習中",
+} as const;
+
 export const skills = [
 	{
 		id: "python",
 		name: "Python",
-		category: "language",
+		categories: ["backend"],
 		proficiency: "confident",
 	},
 	{
 		id: "typescript",
 		name: "TypeScript",
-		category: "language",
+		categories: ["frontend", "backend"],
 		proficiency: "practical",
 	},
 	{
 		id: "flask",
 		name: "Flask",
-		category: "backend",
+		categories: ["backend"],
 		proficiency: "practical",
 	},
 	{
 		id: "react",
 		name: "React",
-		category: "frontend",
+		categories: ["frontend"],
 		proficiency: "practical",
 	},
 	{
 		id: "astro",
 		name: "Astro",
-		category: "frontend",
+		categories: ["frontend"],
 		proficiency: "learning",
 	},
 	{
 		id: "tailwind",
 		name: "Tailwind CSS",
-		category: "frontend",
+		categories: ["frontend"],
 		proficiency: "learning",
 	},
 	{
 		id: "supabase",
 		name: "Supabase",
-		category: "backend",
+		categories: ["backend"],
 		proficiency: "practical",
 	},
-] as const;
+	{
+		id: "node",
+		name: "Node.js",
+		categories: ["backend"],
+		proficiency: "learning",
+	},
+	{
+		id: "cloudflare",
+		name: "Cloudflare",
+		categories: ["infra"],
+		proficiency: "learning",
+	},
+	{
+		id: "vercel",
+		name: "Vercel",
+		categories: ["infra"],
+		proficiency: "learning",
+	},
+] as const satisfies readonly {
+	id: string;
+	name: string;
+	categories: readonly (keyof typeof categories)[];
+	proficiency: keyof typeof proficiencyLabels;
+}[];
 
 export type Skill = (typeof skills)[number];
 export type SkillId = Skill["id"];

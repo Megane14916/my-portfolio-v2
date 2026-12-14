@@ -1,6 +1,6 @@
 ---
 import SkillIcon from "../common/SkillIcon.astro";
-import type { Skill } from "../../data/skills";
+import { categories, proficiencyLabels, type Skill } from "../../data/skills";
 
 interface Props {
 	skills: readonly Skill[];
@@ -9,27 +9,31 @@ interface Props {
 const { skills } = Astro.props;
 ---
 
-<ul>
-	{skills.map((skill) => (
-		<li>
-			<SkillIcon id={skill.id} />
-			<span>{skill.name}</span>
-			<small>{skill.category}</small>
-		</li>
-	))}
-</ul>
+{Object.entries(categories).map(([key, title]) => {
+	const group = skills.filter(skill => skill.categories.some(category => category === key));
+	return group.length > 0 && (
+		<section>
+			<h3>{title}</h3>
+			<ul>
+				{group.map(({ id, name, proficiency }) => (
+					<li>
+						<SkillIcon id={id} />
+						{name}
+						<small data-level={proficiency}>{proficiencyLabels[proficiency]}</small>
+					</li>
+				))}
+			</ul>
+		</section>
+	);
+})}
 
 <style>
-	ul { display: grid; margin-top: 1.5rem; }
-	li {
-		display: flex;
-		align-items: center;
-		gap: 0.9rem;
-		padding: 0.8rem 0.4rem;
-		font-size: 1.1rem;
-		font-weight: 700;
-		letter-spacing: -0.03em;
-	}
+	section { margin-top: 1.8rem; }
+	h3 { font-weight: 700; font-size: 1rem; margin-bottom: 0.45rem; }
+	li { display: flex; align-items: center; gap: 0.8rem; padding-block: 0.55rem; font-weight: 700; }
 	li + li { border-top: 1px solid var(--line); }
-	small { margin-left: auto; font-weight: 500; letter-spacing: normal; color: var(--muted); font-size: 0.82rem; }
+	li :global(svg) { width: 1.7rem; height: 1.7rem; }
+	small { margin-left: auto; font-size: 0.75rem; font-weight: 600; border-radius: 2rem; padding: 0.2rem 0.7rem; background: #e7eaf1; color: #434958; }
+	[data-level="confident"] { background: #cff4de; color: #115534; }
+	[data-level="practical"] { background: #dae6ff; color: #253e84; }
 </style>

@@ -2,6 +2,7 @@
 title: "Life Timeline"
 slug: "life-timeline"
 emoji: "hourglass-not-done"
+github: "https://github.com/Megane14916/life-timeline"
 start: "2025-08-01"
 description: "学習や活動の記録を時系列で整理するアプリ"
 skills:

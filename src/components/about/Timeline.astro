@@ -1,7 +1,11 @@
 ---
 import { getSkillName } from "../../data/content";
 
+const icons = { education: "graduation-cap", learning: "laptop", hackathon: "trophy" };
+
 interface TimelineEntry {
+	year: number;
+	category: keyof typeof icons;
 	title: string;
 	period: string;
 	organization?: string;
@@ -14,48 +18,49 @@ interface Props {
 }
 
 const { entries } = Astro.props;
+const years = [...new Set(entries.map(({ year }) => year))];
 ---
 
-<ol>
-	{entries.map(({ title, period, organization, skills, Content }) => (
-		<li>
-			<p class="period">{period}</p>
-			<h3>{title}{organization && <span>{organization}</span>}</h3>
-			<div class="description"><Content /></div>
-			{skills.length > 0 && (
-				<ul class="tech-list" aria-label={`${title}の関連スキル`}>
-					{skills.map(skill => <li>{getSkillName(skill)}</li>)}
-				</ul>
-			)}
-		</li>
+<div class="timeline">
+	{years.map(year => (
+		<section>
+			<h3>{year}</h3>
+			{entries.filter(entry => entry.year === year).map(({ title, category, period, organization, skills, Content }) => (
+				<article>
+					<img src={`/fluent-emoji/${icons[category]}.png`} width="36" height="36" alt="" />
+					<p class="period">{period}</p>
+					<h4>{title}{organization && <span>{organization}</span>}</h4>
+					<div class="description"><Content /></div>
+					{skills.length > 0 && (
+						<ul aria-label={`${title}の関連スキル`}>
+							{skills.map(skill => <li>{getSkillName(skill)}</li>)}
+						</ul>
+					)}
+				</article>
+			))}
+		</section>
 	))}
-</ol>
+</div>
 
 <style>
-	ol { margin: 1.9rem 0 0 0.55rem; }
-	ol > li { position: relative; padding-left: 1.6rem; }
-	ol > li:not(:last-child) { padding-bottom: 2rem; }
-	ol > li:not(:last-child)::before {
+	.timeline { margin-top: 1.8rem; }
+	section { position: relative; }
+	section::before {
 		content: "";
 		position: absolute;
-		inset: 0.62rem auto -0.62rem 0;
+		inset: 1rem auto -1rem 1.25rem;
 		width: 2px;
-		background: #a2bcff;
+		background: #c4cad6;
 	}
-	ol > li::after {
-		content: "";
-		position: absolute;
-		top: 0.28rem;
-		left: calc(1px - 0.4rem);
-		width: 0.8rem;
-		height: 0.8rem;
-		background: var(--blue);
-		border-radius: 50%;
-		box-shadow: 0 0 0 4px #d9e6ff;
-	}
-	.period { color: #1143d1; font-weight: 700; font-variant-numeric: tabular-nums; font-size: 0.875rem; }
-	h3 { display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; align-items: baseline; font-size: 1.2rem; font-weight: 700; margin-block: 0.35rem; }
-	h3 span { font: 500 0.825rem var(--font-body); color: var(--muted); }
-	.description { line-height: 1.8; color: #303d59; font-size: 0.95rem; }
-	.tech-list { margin-top: 0.7rem; }
+	section:last-child::before { bottom: 0; }
+	h3 { position: relative; width: fit-content; background: var(--ink); color: white; padding: 0.2rem 0.85rem; border-radius: 2rem; font-size: 1.05rem; font-weight: 700; }
+	article { position: relative; padding: 1.4rem 0 0.6rem 3.5rem; }
+	article:last-child { padding-bottom: 1.9rem; }
+	img { position: absolute; left: 0; top: 1rem; width: 2.6rem; padding: 0.15rem; background: #fbfcff; border-radius: 50%; }
+	.period { color: var(--muted); font-weight: 600; font-variant-numeric: tabular-nums; font-size: 0.85rem; }
+	h4 { display: flex; flex-wrap: wrap; gap: 0.3rem 0.8rem; align-items: baseline; font-size: 1.17rem; font-weight: 700; margin-block: 0.35rem; }
+	h4 span { font: 500 0.825rem var(--font-body); color: var(--muted); }
+	.description { line-height: 1.8; color: #30394a; font-size: 0.95rem; }
+	ul { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.75rem; }
+	li { background: #e6e9efde; font-size: 0.8rem; font-weight: 600; border-radius: 0.45rem; padding: 0.2rem 0.6rem; }
 </style>
