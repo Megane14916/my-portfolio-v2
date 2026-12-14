@@ -1,5 +1,5 @@
 ---
-import { links } from "../../data/links";
+import ContactLinks from "./ContactLinks.astro";
 import { siteNavigation } from "../../data/navigation";
 import { profile } from "../../data/profile";
 ---
@@ -11,12 +11,9 @@ import { profile } from "../../data/profile";
 			{siteNavigation.map(({ label, href }) => (
 				<a href={href} data-astro-prefetch="load">{label}</a>
 			))}
-			{links.map((link) => (
-				<a href={link.href} target={link.external ? "_blank" : undefined} rel={link.external ? "noreferrer" : undefined}>
-					{link.label}
-					<svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 13 13 3M4 3h9v9"/></svg>
-				</a>
-			))}
+			<div class="flex items-center">
+				<ContactLinks socialOnly />
+			</div>
 		</div>
 	</nav>
 </header>
@@ -38,7 +35,6 @@ import { profile } from "../../data/profile";
 	}
 	.site-header a:hover { color: var(--blue); }
 	.site-header .wordmark:hover { color: var(--ink); }
-	.site-header div a:last-child { gap: 0.25rem; }
 	@media (max-width: 36rem) {
 		.site-header nav > div { font-size: clamp(0.75rem, 3.5vw, 0.85rem); gap: 3vw; }
 	}

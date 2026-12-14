@@ -2,9 +2,9 @@
 import { socials } from "../../data/links";
 import { profile } from "../../data/profile";
 
-interface Props { compact?: boolean }
-const { compact = false } = Astro.props;
-const email = profile.email.trim();
+interface Props { compact?: boolean; socialOnly?: boolean }
+const { socialOnly = false, compact = socialOnly } = Astro.props;
+const email = socialOnly ? "" : profile.email.trim();
 
 // Brand paths from Simple Icons.
 const socialIcons = {
@@ -16,7 +16,7 @@ const socialIcons = {
 {socials.map(({ label, href }) => {
 	const handle = "@" + new URL(href).pathname.slice(1);
 	return (
-		<a href={href} class:list={{ compact }} aria-label={compact ? label : `${label} ${handle}`} target="_blank" rel="noreferrer">
+		<a href={href} class:list={{ compact, socialOnly }} aria-label={compact ? label : `${label} ${handle}`} target="_blank" rel="noreferrer">
 			<svg width="23" height="23" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
 				<path d={socialIcons[label]} />
 			</svg>
@@ -47,6 +47,12 @@ const socialIcons = {
 	}
 	svg { flex: none; }
 	.compact { width: 2.65rem; }
+	.socialOnly { width: 2.5rem; min-height: 2.5rem; }
+	.socialOnly svg { width: 1.3rem; height: 1.3rem; }
+	@media (max-width: 36rem) {
+		.socialOnly { width: 2rem; min-height: 2.25rem; }
+		.socialOnly svg { width: 1.15rem; height: 1.15rem; }
+	}
 	.compact:hover { color: var(--blue); }
 	a:not(.compact) {
 		border-radius: 2rem;

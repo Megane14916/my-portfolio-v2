@@ -1,10 +1,14 @@
 ---
 import { profile } from "../../data/profile";
+import ContactLinks from "./ContactLinks.astro";
 ---
 
 <footer>
 	<span>© {new Date().getFullYear()} {profile.name}</span>
-	<a href="#top" aria-label="ページの先頭に戻る">
+	<nav aria-label="SNS" class="flex items-center">
+		<ContactLinks socialOnly />
+	</nav>
+	<a class="back-top" href="#top" aria-label="ページの先頭に戻る">
 		<svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
 			<path d="M10 18V3m-6 6 6-6 6 6"/>
 		</svg>
@@ -17,11 +21,12 @@ import { profile } from "../../data/profile";
 		align-self: center;
 		display: flex;
 		align-items: center;
-		justify-content: space-between;
+		gap: clamp(0.6rem, 2vw, 1.5rem);
 		border-top: 1px solid var(--line);
 		padding-block: 1.5rem;
 		font: 700 0.95rem var(--font-heading);
 	}
-	a { display: grid; place-items: center; border-radius: 50%; background: var(--ink); color: white; width: 2.75rem; height: 2.75rem; }
-	a:hover { background: var(--blue); }
+	nav { margin-left: auto; }
+	.back-top { display: grid; place-items: center; border-radius: 50%; background: var(--ink); color: white; width: 2.75rem; height: 2.75rem; }
+	.back-top:hover { background: var(--blue); }
 </style>

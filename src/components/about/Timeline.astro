@@ -43,11 +43,12 @@ const years = [...new Set(entries.map(({ year }) => year))];
 </div>
 
 <style>
-	.timeline { margin-top: 1.8rem; }
+	.timeline { --rail-width: 3.8rem; margin-top: 1.8rem; }
 	h3::after, article::before {
 		content: "";
 		position: absolute;
-		left: 1.25rem;
+		left: calc(var(--rail-width) / 2);
+		translate: -50% 0;
 		width: 2px;
 		background: #c4cad6;
 	}
@@ -55,10 +56,20 @@ const years = [...new Set(entries.map(({ year }) => year))];
 	article::before { top: 3.6rem; bottom: -1rem; }
 	article:last-child::before { bottom: 0; }
 	section:last-child article:last-child::before { display: none; }
-	h3 { position: relative; width: fit-content; background: var(--ink); color: white; padding: 0.2rem 0.85rem; border-radius: 2rem; font-size: 1.05rem; font-weight: 700; }
-	article { position: relative; padding: 1.4rem 0 0.6rem 3.5rem; }
+	h3 {
+		position: relative;
+		width: var(--rail-width);
+		text-align: center;
+		background: var(--ink);
+		color: white;
+		padding-block: 0.2rem;
+		border-radius: 2rem;
+		font-size: 1.05rem;
+		font-weight: 700;
+	}
+	article { position: relative; padding: 1.4rem 0 0.6rem calc(var(--rail-width) + 0.5rem); }
 	article:last-child { padding-bottom: 1.9rem; }
-	img { position: absolute; left: 0; top: 1rem; width: 2.6rem; padding: 0.15rem; }
+	img { position: absolute; left: calc(var(--rail-width) / 2); translate: -50% 0; top: 1rem; width: 2.6rem; padding: 0.15rem; }
 	.period { color: var(--muted); font-weight: 600; font-variant-numeric: tabular-nums; font-size: 0.85rem; }
 	h4 { display: flex; flex-wrap: wrap; gap: 0.3rem 0.8rem; align-items: baseline; font-size: 1.17rem; font-weight: 700; margin-block: 0.35rem; }
 	h4 span { font: 500 0.825rem var(--font-body); color: var(--muted); }
