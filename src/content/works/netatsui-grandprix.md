@@ -1,6 +1,7 @@
 ---
 title: "Netatsui Grand Prix"
 slug: "netatsui-grandprix"
+color: white
 emoji: "trophy"
 github: "https://github.com/Megane14916/netatwi-frontend"
 website: "https://n-1gp.vercel.app/"

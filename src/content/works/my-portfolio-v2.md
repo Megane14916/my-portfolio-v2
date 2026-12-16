@@ -1,6 +1,7 @@
 ---
 title: "Portfolio v2"
 slug: "my-portfolio-v2"
+color: slate
 emoji: "laptop"
 github: "https://github.com/Megane14916/my-portfolio-v2"
 start: "2026-09-18"

@@ -1,0 +1,77 @@
+---
+import BlogLikes from "../blog/BlogLikes.astro";
+import BlogShare from "../blog/BlogShare.astro";
+
+interface Link {
+	title: string;
+	href: string;
+}
+
+interface Props {
+	title: string;
+	url: URL;
+	endpoint: string;
+	label: "作品" | "記事";
+	indexHref: string;
+	previous?: Link;
+	next?: Link;
+}
+
+const { title, url, endpoint, label, indexHref, previous, next } = Astro.props;
+const adjacentPosts = [
+	{ post: previous, caption: "前の" + label, isNext: false },
+	{ post: next, caption: "次の" + label, isNext: true },
+];
+---
+
+<footer>
+	<div class="actions">
+		<BlogLikes endpoint={endpoint} />
+		<BlogShare title={title} articleUrl={url} />
+	</div>
+	{(previous || next) && (
+		<nav aria-label={"前後の" + label}>
+			{adjacentPosts.map(({ post, caption, isNext }) => post && (
+				<a href={post.href} rel={isNext ? "next" : "prev"}>
+					<span>{!isNext && "← "}{caption}{isNext && " →"}</span>
+					{post.title}
+				</a>
+			))}
+		</nav>
+	)}
+	<a class="index-link" href={indexHref}>{label}一覧</a>
+</footer>
+
+<style>
+	.index-link {
+		display: block;
+		width: 100%;
+		padding: 0.95rem;
+		text-align: center;
+		border-radius: 1rem;
+		font-weight: 700;
+		background: var(--ink);
+		color: white;
+	}
+	.index-link:hover { background: var(--blue); }
+	footer { margin-top: 3.5rem; border-top: 1px solid var(--line); }
+	.actions { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1rem; padding-block: 1.5rem; }
+	nav { display: grid; gap: 0.9rem; margin-bottom: 1.25rem; }
+	nav a {
+		display: block;
+		border-radius: 1.1rem;
+		padding: 1.15rem 1.3rem;
+		font-weight: 700;
+		font-size: 0.95rem;
+		line-height: 1.6;
+		background: #d7e5ffd6;
+		overflow-wrap: anywhere;
+	}
+	nav span { display: block; margin-bottom: 0.35rem; color: #103cbd; font-size: 0.8rem; }
+	nav a:hover { background: #c5d9ff; }
+	nav a[rel="next"] { text-align: right; }
+	@media (min-width: 36rem) {
+		nav { grid-template-columns: repeat(2, minmax(0,1fr)); }
+		nav a:only-child { grid-column: 1 / -1; }
+	}
+</style>

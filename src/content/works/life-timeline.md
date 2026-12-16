@@ -1,6 +1,7 @@
 ---
 title: "Life Timeline"
 slug: "life-timeline"
+color: sky
 emoji: "hourglass-not-done"
 github: "https://github.com/Megane14916/life-timeline"
 start: "2025-08-01"

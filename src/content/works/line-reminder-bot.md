@@ -1,6 +1,7 @@
 ---
 title: "Family LINE Bot"
 slug: "line-reminder-bot"
+color: ink
 emoji: "bell"
 github: "https://github.com/Megane14916/line-reminder-bot"
 start: "2026-11-14"

@@ -1,14 +1,13 @@
 ---
 import type { GetStaticPaths } from "astro";
 import { render } from "astro:content";
-import BlogLikes from "../../components/blog/BlogLikes.astro";
-import BlogShare from "../../components/blog/BlogShare.astro";
+import DetailFooter from "../../components/common/DetailFooter.astro";
 import BlogTags from "../../components/blog/BlogTags.astro";
 import BackLink from "../../components/common/BackLink.astro";
 import Layout from "../../layouts/Layout.astro";
 import { formatBlogDateTime, getPublishedBlogPosts } from "../../data/blog";
 import { blogImagePath } from "../../data/blog-og";
-import { blogPath, blogPostPath } from "../../data/blog-urls";
+import { blogPath, blogPostLikesPath, blogPostPath } from "../../data/blog-urls";
 
 export const getStaticPaths = (async () => {
 	const posts = await getPublishedBlogPosts();
@@ -33,10 +32,6 @@ const article = {
 	image: new URL(blogImagePath(slug, title), site),
 	imageAlt: title,
 };
-const adjacentPosts = [
-	{ post: previous, label: "前の記事", isNext: false },
-	{ post: next, label: "後の記事", isNext: true },
-];
 ---
 
 <Layout title={title} description={description} article={article}>
@@ -50,23 +45,8 @@ const adjacentPosts = [
 				<BlogTags tags={tags} />
 			</header>
 			<div class="prose-flow"><Content /></div>
-			<footer>
-				<div class="actions">
-					<BlogLikes slug={slug} />
-					<BlogShare title={title} articleUrl={article.url} />
-				</div>
-				{(previous || next) && (
-					<nav aria-label="前後の記事">
-						{adjacentPosts.map(({ post, label, isNext }) => post && (
-							<a href={post.href} rel={isNext ? "next" : "prev"}>
-								<span>{!isNext && "← "}{label}{isNext && " →"}</span>
-								{post.title}
-							</a>
-						))}
-					</nav>
-				)}
-				<BackLink href={blogPath} label="記事一覧" />
-			</footer>
+			<DetailFooter title={title} url={article.url} endpoint={blogPostLikesPath(slug)}
+				label="記事" indexHref={blogPath} previous={previous} next={next} />
 		</article>
 	</main>
 </Layout>
@@ -76,24 +56,4 @@ const adjacentPosts = [
 	time { color: #1640bf; font-weight: 600; font-size: 0.9rem; }
 	h1 { margin-top: 0.8rem; }
 	.prose-flow { margin-top: 2rem; }
-	footer { margin-top: 3.5rem; border-top: 1px solid var(--line); }
-	.actions { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1rem; padding-block: 1.5rem; }
-	nav { display: grid; gap: 0.9rem; margin-bottom: 1.25rem; }
-	nav a {
-		display: block;
-		border-radius: 1.1rem;
-		padding: 1.15rem 1.3rem;
-		font-weight: 700;
-		font-size: 0.95rem;
-		line-height: 1.6;
-		background: #d7e5ffd6;
-		overflow-wrap: anywhere;
-	}
-	nav span { display: block; margin-bottom: 0.35rem; color: #103cbd; font-size: 0.8rem; }
-	nav a:hover { background: #c5d9ff; }
-	nav a[rel="next"] { text-align: right; }
-	@media (min-width: 36rem) {
-		nav { grid-template-columns: repeat(2, minmax(0,1fr)); }
-		nav a[rel="next"] { grid-column: 2; }
-	}
 </style>

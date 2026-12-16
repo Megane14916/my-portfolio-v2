@@ -1,6 +1,7 @@
 ---
 title: "Switch Presence"
 slug: "nintendo-github-profile"
+color: white
 emoji: "video-game"
 github: "https://github.com/Megane14916/nintendo-github-profile"
 website: "https://github.com/Megane14916"

@@ -1,6 +1,7 @@
 ---
 title: "Type-Level Tsume Shogi"
 slug: "type-level-tsume-shogi"
+color: blue
 emoji: "chess-pawn"
 github: "https://github.com/Megane14916/type-level-tsume-shogi"
 start: "2026-11-29"

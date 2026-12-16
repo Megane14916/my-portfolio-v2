@@ -1,14 +1,12 @@
 ---
-import { getCollection } from "astro:content";
+import { getSortedWorks } from "../../data/works";
 
 import SectionTitle from "../../components/common/SectionTitle.astro";
 import WorkList from "../../components/works/WorkList.astro";
 import { profile } from "../../data/profile";
 import Layout from "../../layouts/Layout.astro";
 
-const works = (await getCollection("works")).sort(
-	(a, b) => b.data.start.getTime() - a.data.start.getTime(),
-);
+const works = await getSortedWorks();
 ---
 
 <Layout title={`Works | ${profile.name}`} description="これまでに取り組んだ制作物を紹介します。">

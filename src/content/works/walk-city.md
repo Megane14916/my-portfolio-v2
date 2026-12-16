@@ -1,6 +1,7 @@
 ---
 title: "Walk City"
 slug: "walk-city"
+color: blue
 emoji: "cityscape"
 github: "https://github.com/Megane14916/walk-city"
 website: "https://walk-city.vercel.app/"

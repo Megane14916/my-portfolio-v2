@@ -1,5 +1,7 @@
 ---
-import { getCollection, render, type CollectionEntry } from "astro:content";
+import { render } from "astro:content";
+import { getSortedWorks } from "../../data/works";
+import DetailFooter from "../../components/common/DetailFooter.astro";
 
 import LinkIcon from "../../components/common/LinkIcon.astro";
 import { formatPeriod, getSkillName } from "../../data/content";
@@ -8,19 +10,16 @@ import { profile } from "../../data/profile";
 import Layout from "../../layouts/Layout.astro";
 
 export async function getStaticPaths() {
-	const works = await getCollection("works");
+	const works = await getSortedWorks();
+	const links = works.map(({ data }) => ({ title: data.title, href: `/works/${data.slug}/` }));
 
-	return works.map((entry) => ({
+	return works.map((entry, index) => ({
 		params: { slug: entry.data.slug },
-		props: { entry },
+		props: { entry, previous: links.at(index + 1), next: links[index - 1] },
 	}));
 }
 
-interface Props {
-	entry: CollectionEntry<"works">;
-}
-
-const { entry } = Astro.props;
+const { entry, previous, next } = Astro.props;
 const { data } = entry;
 const { Content } = await render(entry);
 ---
@@ -38,14 +37,18 @@ const { Content } = await render(entry);
 					<ul class="tech-list" aria-label="使用技術">
 						{data.skills.map(skill => <li>{getSkillName(skill)}</li>)}
 					</ul>
+					{(data.github || data.website) && (
+						<nav aria-label="作品リンク">
+							{data.github && <a href={data.github} target="_blank" rel="noreferrer"><LinkIcon name="GitHub" /> GitHub</a>}
+							{data.website && <a href={data.website} target="_blank" rel="noreferrer"><LinkIcon name="external" /> 公開サイト</a>}
+						</nav>
+					)}
 				</div>
 			</header>
 			<div class="prose-flow"><Content /></div>
-			<nav aria-label="作品リンク">
-				{data.github && <a href={data.github} target="_blank" rel="noreferrer"><LinkIcon name="GitHub" /> GitHub</a>}
-				{data.website && <a href={data.website} target="_blank" rel="noreferrer"><LinkIcon name="external" /> 公開サイト</a>}
-				<a href="/works/">作品一覧に戻る</a>
-			</nav>
+			<DetailFooter title={data.title} url={new URL(Astro.url.pathname, Astro.site ?? Astro.url.origin)}
+				endpoint={`/api/works/${encodeURIComponent(data.slug)}/likes`}
+				label="作品" indexHref="/works/" previous={previous} next={next} />
 		</article>
 	</main>
 </Layout>
@@ -57,9 +60,10 @@ const { Content } = await render(entry);
 	.period { font-weight: 600; font-size: 0.9rem; color: var(--blue); }
 	h1 { margin-top: 0.25rem; font-size: clamp(2rem, 5vw, 3.25rem); letter-spacing: -0.055em; line-height: 1.15; }
 	.tech-list { margin-top: 1rem; }
-	nav { margin-top: 3rem; display: flex; flex-wrap: wrap; gap: 0.75rem; }
-	nav a { display: inline-flex; align-items: center; gap: 0.5rem; border-radius: 2rem; padding: 0.85rem 1.5rem; font-weight: 700; font-size: 0.9rem; color: white; background: var(--ink); }
-	nav a:hover { background: var(--blue); }
+	.prose-flow { margin-top: 2rem; }
+	header nav { margin-top: 1.25rem; display: flex; flex-wrap: wrap; gap: 0.75rem; }
+	header nav a { display: inline-flex; align-items: center; gap: 0.5rem; border-radius: 2rem; padding: 0.85rem 1.5rem; font-weight: 700; font-size: 0.9rem; color: white; background: var(--ink); }
+	header nav a:hover { background: var(--blue); }
 	@media (max-width: 36rem) {
 		header { flex-direction: column; align-items: flex-start; gap: 1rem; padding-block: 1.25rem 2rem; }
 	}

@@ -105,15 +105,15 @@ const { profile, aboutHref } = Astro.props;
 	}
 
 	@media (prefers-reduced-motion: no-preference) {
-		.portrait { animation: turn-portrait 1000ms linear backwards; }
+		.portrait { animation: turn-portrait 1280ms linear backwards; }
 		.hero-name { animation: rise-in 360ms var(--lift-ease) backwards; }
 		.hero-intro { animation: rise-in 360ms 65ms var(--lift-ease) backwards; }
 		.hero-contact { animation: rise-in 360ms 110ms var(--lift-ease) backwards; }
 	}
 
 	@keyframes turn-portrait {
-		from { transform: rotateY(0turn); }
-		30% { transform: rotateY(1turn); animation-timing-function: cubic-bezier(.25, .58, .4, 1); }
+		from { transform: rotateY(.5turn); }
+		20% { transform: rotateY(1turn); animation-timing-function: cubic-bezier(.2, .4, .28, 1); }
 		to { transform: rotateY(2turn); }
 	}
 
