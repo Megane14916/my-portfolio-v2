@@ -20,13 +20,9 @@ const { works } = Astro.props;
 	li:nth-child(3n+2) { --folder: #cadcff; --sheet: #729afa; color: var(--ink); }
 	li:nth-child(3n) { --folder: var(--ink); --sheet: #8c9bbd; }
 	@media (prefers-reduced-motion: no-preference) {
-		li { animation: open-folder 420ms 120ms var(--lift-ease) backwards; transform-origin: bottom center; }
+		li { animation: rise-in 420ms 120ms var(--lift-ease) backwards; }
 		li:first-child { animation-delay: 0ms; }
 		li:nth-child(2) { animation-delay: 60ms; }
-	}
-	@keyframes open-folder {
-		from { opacity: 0; transform: perspective(55rem) translateY(1rem) rotateX(-12deg); }
-		to { opacity: 1; transform: none; }
 	}
 	@media (min-width: 39rem) { ul { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 	@media (min-width: 61rem) { ul { grid-template-columns: repeat(3, minmax(0, 1fr)); } }

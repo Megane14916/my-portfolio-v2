@@ -105,34 +105,28 @@ const { profile, aboutHref } = Astro.props;
 	}
 
 	@media (prefers-reduced-motion: no-preference) {
-		.portrait { animation: turn-portrait 650ms both; }
+		.portrait { animation: turn-portrait 900ms cubic-bezier(.28, .12, .24, 1) backwards; }
 		.hero-avatar::before {
 			content: "";
 			position: absolute;
 			inset: -5px;
 			border-radius: 50%;
 			border: 2px solid var(--home-blue);
-			animation: portrait-ring 420ms 290ms ease-out both;
+			animation: portrait-ring 360ms 610ms ease-out both;
 		}
-		.hero-name { animation: reveal-name 420ms var(--lift-ease) backwards; }
+		.hero-name { animation: rise-in 360ms var(--lift-ease) backwards; }
 		.hero-intro { animation: rise-in 360ms 65ms var(--lift-ease) backwards; }
 		.hero-contact { animation: rise-in 360ms 110ms var(--lift-ease) backwards; }
 	}
 
 	@keyframes turn-portrait {
-		0% { transform: rotateZ(-12deg) rotateY(-215deg) scale(0.76); animation-timing-function: ease-in; }
-		25% { transform: rotateZ(-6deg) rotateY(-155deg) scale(0.98); animation-timing-function: cubic-bezier(.3,.65,.3,1); }
-		67% { transform: rotateZ(3deg) rotateY(16deg) scale(1.055); animation-timing-function: ease-in-out; }
-		100% { transform: rotateZ(0) rotateY(0) scale(1); }
+		from { transform: rotateY(0turn); }
+		to { transform: rotateY(2turn); }
 	}
 	@keyframes portrait-ring {
 		from { opacity: 0; transform: scale(0.95); }
 		25% { opacity: 0.55; }
 		to { opacity: 0; transform: scale(1.45); }
-	}
-	@keyframes reveal-name {
-		from { opacity: 0; transform: translateX(-0.85rem); clip-path: inset(0 100% 0 0); }
-		to { opacity: 1; transform: none; clip-path: inset(0); }
 	}
 
 	h1 {

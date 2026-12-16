@@ -1,6 +1,7 @@
 ---
 import type { CollectionEntry } from "astro:content";
 
+import LinkIcon from "../common/LinkIcon.astro";
 import { formatPeriod, getSkillName } from "../../data/content";
 
 interface Props {
@@ -30,9 +31,9 @@ const { work } = Astro.props;
 	</a>
 	<div class="links">
 		{work.data.github && (
-			<a href={work.data.github} target="_blank" rel="noreferrer">GitHub ↗</a>
+			<a href={work.data.github} target="_blank" rel="noreferrer"><LinkIcon name="GitHub" /> GitHub</a>
 		)}
-		{work.data.website && <a href={work.data.website} target="_blank" rel="noreferrer">サイト ↗</a>}
+		{work.data.website && <a href={work.data.website} target="_blank" rel="noreferrer"><LinkIcon name="external" /> サイト</a>}
 	</div>
 </article>
 
@@ -88,7 +89,8 @@ const { work } = Astro.props;
 	.links > * {
 		display: inline-flex;
 		align-items: center;
-		padding: 0.55rem 0.95rem;
+		gap: 0.4rem;
+		padding: 0.55rem 0.8rem;
 		min-height: 2.6rem;
 		font-weight: 700;
 		font-size: 0.85rem;
@@ -108,7 +110,7 @@ const { work } = Astro.props;
 	a:hover h2 { text-decoration: underline; text-underline-offset: 0.15em; }
 	@media (prefers-reduced-motion: no-preference) {
 		img, svg { transition: transform 180ms ease; }
-		a:hover img { transform: rotate(-6deg) translateY(-4px); }
-		a:hover svg { transform: translate(3px, -3px); }
+		a:hover img { transform: translateY(-4px); }
+		a:hover .cover svg { transform: translate(3px, -3px); }
 	}
 </style>

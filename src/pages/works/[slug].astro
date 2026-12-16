@@ -1,6 +1,7 @@
 ---
 import { getCollection, render, type CollectionEntry } from "astro:content";
 
+import LinkIcon from "../../components/common/LinkIcon.astro";
 import { formatPeriod, getSkillName } from "../../data/content";
 import BackLink from "../../components/common/BackLink.astro";
 import { profile } from "../../data/profile";
@@ -41,8 +42,8 @@ const { Content } = await render(entry);
 			</header>
 			<div class="prose-flow"><Content /></div>
 			<nav aria-label="作品リンク">
-				{data.github && <a href={data.github} target="_blank" rel="noreferrer">GitHub ↗</a>}
-				{data.website && <a href={data.website} target="_blank" rel="noreferrer">公開サイト ↗</a>}
+				{data.github && <a href={data.github} target="_blank" rel="noreferrer"><LinkIcon name="GitHub" /> GitHub</a>}
+				{data.website && <a href={data.website} target="_blank" rel="noreferrer"><LinkIcon name="external" /> 公開サイト</a>}
 				<a href="/works/">作品一覧に戻る</a>
 			</nav>
 		</article>
@@ -57,7 +58,7 @@ const { Content } = await render(entry);
 	h1 { margin-top: 0.25rem; font-size: clamp(2rem, 5vw, 3.25rem); letter-spacing: -0.055em; line-height: 1.15; }
 	.tech-list { margin-top: 1rem; }
 	nav { margin-top: 3rem; display: flex; flex-wrap: wrap; gap: 0.75rem; }
-	nav a { border-radius: 2rem; padding: 0.85rem 1.5rem; font-weight: 700; font-size: 0.9rem; color: white; background: var(--ink); }
+	nav a { display: inline-flex; align-items: center; gap: 0.5rem; border-radius: 2rem; padding: 0.85rem 1.5rem; font-weight: 700; font-size: 0.9rem; color: white; background: var(--ink); }
 	nav a:hover { background: var(--blue); }
 	@media (max-width: 36rem) {
 		header { flex-direction: column; align-items: flex-start; gap: 1rem; padding-block: 1.25rem 2rem; }
