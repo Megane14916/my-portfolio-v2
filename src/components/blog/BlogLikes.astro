@@ -82,7 +82,7 @@ const { endpoint } = Astro.props;
 					likeButton.setAttribute("aria-pressed", String(liked));
 					if (heart) heart.textContent = liked ? "♥" : "♡";
 					countText.textContent = `${state.count.toLocaleString("ja-JP")} 件`;
-					status.textContent = method === "GET" ? "" : liked ? "いいねを追加しました。" : "いいねを取り消しました。";
+					status.textContent = "";
 					retryButton.hidden = true;
 					likeButton.disabled = false;
 				} catch {
