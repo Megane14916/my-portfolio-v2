@@ -1,5 +1,32 @@
-<footer class="border-t border-slate-200">
-	<div class="mx-auto max-w-5xl px-6 py-8 text-sm text-slate-500">
-		<p>© {new Date().getFullYear()} My Portfolio</p>
-	</div>
+---
+import { profile } from "../../data/profile";
+import ContactLinks from "./ContactLinks.astro";
+---
+
+<footer>
+	<span>© {new Date().getFullYear()} {profile.name}</span>
+	<nav aria-label="SNS" class="flex items-center">
+		<ContactLinks socialOnly />
+	</nav>
+	<a class="back-top" href="#top" aria-label="ページの先頭に戻る">
+		<svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+			<path d="M10 18V3m-6 6 6-6 6 6"/>
+		</svg>
+	</a>
 </footer>
+
+<style>
+	footer {
+		width: min(calc(100% - 2 * clamp(1rem, 4vw, 2.5rem)), 69rem);
+		align-self: center;
+		display: flex;
+		align-items: center;
+		gap: clamp(0.6rem, 2vw, 1.5rem);
+		border-top: 1px solid var(--line);
+		padding-block: 1.5rem;
+		font: 700 0.95rem var(--font-heading);
+	}
+	nav { margin-left: auto; }
+	.back-top { display: grid; place-items: center; border-radius: 50%; background: var(--ink); color: white; width: 2.75rem; height: 2.75rem; }
+	.back-top:hover { background: var(--blue); }
+</style>

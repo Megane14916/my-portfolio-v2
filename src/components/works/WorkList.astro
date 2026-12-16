@@ -10,6 +10,27 @@ interface Props {
 const { works } = Astro.props;
 ---
 
-<div class="grid gap-5 md:grid-cols-2" aria-label="制作物一覧">
-	{works.map((work) => <WorkCard work={work} />)}
-</div>
+<ul aria-label="制作物一覧">
+	{works.map((work) => <li data-color={work.data.color}><WorkCard work={work} /></li>)}
+</ul>
+
+<style>
+	ul { margin-top: clamp(2.25rem, 6vw, 4rem); display: grid; gap: 2.25rem 1.25rem; }
+	li { --folder: var(--blue); --sheet: #93b3ff; color: white; min-width: 0; }
+	li[data-color="sky"] { --folder: #cadcff; --sheet: #729afa; color: var(--ink); }
+	li[data-color="ink"] { --folder: var(--ink); --sheet: #8c9bbd; }
+	li[data-color="slate"] { --folder: #374b70; --sheet: #a1baff; }
+	li[data-color="white"] {
+		--folder: white;
+		--sheet: #bacbef;
+		color: var(--ink);
+		filter: drop-shadow(0 2px 7px #1728441c);
+	}
+	@media (prefers-reduced-motion: no-preference) {
+		li { animation: rise-in 420ms 120ms var(--lift-ease) backwards; }
+		li:first-child { animation-delay: 0ms; }
+		li:nth-child(2) { animation-delay: 60ms; }
+	}
+	@media (min-width: 39rem) { ul { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+	@media (min-width: 61rem) { ul { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+</style>

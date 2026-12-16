@@ -7,7 +7,7 @@ const { service } = Astro.props;
 ---
 
 <div data-activity={service} aria-busy="true">
-	<p class="activity-status card-meta" role="status" data-activity-status>読み込み中…</p>
+	<p class="activity-status card-meta" role="status" data-activity-status><span class="sr-only">読み込み中…</span></p>
 	<div class="activity-body">
 		<ul data-activity-skeleton aria-hidden="true" class="activity-list">
 			{[0, 1, 2].map(() => <li class="activity-row activity-placeholder"><span></span><span></span></li>)}
@@ -34,6 +34,14 @@ const { service } = Astro.props;
 		margin-bottom: 0.25rem;
 	}
 	.activity-status:empty { display: none; }
+	[aria-busy="true"] .activity-status { margin: 0; }
+
+	@media (prefers-reduced-motion: no-preference) {
+		.activity-placeholder { animation: placeholder-pulse 1.25s ease-in-out infinite alternate; }
+		.activity-placeholder:nth-child(2) { animation-delay: 100ms; }
+		.activity-placeholder:nth-child(3) { animation-delay: 200ms; }
+		@keyframes placeholder-pulse { to { opacity: 0.4; } }
+	}
 	.activity-body, .activity-list:not([hidden]) { flex: 1; }
 	.activity-body { display: flex; flex-direction: column; min-block-size: calc(3 * var(--activity-row-size)); }
 	[data-activity]:not([aria-busy]):has([data-activity-items][hidden]) .activity-status {

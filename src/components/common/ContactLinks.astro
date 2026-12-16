@@ -1,0 +1,62 @@
+---
+import LinkIcon from "./LinkIcon.astro";
+import { socials } from "../../data/links";
+import { profile } from "../../data/profile";
+
+interface Props { compact?: boolean; socialOnly?: boolean }
+const { socialOnly = false, compact = socialOnly } = Astro.props;
+const email = socialOnly ? "" : profile.email.trim();
+---
+
+{socials.map(({ label, href }) => {
+	const handle = "@" + new URL(href).pathname.slice(1);
+	return (
+		<a href={href} class:list={{ compact, socialOnly }} aria-label={compact ? label : `${label} ${handle}`} target="_blank" rel="noreferrer">
+			<LinkIcon name={label} size={23} />
+			{!compact && handle}
+		</a>
+	);
+})}
+{email && (
+	<a class:list={["email", { compact }]} href={`mailto:${email}`} aria-label={compact ? "メール" : undefined}>
+		<svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true">
+			<rect x="2.5" y="4.5" width="19" height="15" rx="2" />
+			<path d="m3.5 6 8.5 7 8.5-7" />
+		</svg>
+		{!compact && email}
+	</a>
+)}
+
+<style>
+	a {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		gap: 0.6rem;
+		min-height: 2.75rem;
+		font-weight: 700;
+		font-size: 0.9rem;
+		overflow-wrap: anywhere;
+	}
+	:global(svg) { flex: none; }
+	.compact { width: 2.65rem; }
+	.socialOnly { width: 2.5rem; min-height: 2.5rem; }
+	.socialOnly :global(svg) { width: 1.3rem; height: 1.3rem; }
+	@media (max-width: 36rem) {
+		.socialOnly { width: 2rem; min-height: 2.25rem; }
+		.socialOnly :global(svg) { width: 1.15rem; height: 1.15rem; }
+	}
+	.compact:hover { color: var(--blue); }
+	a:not(.compact) {
+		border-radius: 2rem;
+		background: var(--ink);
+		color: white;
+		padding: 0.5rem 1rem;
+	}
+	a:not(.compact) :global(svg) { width: 1.15rem; }
+	a.email:not(.compact) { color: var(--blue); background: #dae6ff; }
+	a:not(.compact):hover { color: white; background: var(--blue); }
+	@media (max-width: 23rem) {
+		a:not(.compact) { font-size: 0.8rem; gap: 0.4rem; padding-inline: 0.7rem; }
+	}
+</style>

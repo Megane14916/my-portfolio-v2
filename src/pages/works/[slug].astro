@@ -1,58 +1,70 @@
 ---
-import { getCollection, render, type CollectionEntry } from "astro:content";
+import { render } from "astro:content";
+import { getSortedWorks } from "../../data/works";
+import DetailFooter from "../../components/common/DetailFooter.astro";
 
+import LinkIcon from "../../components/common/LinkIcon.astro";
 import { formatPeriod, getSkillName } from "../../data/content";
+import BackLink from "../../components/common/BackLink.astro";
+import { profile } from "../../data/profile";
 import Layout from "../../layouts/Layout.astro";
 
 export async function getStaticPaths() {
-	const works = await getCollection("works");
+	const works = await getSortedWorks();
+	const links = works.map(({ data }) => ({ title: data.title, href: `/works/${data.slug}/` }));
 
-	return works.map((entry) => ({
+	return works.map((entry, index) => ({
 		params: { slug: entry.data.slug },
-		props: { entry },
+		props: { entry, previous: links.at(index + 1), next: links[index - 1] },
 	}));
 }
 
-interface Props {
-	entry: CollectionEntry<"works">;
-}
-
-const { entry } = Astro.props;
+const { entry, previous, next } = Astro.props;
+const { data } = entry;
 const { Content } = await render(entry);
 ---
 
-<Layout title={`${entry.data.title} | My Portfolio`} description={entry.data.description}>
-	<main class="mx-auto max-w-4xl px-6 py-12">
-		<header class="py-16">
-			<p class="text-sm font-medium uppercase tracking-widest text-slate-500">Work</p>
-			<h1 class="mt-4 text-4xl font-bold tracking-tight text-slate-900">{entry.data.title}</h1>
-			<p class="mt-4 text-lg leading-8 text-slate-600">{entry.data.description}</p>
-			<p class="mt-4 text-sm text-slate-500">{formatPeriod(entry.data.start, entry.data.end)}</p>
-			<ul class="mt-6 flex flex-wrap gap-2" aria-label="使用技術">
-				{entry.data.skills.map((skill) => (
-					<li class="rounded bg-slate-100 px-2 py-1 text-sm text-slate-700">{getSkillName(skill)}</li>
-				))}
-			</ul>
-			<div class="mt-6 flex flex-wrap gap-4 text-sm">
-				{entry.data.github && (
-					<a class="font-medium text-slate-900 underline underline-offset-4" href={entry.data.github} target="_blank" rel="noreferrer">
-						GitHub
-					</a>
-				)}
-				{entry.data.website && (
-					<a class="font-medium text-slate-900 underline underline-offset-4" href={entry.data.website} target="_blank" rel="noreferrer">
-						公開サイト
-					</a>
-				)}
-			</div>
-		</header>
-
-		<article class="prose prose-slate max-w-none">
-			<Content />
+<Layout title={`${data.title} | ${profile.name}`} description={data.description}>
+	<main class="page reading-page">
+		<BackLink href="/works/" label="Works" />
+		<article>
+			<header>
+				<img src={`/fluent-emoji/${data.emoji}.png`} width="120" height="120" alt="" />
+				<div>
+					<p class="period">{formatPeriod(data.start, data.end)}</p>
+					<h1 class="article-title">{data.title}</h1>
+					<p class="article-lead">{data.description}</p>
+					<ul class="tech-list" aria-label="使用技術">
+						{data.skills.map(skill => <li>{getSkillName(skill)}</li>)}
+					</ul>
+					{(data.github || data.website) && (
+						<nav aria-label="作品リンク">
+							{data.github && <a href={data.github} target="_blank" rel="noreferrer"><LinkIcon name="GitHub" /> GitHub</a>}
+							{data.website && <a href={data.website} target="_blank" rel="noreferrer"><LinkIcon name="external" /> 公開サイト</a>}
+						</nav>
+					)}
+				</div>
+			</header>
+			<div class="prose-flow"><Content /></div>
+			<DetailFooter title={data.title} url={new URL(Astro.url.pathname, Astro.site ?? Astro.url.origin)}
+				endpoint={`/api/works/${encodeURIComponent(data.slug)}/likes`}
+				label="作品" indexHref="/works/" previous={previous} next={next} />
 		</article>
-
-		<div class="mt-12 border-t border-slate-200 pt-6">
-			<a class="text-sm font-medium text-slate-900 underline underline-offset-4" href="/works/">Works一覧へ戻る</a>
-		</div>
 	</main>
 </Layout>
+
+<style>
+	header { display: flex; align-items: center; gap: 2rem; padding-block: 2.5rem; border-bottom: 1px solid var(--line); }
+	img { width: clamp(5rem, 14vw, 8rem); flex: none; }
+	header div { min-width: 0; }
+	.period { font-weight: 600; font-size: 0.9rem; color: var(--blue); }
+	h1 { margin-top: 0.25rem; font-size: clamp(2rem, 5vw, 3.25rem); letter-spacing: -0.055em; line-height: 1.15; }
+	.tech-list { margin-top: 1rem; }
+	.prose-flow { margin-top: 2rem; }
+	header nav { margin-top: 1.25rem; display: flex; flex-wrap: wrap; gap: 0.75rem; }
+	header nav a { display: inline-flex; align-items: center; gap: 0.5rem; border-radius: 2rem; padding: 0.85rem 1.5rem; font-weight: 700; font-size: 0.9rem; color: white; background: var(--ink); }
+	header nav a:hover { background: var(--blue); }
+	@media (max-width: 36rem) {
+		header { flex-direction: column; align-items: flex-start; gap: 1rem; padding-block: 1.25rem 2rem; }
+	}
+</style>

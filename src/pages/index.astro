@@ -1,7 +1,7 @@
 ---
 import Dashboard from "../components/home/Dashboard.astro";
 import Hero from "../components/home/Hero.astro";
-import { dashboardNavigation, homeSocials } from "../data/home/navigation";
+import { dashboardNavigation } from "../data/home/navigation";
 import { siteNavigation } from "../data/navigation";
 import { profile } from "../data/profile";
 import Layout from "../layouts/Layout.astro";
@@ -19,7 +19,7 @@ const [books, projects, posts] = await Promise.all([
 
 <Layout title={profile.name} description={profile.introduction}>
 	<main class="home-main">
-		<Hero profile={profile} socials={homeSocials} aboutHref={siteNavigation[0].href} />
+		<Hero profile={profile} aboutHref={siteNavigation[0].href} />
 		<Dashboard
 			books={books}
 			projects={projects}
@@ -32,8 +32,8 @@ const [books, projects, posts] = await Promise.all([
 
 <style>
 	.home-main {
-		--home-ink: #101528;
-		--home-blue: #154fff;
+		--home-ink: var(--ink);
+		--home-blue: var(--blue);
 		--home-muted: #525b70;
 		--home-border: #dce1ef;
 		max-inline-size: 74rem;

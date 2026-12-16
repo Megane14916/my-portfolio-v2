@@ -63,12 +63,14 @@ import "./effects/ascii/parallax.css";
 		}
 	}
 
-	/* Fade the figures into the margins of reading pages. Keep the grid behind the text. */
+	/* Keep motion visible between sections, with less contrast behind text. */
 	site-background :global(.reading-field) {
-		--edge: max(0.45rem, (100% - 62rem) / 2);
-		--fade: calc(var(--edge) + 1.25rem);
-		mask-image: linear-gradient(to right, black, #000b var(--edge), #0001 var(--fade),
-			#0001 calc(100% - var(--fade)), #000b calc(100% - var(--edge)), black);
+		--gutter: max(0px, (100% - 72rem) / 2);
+		--fade: clamp(4rem, 10vw, 8rem);
+		mask-image: linear-gradient(to right, #000 0, #000a var(--gutter),
+			#0004 calc(var(--gutter) + var(--fade)),
+			#0004 calc(100% - var(--gutter) - var(--fade)),
+			#000a calc(100% - var(--gutter)), #000);
 	}
 
 	site-background[data-effect="ascii"] {

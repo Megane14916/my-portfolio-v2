@@ -1,0 +1,61 @@
+---
+import BlogLikes from "../blog/BlogLikes.astro";
+import BlogShare from "../blog/BlogShare.astro";
+
+interface Link {
+	title: string;
+	href: string;
+}
+
+interface Props {
+	title: string;
+	url: URL;
+	endpoint: string;
+	label: "作品" | "記事";
+	indexHref: string;
+	previous?: Link;
+	next?: Link;
+}
+
+const { title, url, endpoint, label, indexHref, previous, next } = Astro.props;
+const adjacentPosts = [
+	{ post: next, caption: "次の" + label, isNext: true },
+	{ post: previous, caption: "前の" + label, isNext: false },
+];
+---
+
+<footer>
+	<div class="actions">
+		<BlogLikes endpoint={endpoint} />
+		<BlogShare title={title} articleUrl={url} />
+	</div>
+	<nav aria-label={label + "ナビゲーション"}>
+		{adjacentPosts.map(({ post, caption, isNext }) => post && (
+			<a href={post.href} rel={isNext ? "next" : "prev"}>
+				<span>{isNext && "← "}{caption}{!isNext && " →"}</span>
+				{post.title}
+			</a>
+		))}
+		<a class="index-link" href={indexHref}>{label}一覧</a>
+	</nav>
+</footer>
+
+<style>
+	footer { margin-top: 3.5rem; border-top: 1px solid var(--line); }
+	.actions { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1rem; padding-block: 1.5rem 2rem; }
+	nav { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.9rem; }
+	nav a {
+		display: block;
+		border-radius: 1.1rem;
+		padding: 1.15rem clamp(0.7rem, 3vw, 1.3rem);
+		font-weight: 700;
+		font-size: 0.95rem;
+		line-height: 1.6;
+		background: #d7e5ffd6;
+		overflow-wrap: anywhere;
+	}
+	nav span { display: block; margin-bottom: 0.35rem; color: #103cbd; font-size: 0.8rem; }
+	nav a:hover { background: #c5d9ff; }
+	nav a[rel="prev"] { grid-column: 2; text-align: right; }
+	.index-link { grid-column: 1 / -1; padding: 0.95rem; text-align: center; }
+</style>

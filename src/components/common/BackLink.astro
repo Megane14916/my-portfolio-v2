@@ -1,0 +1,14 @@
+---
+interface Props {
+	href: string;
+	label: string;
+}
+const { href, label } = Astro.props;
+---
+
+<a class="back-link" href={href}>
+	<svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+		<path d="M18 10H2m6-6-6 6 6 6"/>
+	</svg>
+	{label}
+</a>

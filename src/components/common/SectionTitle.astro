@@ -1,21 +1,44 @@
 ---
+const icons = {
+	works: "M2 7a2 2 0 0 1 2-2h5l3 3h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2ZM2 11h20",
+	blog: "M4 15 17 2l5 5L9 20l-7 2Zm10-10 5 5M4 15l5 5",
+	experience: "M3 7h18v14H3zM8 7V3h8v4M3 12q9 4 18 0M12 13v3",
+	skills: "m9 5-7 7 7 7m6-14 7 7-7 7",
+};
 interface Props {
-	eyebrow?: string;
 	title: string;
-	description?: string;
+	icon: keyof typeof icons;
 	id?: string;
 	as?: "h1" | "h2";
 }
-
-const { eyebrow, title, description, id, as = "h2" } = Astro.props;
+const { title, icon, id, as: Heading = "h2" } = Astro.props;
 ---
 
-<header>
-	{eyebrow && <p class="text-sm font-medium uppercase tracking-widest text-slate-500">{eyebrow}</p>}
-	{as === "h1" ? (
-		<h1 id={id} class="mt-4 text-4xl font-bold tracking-tight text-slate-900">{title}</h1>
-	) : (
-		<h2 id={id} class="mt-4 text-2xl font-semibold tracking-tight text-slate-900">{title}</h2>
-	)}
-	{description && <p class="mt-4 text-slate-600">{description}</p>}
-</header>
+<Heading id={id}>
+	<svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
+		<path d={icons[icon]} />
+	</svg>
+	{title}
+</Heading>
+
+<style>
+	h1, h2 {
+		display: flex;
+		align-items: center;
+		gap: 0.35em;
+		font-weight: 700;
+		line-height: 1.1;
+		letter-spacing: -0.055em;
+		scroll-margin-top: 2rem;
+	}
+	h1 { font-size: clamp(2.8rem, 6vw, 4.75rem); }
+	h2 { font-size: clamp(1.75rem, 3vw, 2.125rem); }
+	svg { width: 0.9em; height: 0.9em; color: var(--blue); }
+	@media (prefers-reduced-motion: no-preference) {
+		h1 svg { animation: title-mark 420ms var(--lift-ease); }
+	}
+	@keyframes title-mark {
+		from { transform: scale(0.68); }
+		65% { transform: scale(1.06); }
+	}
+</style>

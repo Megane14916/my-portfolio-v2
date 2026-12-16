@@ -11,6 +11,11 @@ export default defineConfig({
 	integrations: [mdx()],
 	prerenderConflictBehavior: 'error',
 	vite: {
+		// Ship small route styles with the prefetched HTML. Keep shared CSS and fonts cacheable.
+		build: {
+			assetsInlineLimit: (file, content) =>
+				file.endsWith(".css") ? content.length <= 24 * 1024 : undefined,
+		},
 		plugins: [tailwindcss()],
 		// The Node renderer loads a native binary for each platform.
 		optimizeDeps: { exclude: ['@resvg/resvg-js'] },

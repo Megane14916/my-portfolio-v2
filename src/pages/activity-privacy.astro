@@ -1,13 +1,19 @@
 ---
+import BackLink from "../components/common/BackLink.astro";
 import Layout from "../layouts/Layout.astro";
 ---
 
 <Layout title="アクティビティのデータの取り扱い" description="ダッシュボードに表示するGitHubとListenBrainzのデータの取り扱いについて。">
-	<main class="mx-auto max-w-3xl space-y-5 px-6 py-16">
-		<h1 class="text-3xl font-bold">アクティビティのデータの取り扱い</h1>
-		<p>ダッシュボードは、サイト運営者の公開ListenBrainzプロフィールから最近の再生履歴を最大3件取得します。曲・アーティスト・アルバムの情報と再生日時を表示用にキャッシュします。</p>
-		<p>閲覧者のログインは不要です。ジャケット画像を表示するときは、Cover Art Archiveの配信サーバーにアクセスします。</p>
-		<p>サイトでの表示を停止する場合は、運営者がWorkerのListenBrainzユーザー名と保存済みの履歴を削除します。ListenBrainz側の履歴は、運営者がListenBrainzで管理します。</p>
-		<p>GitHubにはサイト運営者の公開コミットへのリンクを表示します。データの取り扱いについては <a class="underline" href="https://github.com/Megane14916">GitHubの公開プロフィール</a> を通じてご連絡ください。</p>
+	<main class="page reading-page">
+		<BackLink href="/" label="Home" />
+		<h1 class="article-title mt-8">アクティビティのデータの取り扱い</h1>
+		<section class="prose-flow">
+			<h2>ListenBrainz</h2>
+			<p>ダッシュボードは、サイト運営者の公開ListenBrainzプロフィールから最近の再生履歴を最大3件取得します。曲・アーティスト・アルバムの情報と再生日時を表示用にキャッシュします。</p>
+			<p>閲覧者のログインは不要です。ジャケット画像を表示するときは、Cover Art Archiveの配信サーバーにアクセスします。</p>
+			<p>サイトでの表示を停止する場合は、運営者がWorkerのListenBrainzユーザー名と保存済みの履歴を削除します。ListenBrainz側の履歴は、運営者がListenBrainzで管理します。</p>
+			<h2>GitHub</h2>
+			<p>GitHubにはサイト運営者の公開コミットへのリンクを表示します。データの取り扱いについては <a href="https://github.com/Megane14916">GitHubの公開プロフィール</a> を通じてご連絡ください。</p>
+		</section>
 	</main>
 </Layout>
