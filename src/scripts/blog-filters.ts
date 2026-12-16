@@ -64,9 +64,14 @@ function setupFilters() {
 			let count = 0;
 			for (const { node, tags } of rows) {
 				node.hidden = selected !== "" && !tags.includes(selected);
-				if (!node.hidden) count++;
+				if (!node.hidden) node.style.setProperty("--order", String(count++));
 			}
 
+			// Alternate animation targets so retained posts replay without forcing layout.
+			if (list.dataset.query !== undefined && list.dataset.query !== query) {
+				list.toggleAttribute("data-replay");
+			}
+			list.dataset.query = query;
 			empty.hidden = count > 0;
 			list.hidden = count === 0;
 			results.textContent = `${count}件（${oldest ? "古い順" : "新しい順"}）`;

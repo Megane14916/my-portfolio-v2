@@ -105,15 +105,7 @@ const { profile, aboutHref } = Astro.props;
 	}
 
 	@media (prefers-reduced-motion: no-preference) {
-		.portrait { animation: turn-portrait 900ms cubic-bezier(.28, .12, .24, 1) backwards; }
-		.hero-avatar::before {
-			content: "";
-			position: absolute;
-			inset: -5px;
-			border-radius: 50%;
-			border: 2px solid var(--home-blue);
-			animation: portrait-ring 360ms 610ms ease-out both;
-		}
+		.portrait { animation: turn-portrait 1000ms linear backwards; }
 		.hero-name { animation: rise-in 360ms var(--lift-ease) backwards; }
 		.hero-intro { animation: rise-in 360ms 65ms var(--lift-ease) backwards; }
 		.hero-contact { animation: rise-in 360ms 110ms var(--lift-ease) backwards; }
@@ -121,12 +113,8 @@ const { profile, aboutHref } = Astro.props;
 
 	@keyframes turn-portrait {
 		from { transform: rotateY(0turn); }
+		30% { transform: rotateY(1turn); animation-timing-function: cubic-bezier(.25, .58, .4, 1); }
 		to { transform: rotateY(2turn); }
-	}
-	@keyframes portrait-ring {
-		from { opacity: 0; transform: scale(0.95); }
-		25% { opacity: 0.55; }
-		to { opacity: 0; transform: scale(1.45); }
 	}
 
 	h1 {
