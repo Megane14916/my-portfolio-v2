@@ -7,9 +7,15 @@ interface Props {
 	headings: MarkdownHeading[];
 }
 const { cover, headings } = Astro.props;
+const content = await Astro.slots.render("default");
+const marker = /<p>\[toc\]<\/p>/i.exec(content);
+const intro = marker ? content.slice(0, marker.index) : "";
+const body = marker ? content.slice(marker.index + marker[0].length) : content;
 const sections = headings.filter(h => h.depth === 2 || h.depth === 3);
 ---
 {cover && <Image src={cover} alt="" priority />}
+<div class="prose-flow">
+<Fragment set:html={intro} />
 {sections.length > 0 && (
 	<details open>
 		<summary>目次</summary>
@@ -18,13 +24,16 @@ const sections = headings.filter(h => h.depth === 2 || h.depth === 3);
 		</nav>
 	</details>
 )}
+<Fragment set:html={body} />
+</div>
 <style>
+	.prose-flow { margin-top: 2rem; }
 	img { width: 100%; height: auto; border-radius: 1.2rem; margin-top: 1.75rem; }
-	details { background: #eef4ffdf; border: 1px solid #cadbff; border-radius: 1rem; padding: 1rem 1.4rem; margin: 2rem 0; }
-	summary { cursor: pointer; font-weight: 700; color: #163ea8; }
-	nav { margin-top: 0.7rem; border-top: 1px solid #cadbff; padding-top: 0.5rem; counter-reset: section; }
-	a { display: block; padding-block: 0.32rem; font-size: 0.94rem; font-weight: 600; overflow-wrap: anywhere; }
-	a:not(.sub)::before { counter-increment: section; content: counter(section, decimal-leading-zero); color: var(--blue); font: 700 0.9rem var(--font-heading); margin-right: 0.8rem; }
-	.sub { padding-left: 1.9rem; color: var(--muted); font-weight: 500; }
+	details { background: #eef4ffdf; border-radius: 1rem; padding: 1rem 1.4rem; margin: 2rem 0; }
+	summary { cursor: pointer; font-weight: 700; color: #000; }
+	nav { margin-top: 0.7rem; }
+	nav a { display: block; color: var(--ink); text-decoration: none; padding-block: 0.65rem; font-size: 0.94rem; font-weight: 600; overflow-wrap: anywhere; }
+	a + a { border-top: 1px solid #cbd9f1; }
+	.sub { padding-left: 1rem; color: var(--muted); font-weight: 500; }
 	a:hover { color: var(--blue); text-decoration: underline; }
 </style>

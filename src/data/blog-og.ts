@@ -4,7 +4,7 @@ import { blogPath } from "./blog-urls";
 
 export const blogImageWidth = 1200;
 export const blogImageHeight = 630;
-const imageTemplateVersion = 2;
+const imageTemplateVersion = 3;
 
 export function blogImageVersion(title: string) {
 	return createHash("sha256")

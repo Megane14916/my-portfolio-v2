@@ -60,9 +60,40 @@ function card(url, html) {
 	return $.html(a);
 }
 
+// Use structured nodes so remote metadata is always plain text, including in MDX.
+function toHast(node) {
+	if (node.type === "text") return { type: "text", value: node.data };
+	const { class: className, ...properties } = node.attribs;
+	if (className) properties.className = [className];
+	return { type: "element", tagName: node.name, properties, children: node.children.map(toHast) };
+}
+
+const previews = new Map();
+export function linkCards() {
+	return async tree => {
+		for (const [index, paragraph] of tree.children.entries()) {
+			if (paragraph.tagName !== "p" || paragraph.children.length !== 1) continue;
+			const [child] = paragraph.children;
+			const href = child.tagName === "a" ? child.properties.href : child.value;
+			if (typeof href !== "string" || !/^https:\/\/\S+$/.test(href)) continue;
+			if (child.tagName === "a" && (child.children.length !== 1 || child.children[0].value !== href)) continue;
+			try {
+				const url = new URL(href);
+				if (url.origin === process.env.SITE_URL?.replace(/\/$/, "")) continue;
+				if (!previews.has(href)) previews.set(href, fetchHead(url));
+				const html = card(url, await previews.get(href));
+				tree.children[index] = toHast(load(html, null, false)("a")[0]);
+			} catch {
+				previews.delete(href);
+			}
+		}
+	};
+}
+
+// Resolve local links after the target page has been rendered.
 export async function buildCards({ dir }) {
 	const pages = new Map();
-	const cache = new Map();
+	if (!process.env.SITE_URL) return;
 	for (const section of ["blog", "works"]) {
 		const base = new URL(section + "/", dir);
 		for (const entry of await readdir(base, { withFileTypes: true })) {
@@ -82,12 +113,10 @@ export async function buildCards({ dir }) {
 			const { startOffset, endOffset } = p.sourceCodeLocation;
 			try {
 				const url = new URL(text);
-				if (!cache.has(text)) {
-					const local = url.origin === process.env.SITE_URL?.replace(/\/$/, "")
-						? pages.get(decodeURIComponent(url.pathname).replace(/\/$/, "")) : null;
-					cache.set(text, local ? Promise.resolve(local.html) : fetchHead(url));
-				}
-				output = output.slice(0, startOffset) + card(url, await cache.get(text)) + output.slice(endOffset);
+				if (url.origin !== process.env.SITE_URL.replace(/\/$/, "")) continue;
+				const local = pages.get(decodeURIComponent(url.pathname).replace(/\/$/, ""));
+				if (!local) continue;
+				output = output.slice(0, startOffset) + card(url, local.html) + output.slice(endOffset);
 			} catch {
 				// Keep the original link if the remote site is unavailable.
 			}

@@ -53,8 +53,7 @@ const preview = custom && await getImage({ src: custom, width: 1200, height: 630
 					)}
 				</div>
 			</header>
-			<ArticleGuide cover={entry.data.cover} headings={headings} />
-			<div class="prose-flow"><Content /></div>
+			<ArticleGuide cover={entry.data.cover} headings={headings}><Content /></ArticleGuide>
 			<DetailFooter title={data.title} url={new URL(Astro.url.pathname, Astro.site ?? Astro.url.origin)}
 				endpoint={`/api/works/${encodeURIComponent(data.slug)}/likes`}
 				label="作品" indexHref="/works/" previous={previous} next={next} />
@@ -69,7 +68,6 @@ const preview = custom && await getImage({ src: custom, width: 1200, height: 630
 	.period { font-weight: 600; font-size: 0.9rem; color: var(--blue); }
 	h1 { margin-top: 0.25rem; font-size: clamp(2rem, 5vw, 3.25rem); letter-spacing: -0.055em; line-height: 1.15; }
 	.tech-list { margin-top: 1rem; }
-	.prose-flow { margin-top: 2rem; }
 	header nav { margin-top: 1rem; display: flex; flex-wrap: wrap; gap: 0.75rem; }
 	header nav a { display: inline-flex; align-items: center; gap: 0.5rem; border-radius: 2rem; padding: 0.5rem 0.95rem; font-weight: 700; font-size: 0.9rem; color: white; background: var(--ink); }
 	header nav a:hover { background: var(--blue); }

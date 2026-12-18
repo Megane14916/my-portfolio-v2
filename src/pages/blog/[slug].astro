@@ -43,12 +43,11 @@ const article = {
 		<BackLink href={blogPath} label="Blog" />
 		<article>
 			<header>
-				<div class="meta"><time datetime={createdAt}>{formatBlogDateTime(date)}</time><BlogTags tags={tags} /></div>
 				<h1 class="article-title">{title}</h1>
+				<div class="meta"><time datetime={createdAt}>{formatBlogDateTime(date)}</time><BlogTags tags={tags} /></div>
 				<p class="article-lead">{description}</p>
 			</header>
-			<ArticleGuide cover={entry.data.cover} headings={headings} />
-			<div class="prose-flow"><Content /></div>
+			<ArticleGuide cover={entry.data.cover} headings={headings}><Content /></ArticleGuide>
 			<DetailFooter title={title} url={article.url} endpoint={blogPostLikesPath(slug)}
 				label="記事" indexHref={blogPath} previous={previous} next={next} />
 		</article>
@@ -61,5 +60,4 @@ const article = {
 	time { color: #1640bf; font-weight: 600; font-size: 0.9rem; }
 	h1 { margin: 1.3rem 0 1rem; text-wrap: balance; }
 	.article-lead { border-left: 3px solid var(--blue); padding-left: 1rem; }
-	.prose-flow { margin-top: 2rem; }
 </style>

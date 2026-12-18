@@ -4,10 +4,15 @@ import satori from "satori";
 import { blogImageHeight as height, blogImageWidth as width } from "../data/blog-og";
 import { profile } from "../data/profile";
 
-let font: Promise<Buffer> | undefined;
+let assets: Promise<[Buffer, Buffer, string]> | undefined;
 
 export async function renderPreview(title: string, emoji?: string) {
-	font ??= readFile("src/assets/blog/NotoSansJP-Regular.otf");
+	assets ??= Promise.all([
+		readFile("src/assets/blog/NotoSansJP-Regular.otf"),
+		readFile("node_modules/@fontsource/space-grotesk/files/space-grotesk-latin-700-normal.woff"),
+		readFile("src/assets/home/avatar.png", "base64"),
+	]);
+	const [font, wordmark, avatar] = await assets;
 	const icon = emoji && await readFile("public/fluent-emoji/" + emoji + ".png", "base64");
 	const units = [...title].reduce((n, char) => n + (char.charCodeAt(0) < 128 ? 0.6 : 1), 0);
 	const fontSize = units <= 39 ? 70 : units <= 60 ? 58 : 46;
@@ -27,8 +32,8 @@ export async function renderPreview(title: string, emoji?: string) {
 						{ type: "div", props: {
 							lang: "ja-JP", children: title,
 							style: {
-								width: "100%", textAlign: "right", fontSize, lineHeight: 1.3,
-								lineClamp: Math.floor(390 / (fontSize * 1.3)), overflow: "hidden",
+								fontFamily: "Noto Sans JP", width: "100%", textAlign: "right", fontSize, lineHeight: 1.3,
+								lineClamp: Math.floor(376 / (fontSize * 1.3)), overflow: "hidden",
 								overflowWrap: "anywhere", WebkitTextStroke: "1.5px #101931",
 							},
 						} },
@@ -37,14 +42,19 @@ export async function renderPreview(title: string, emoji?: string) {
 							style: { position: "absolute", bottom: 50, left: 60 },
 						} } : null,
 						{ type: "div", props: {
-							style: { fontSize: 44, color: "#154fff", WebkitTextStroke: "1px #154fff" },
-							children: profile.name,
+							style: { display: "flex", alignItems: "center", gap: 14, fontFamily: "Space Grotesk",
+								fontSize: 48, fontWeight: 700, letterSpacing: "-0.065em", color: "#154fff" },
+							children: [
+								{ type: "img", props: { src: "data:image/png;base64," + avatar,
+									width: 68, height: 68, style: { borderRadius: 34 } } },
+								profile.name,
+							],
 						} },
 					],
 				},
 			},
 		},
-	}, { width, height, fonts: [{ name: "Noto Sans JP", data: await font }] });
+	}, { width, height, fonts: [{ name: "Noto Sans JP", data: font }, { name: "Space Grotesk", weight: 700, data: wordmark }] });
 
 	return new Response(new Uint8Array(new Resvg(svg).render().asPng()), {
 		headers: { "Content-Type": "image/png" },
