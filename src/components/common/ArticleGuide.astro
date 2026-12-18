@@ -1,0 +1,39 @@
+---
+import { Image } from "astro:assets";
+import type { MarkdownHeading } from "astro";
+
+interface Props {
+	cover?: ImageMetadata;
+	headings: MarkdownHeading[];
+}
+const { cover, headings } = Astro.props;
+const content = await Astro.slots.render("default");
+const marker = /<p>\[toc\]<\/p>/i.exec(content);
+const intro = marker ? content.slice(0, marker.index) : "";
+const body = marker ? content.slice(marker.index + marker[0].length) : content;
+const sections = headings.filter(h => h.depth === 2 || h.depth === 3);
+---
+{cover && <Image src={cover} alt="" priority />}
+<div class="prose-flow">
+<Fragment set:html={intro} />
+{sections.length > 0 && (
+	<details open>
+		<summary>目次</summary>
+		<nav aria-label="目次">
+			{sections.map(h => <a href={"#" + h.slug} class:list={{ sub: h.depth === 3 }}>{h.text}</a>)}
+		</nav>
+	</details>
+)}
+<Fragment set:html={body} />
+</div>
+<style>
+	.prose-flow { margin-top: 2rem; }
+	img { width: 100%; height: auto; border-radius: 1.2rem; margin-top: 1.75rem; }
+	details { background: #eef4ffdf; border-radius: 1rem; padding: 1rem 1.4rem; margin: 2rem 0; }
+	summary { cursor: pointer; font-weight: 700; color: #000; }
+	nav { margin-top: 0.7rem; }
+	nav a { display: block; color: var(--ink); text-decoration: none; padding-block: 0.65rem; font-size: 0.94rem; font-weight: 600; overflow-wrap: anywhere; }
+	a + a { border-top: 1px solid #cbd9f1; }
+	.sub { padding-left: 1rem; color: var(--muted); font-weight: 500; }
+	a:hover { color: var(--blue); text-decoration: underline; }
+</style>

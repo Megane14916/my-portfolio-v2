@@ -10,7 +10,7 @@ const { tags, samePage = false } = Astro.props;
 ---
 
 {tags.length > 0 && (
-	<ul role="list" aria-label="記事のタグ" class="tags">
+	<ul role="list" aria-label="記事のタグ" class="tech-list">
 		{tags.map((tag) => (
 			<li>
 				<a href={blogTagPath(tag)} data-astro-prefetch={samePage ? "false" : undefined}>
@@ -22,8 +22,6 @@ const { tags, samePage = false } = Astro.props;
 )}
 
 <style>
-	.tags { display: flex; flex-wrap: wrap; gap: 0.35rem 0.9rem; margin-top: 0.65rem; }
-	a { display: inline-block; position: relative; font-size: 0.875rem; font-weight: 600; padding-block: 0.15rem; color: #193985; overflow-wrap: anywhere; }
-	a::before { content: "#"; color: var(--blue); padding-right: 0.08rem; }
+	a { position: relative; overflow-wrap: anywhere; }
 	a:hover { text-decoration: underline; text-underline-offset: 0.2em; }
 </style>

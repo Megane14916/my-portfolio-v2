@@ -1,4 +1,6 @@
 ---
+import ArticleGuide from "../../components/common/ArticleGuide.astro";
+import { getImage } from "astro:assets";
 import { render } from "astro:content";
 import { getSortedWorks } from "../../data/works";
 import DetailFooter from "../../components/common/DetailFooter.astro";
@@ -21,10 +23,16 @@ export async function getStaticPaths() {
 
 const { entry, previous, next } = Astro.props;
 const { data } = entry;
-const { Content } = await render(entry);
+const { Content, headings } = await render(entry);
+const custom = entry.data.ogImage;
+const preview = custom && await getImage({ src: custom, width: 1200, height: 630, fit: "cover", format: "png" });
 ---
 
-<Layout title={`${data.title} | ${profile.name}`} description={data.description}>
+<Layout title={`${data.title} | ${profile.name}`} description={data.description} article={{
+	url: new URL(Astro.url.pathname, Astro.site ?? Astro.url.origin),
+	image: preview ? new URL(preview.src, Astro.site ?? Astro.url.origin) : undefined,
+	imageAlt: preview ? data.title : profile.name + " / " + profile.role,
+}}>
 	<main class="page reading-page">
 		<BackLink href="/works/" label="Works" />
 		<article>
@@ -45,7 +53,7 @@ const { Content } = await render(entry);
 					)}
 				</div>
 			</header>
-			<div class="prose-flow"><Content /></div>
+			<ArticleGuide cover={entry.data.cover} headings={headings}><Content /></ArticleGuide>
 			<DetailFooter title={data.title} url={new URL(Astro.url.pathname, Astro.site ?? Astro.url.origin)}
 				endpoint={`/api/works/${encodeURIComponent(data.slug)}/likes`}
 				label="作品" indexHref="/works/" previous={previous} next={next} />
@@ -60,9 +68,8 @@ const { Content } = await render(entry);
 	.period { font-weight: 600; font-size: 0.9rem; color: var(--blue); }
 	h1 { margin-top: 0.25rem; font-size: clamp(2rem, 5vw, 3.25rem); letter-spacing: -0.055em; line-height: 1.15; }
 	.tech-list { margin-top: 1rem; }
-	.prose-flow { margin-top: 2rem; }
-	header nav { margin-top: 1.25rem; display: flex; flex-wrap: wrap; gap: 0.75rem; }
-	header nav a { display: inline-flex; align-items: center; gap: 0.5rem; border-radius: 2rem; padding: 0.85rem 1.5rem; font-weight: 700; font-size: 0.9rem; color: white; background: var(--ink); }
+	header nav { margin-top: 1rem; display: flex; flex-wrap: wrap; gap: 0.75rem; }
+	header nav a { display: inline-flex; align-items: center; gap: 0.5rem; border-radius: 2rem; padding: 0.5rem 0.95rem; font-weight: 700; font-size: 0.9rem; color: white; background: var(--ink); }
 	header nav a:hover { background: var(--blue); }
 	@media (max-width: 36rem) {
 		header { flex-direction: column; align-items: flex-start; gap: 1rem; padding-block: 1.25rem 2rem; }
