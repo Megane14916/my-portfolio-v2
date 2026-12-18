@@ -6,14 +6,17 @@ import { profile } from "../data/profile";
 
 let assets: Promise<[Buffer, Buffer, string]> | undefined;
 
-export async function renderPreview(title: string, emoji?: string) {
+export function previewAssets() {
 	assets ??= Promise.all([
 		readFile("src/assets/blog/NotoSansJP-Regular.otf"),
 		readFile("node_modules/@fontsource/space-grotesk/files/space-grotesk-latin-700-normal.woff"),
 		readFile("src/assets/home/avatar.png", "base64"),
 	]);
-	const [font, wordmark, avatar] = await assets;
-	const icon = emoji && await readFile("public/fluent-emoji/" + emoji + ".png", "base64");
+	return assets;
+}
+
+export async function renderPreview(title: string) {
+	const [font, wordmark, avatar] = await previewAssets();
 	const units = [...title].reduce((n, char) => n + (char.charCodeAt(0) < 128 ? 0.6 : 1), 0);
 	const fontSize = units <= 39 ? 70 : units <= 60 ? 58 : 46;
 	const svg = await satori({
@@ -37,10 +40,6 @@ export async function renderPreview(title: string, emoji?: string) {
 								overflowWrap: "anywhere", WebkitTextStroke: "1.5px #101931",
 							},
 						} },
-						icon ? { type: "img", props: {
-							src: "data:image/png;base64," + icon, width: 108, height: 108,
-							style: { position: "absolute", bottom: 50, left: 60 },
-						} } : null,
 						{ type: "div", props: {
 							style: { display: "flex", alignItems: "center", gap: 14, fontFamily: "Space Grotesk",
 								fontSize: 48, fontWeight: 700, letterSpacing: "-0.065em", color: "#154fff" },

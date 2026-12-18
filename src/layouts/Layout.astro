@@ -10,7 +10,7 @@ import NavigationStatus from "../components/common/NavigationStatus.astro";
 interface Props {
 	title?: string;
 	description?: string;
-	article?: { url: URL; image: URL; imageAlt: string };
+	article?: { url: URL; image?: URL; imageAlt: string };
 }
 
 const {
@@ -20,9 +20,7 @@ const {
 } = Astro.props;
 
 const url = article?.url ?? new URL(Astro.url.pathname, Astro.site ?? Astro.url.origin);
-const section = url.pathname.split("/")[1];
-const key = ["blog", "works"].includes(section) ? section : "site";
-const image = article?.image ?? new URL(`/og/${key}.png`, url);
+const image = article?.image ?? new URL("/og/hero.png", url);
 
 const contentAnimation = {
 	old: { name: "page-exit", duration: "110ms", easing: "ease-out", fillMode: "both" },
