@@ -1,4 +1,6 @@
 ---
+import ArticleGuide from "../../components/common/ArticleGuide.astro";
+import { getImage } from "astro:assets";
 import type { GetStaticPaths } from "astro";
 import { render } from "astro:content";
 import DetailFooter from "../../components/common/DetailFooter.astro";
@@ -25,11 +27,13 @@ export const getStaticPaths = (async () => {
 
 const { entry, slug, date, previous, next } = Astro.props;
 const { title, description, createdAt, tags } = entry.data;
-const { Content } = await render(entry);
+const { Content, headings } = await render(entry);
+const custom = entry.data.ogImage ?? entry.data.cover;
+const preview = custom && await getImage({ src: custom, width: 1200, height: 630, fit: "cover", format: "png" });
 const site = Astro.site ?? Astro.url.origin;
 const article = {
 	url: new URL(blogPostPath(slug), site),
-	image: new URL(blogImagePath(slug, title), site),
+	image: new URL(preview?.src ?? blogImagePath(slug, title), site),
 	imageAlt: title,
 };
 ---
@@ -39,12 +43,11 @@ const article = {
 		<BackLink href={blogPath} label="Blog" />
 		<article>
 			<header>
-				<time datetime={createdAt}>{formatBlogDateTime(date)}</time>
 				<h1 class="article-title">{title}</h1>
+				<div class="meta"><time datetime={createdAt}>{formatBlogDateTime(date)}</time><BlogTags tags={tags} /></div>
 				<p class="article-lead">{description}</p>
-				<BlogTags tags={tags} />
 			</header>
-			<div class="prose-flow"><Content /></div>
+			<ArticleGuide cover={entry.data.cover} headings={headings}><Content /></ArticleGuide>
 			<DetailFooter title={title} url={article.url} endpoint={blogPostLikesPath(slug)}
 				label="記事" indexHref={blogPath} previous={previous} next={next} />
 		</article>
@@ -52,8 +55,9 @@ const article = {
 </Layout>
 
 <style>
-	header { padding-block: 1.8rem 2rem; border-bottom: 1px solid var(--line); }
+	header { padding-block: 2rem 0; }
+	.meta { display: flex; align-items: center; flex-wrap: wrap; gap: 0.8rem; }
 	time { color: #1640bf; font-weight: 600; font-size: 0.9rem; }
-	h1 { margin-top: 0.8rem; }
-	.prose-flow { margin-top: 2rem; }
+	h1 { margin: 1.3rem 0 1rem; text-wrap: balance; }
+	.article-lead { border-left: 3px solid var(--blue); padding-left: 1rem; }
 </style>

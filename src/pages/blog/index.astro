@@ -1,4 +1,5 @@
 ---
+import { Image } from "astro:assets";
 import BlogTags from "../../components/blog/BlogTags.astro";
 import SectionTitle from "../../components/common/SectionTitle.astro";
 import { profile } from "../../data/profile";
@@ -56,6 +57,7 @@ const visibleTags = 5;
 					{posts.map(({ entry, slug, date }, index) => (
 						<li style={`--order: ${index}`} data-date={date} data-id={entry.id} data-tags={JSON.stringify(entry.data.tags)}>
 							<article>
+								{entry.data.cover && <Image src={entry.data.cover} alt="" width={680} />}
 								<time datetime={entry.data.createdAt}>{formatBlogDate(date)}</time>
 								<div>
 									<h2>
@@ -164,6 +166,7 @@ const visibleTags = 5;
 		background: radial-gradient(circle, #fbfcff 4px, #97b2f7 5px, transparent 5.5px) center / 100% 1.7rem no-repeat round;
 	}
 	article:has(h2 a:is(:hover, :focus-visible)) { background: #e0ebffed; border-color: #84a5ff; }
+	article img { width: 100%; aspect-ratio: 2 / 1; object-fit: cover; border-radius: 0.8rem; }
 	article > div { display: flex; flex-direction: column; flex: 1; }
 	time { font: 700 1rem/1.6 var(--font-heading); color: #1548d9; margin-top: 0.2rem; }
 	h2 { text-wrap: balance; font-weight: 700; letter-spacing: -0.025em; line-height: 1.5; font-size: clamp(1.1rem, 2vw, 1.4rem); }
@@ -171,7 +174,7 @@ const visibleTags = 5;
 	h2 a::after { position: absolute; inset: 0; content: ""; }
 	h2 a:hover { color: #123fd0; }
 	h2 svg { flex: none; color: var(--blue); }
-	article p { flex: 1; color: #384565; margin-top: 0.45rem; font-size: 0.95rem; line-height: 1.8; }
+	article p { flex: 1; color: #384565; margin: 0.45rem 0 0.9rem; font-size: 0.95rem; line-height: 1.8; }
 	@media (max-width: 42rem) {
 		article { gap: 0.35rem; padding: 1.1rem 1rem 1.1rem 2.25rem; }
 		time { font-size: 0.875rem; }

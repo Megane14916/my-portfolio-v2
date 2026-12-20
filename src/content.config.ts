@@ -44,7 +44,7 @@ const blogSchema = z.object({
 
 const works = defineCollection({
 	loader: glob({ pattern: "**/*.md", base: "./src/content/works" }),
-	schema: workSchema,
+	schema: ({ image }) => workSchema.extend({ cover: image().optional(), ogImage: image().optional() }),
 });
 
 const experiences = defineCollection({
@@ -87,7 +87,7 @@ const blog = defineCollection({
 			return id;
 		},
 	}),
-	schema: blogSchema,
+	schema: ({ image }) => blogSchema.extend({ cover: image().optional(), ogImage: image().optional() }),
 });
 
 export const collections = {

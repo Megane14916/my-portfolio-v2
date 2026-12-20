@@ -96,3 +96,16 @@ Workerは公開履歴から直近3件を読み取ります。サイトの設定�
 Cloudflare Workers に公開するときは、`wrangler.jsonc` の `BLOG_DB` に対象の D1 データベース名と ID を設定し、`npm exec -- wrangler d1 migrations apply BLOG_DB --remote` で対象 DB にマイグレーションを適用します。本番ビルド時は環境変数 `SITE_URL` に公開オリジンを設定してください。記事の canonical と OGP 画像の URL に使います。ビルド後に `npm exec -- wrangler deploy` で公開します。
 
 OGP のフォントには [Noto Sans JP 2.004](https://github.com/notofonts/noto-cjk/tree/Sans2.004/Sans/SubsetOTF/JP) を使用しています。[SIL Open Font License](src/assets/blog/OFL.txt) のもとで配布されています。
+
+## 記事の画像とリンク
+
+ブログ・作品のフロントマターで、記事ファイルからの相対パスを指定できます。
+
+```yaml
+cover: "./cover.jpg"
+ogImage: "./share.png"
+```
+
+どちらも省略できます。ブログ記事の共有画像は ogImage、cover、自動生成の順に選びます。その他のページには共通のヒーロー画像を使い、作品で ogImage を明示した場合だけ上書きします。公開時には SITE_URL に公開オリジンを指定してください。目次は本文の h2 と h3 から作ります。空行で囲んだ [toc] を単独の行に書くと、その位置に目次が入ります。省略すると本文の先頭に表示します。
+
+本文に HTTPS の URL だけの段落を置くと、開発時とビルド時にリンクカードへ変換します。プレビュー取得はビルドごとに URL 単位で共有し、リダイレクトや取得失敗時には元の表示を維持します。カードの画像はリンク先から遅延読み込みします。

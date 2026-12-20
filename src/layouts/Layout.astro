@@ -10,7 +10,7 @@ import NavigationStatus from "../components/common/NavigationStatus.astro";
 interface Props {
 	title?: string;
 	description?: string;
-	article?: { url: URL; image: URL; imageAlt: string };
+	article?: { url: URL; image?: URL; imageAlt: string };
 }
 
 const {
@@ -18,6 +18,9 @@ const {
 	description = "ポートフォリオサイト",
 	article,
 } = Astro.props;
+
+const url = article?.url ?? new URL(Astro.url.pathname, Astro.site ?? Astro.url.origin);
+const image = article?.image ?? new URL("/og/hero.png", url);
 
 const contentAnimation = {
 	old: { name: "page-exit", duration: "110ms", easing: "ease-out", fillMode: "both" },
@@ -34,21 +37,20 @@ const contentAnimation = {
 		<link rel="icon" href="/favicon.ico" />
 		<meta name="generator" content={Astro.generator} />
 		<meta name="description" content={description} />
-		{article && (
-			<>
-				<link rel="canonical" href={article.url.href} />
-				<meta property="og:type" content="article" />
-				<meta property="og:title" content={title} />
-				<meta property="og:description" content={description} />
-				<meta property="og:url" content={article.url.href} />
-				<meta property="og:image" content={article.image.href} />
-				<meta property="og:image:type" content="image/png" />
-				<meta property="og:image:width" content="1200" />
-				<meta property="og:image:height" content="630" />
-				<meta property="og:image:alt" content={article.imageAlt} />
-				<meta name="twitter:card" content="summary_large_image" />
-			</>
-		)}
+		<link rel="canonical" href={url.href} />
+		<meta property="og:type" content={article ? "article" : "website"} />
+		<meta property="og:title" content={title} />
+		<meta property="og:description" content={description} />
+		<meta property="og:url" content={url.href} />
+		<meta property="og:image" content={image.href} />
+		<meta property="og:image:type" content="image/png" />
+		<meta property="og:image:width" content="1200" />
+		<meta property="og:image:height" content="630" />
+		<meta property="og:image:alt" content={article?.imageAlt ?? title} />
+		<meta name="twitter:card" content="summary_large_image" />
+		<meta property="og:site_name" content="yoanz" />
+		<meta property="og:locale" content="ja_JP" />
+		<meta name="twitter:image" content={image.href} />
 		<title>{title}</title>
 		<ClientRouter fallback="swap" />
 	</head>
