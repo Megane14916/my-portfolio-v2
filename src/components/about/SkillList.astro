@@ -36,18 +36,16 @@ const { skills } = Astro.props;
 		grid-template-columns: auto minmax(0, 1fr);
 		align-items: center;
 		gap: 0.2rem 0.7rem;
-		background: #ffffff96;
-		border: 1px solid var(--line);
-		border-radius: 0.9rem;
+		border-bottom: 1px solid var(--line);
 		padding: 0.7rem;
 		font-size: 0.92rem;
 		font-weight: 700;
 		overflow-wrap: anywhere;
 	}
 	li :global(svg) { grid-row: 1 / 3; width: 1.7rem; height: 1.7rem; }
-	small { justify-self: start; font-size: 0.72rem; font-weight: 600; border-radius: 2rem; padding: 0.08rem 0.55rem; background: #e7eaf1; color: #434958; }
-	[data-level="confident"] { background: #cff4de; color: #115534; }
-	[data-level="practical"] { background: #dae6ff; color: #253e84; }
+	small { justify-self: start; font-size: 0.72rem; font-weight: 600; border-radius: 0.3rem; padding: 0.08rem 0.55rem; background: #e7eaf1; color: #434958; }
+	[data-level="confident"] { background: var(--yellow); color: var(--ink); }
+	[data-level="practical"] { background: var(--tonal); color: var(--on-tonal); }
 	@container (min-width: 29rem) {
 		li { grid-template-columns: auto 1fr auto; font-size: 0.85rem; column-gap: 0.5rem; padding: 0.6rem; }
 		li :global(svg) { grid-row: auto; width: 1.45rem; height: 1.45rem; }

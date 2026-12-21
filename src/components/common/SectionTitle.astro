@@ -15,7 +15,7 @@ const { title, icon, id, as: Heading = "h2" } = Astro.props;
 ---
 
 <Heading id={id}>
-	<svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
+	<svg class="section-mark" viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
 		<path d={icons[icon]} />
 	</svg>
 	{title}
@@ -25,7 +25,7 @@ const { title, icon, id, as: Heading = "h2" } = Astro.props;
 	h1, h2 {
 		display: flex;
 		align-items: center;
-		gap: 0.35em;
+		gap: 0.45em;
 		font-weight: 700;
 		line-height: 1.1;
 		letter-spacing: -0.055em;
@@ -33,7 +33,6 @@ const { title, icon, id, as: Heading = "h2" } = Astro.props;
 	}
 	h1 { font-size: clamp(2.8rem, 6vw, 4.75rem); }
 	h2 { font-size: clamp(1.75rem, 3vw, 2.125rem); }
-	svg { width: 0.9em; height: 0.9em; color: var(--blue); }
 	@media (prefers-reduced-motion: no-preference) {
 		h1 svg { animation: title-mark 420ms var(--lift-ease); }
 	}

@@ -23,6 +23,7 @@ export interface Figure {
 	rate: number;
 	phase: number;
 	opacity: number;
+	accent: boolean;
 }
 
 export function scene(width: number, height: number, seconds: number, scroll: number, overscan = 0) {
@@ -70,6 +71,9 @@ export function scene(width: number, height: number, seconds: number, scroll: nu
 
 				figures.push({
 					id: `${depth}:${row}:${column}`, form, x, y, radius, rate, opacity,
+					// Two of every four solids are yellow. A 4-step cycle swaps the colors
+				// on each repeat of the 10-shape sequence, including the rare Saturn.
+					accent: form !== "plus" && ((column + row + depth * 2) & 3) < 2,
 					phase: column * 2.4 + row * 1.3 - depth * 1.7,
 				});
 			}

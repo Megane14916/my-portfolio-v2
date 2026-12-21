@@ -19,10 +19,10 @@ function createTile(figure: Figure, renderers: Map<string, ReturnType<typeof cre
 		context.fillRect(radius - 1, 0, 2, height);
 	} else {
 		const cells = cellsPerRadius(form);
-		const key = `${radius}:${cells}`;
+		const key = `${radius}:${cells}:${figure.accent}`;
 		renderer = renderers.get(key);
 		if (!renderer) {
-			renderer = createRenderer(radius, cells);
+			renderer = createRenderer(radius, cells, figure.accent);
 			renderers.set(key, renderer);
 		}
 		width = renderer.width;

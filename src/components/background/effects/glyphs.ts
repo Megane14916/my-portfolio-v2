@@ -2,7 +2,7 @@ import { aspect, center, ramp, side } from "./frames";
 
 // Rasterize the ten glyphs once per pixel size. Stack them vertically so each
 // character is a contiguous block of pixels, including its transparent padding.
-function glyphs(width: number, height: number) {
+function glyphs(width: number, height: number, color: string) {
 	const strip = document.createElement("canvas");
 	strip.width = width;
 	strip.height = (ramp.length + 1) * height;
@@ -10,7 +10,7 @@ function glyphs(width: number, height: number) {
 	if (!ctx) throw new Error("Could not create the ASCII glyphs.");
 	ctx.textAlign = "center";
 	ctx.textBaseline = "middle";
-	ctx.fillStyle = "#2457ff";
+	ctx.fillStyle = color;
 	ctx.font = `${width * 1.54}px Consolas, monospace`;
 	for (let i = 0; i < ramp.length; i++) {
 		ctx.globalAlpha = 0.4 + 0.06 * (i + 1);
@@ -19,7 +19,7 @@ function glyphs(width: number, height: number) {
 	return new Uint32Array(ctx.getImageData(0, 0, width, strip.height).data.buffer);
 }
 
-export function createRenderer(radius: number, cells: number) {
+export function createRenderer(radius: number, cells: number, accent: boolean) {
 	// Sample fewer cells on small figures so the characters remain legible.
 	const step = Math.max(3.6, radius / cells);
 	const half = Math.floor(1.2 * radius / step);
@@ -27,7 +27,7 @@ export function createRenderer(radius: number, cells: number) {
 	const rows = Math.ceil(half / aspect) * 2 + 1;
 	const width = Math.max(4, Math.round(step * Math.min(2, devicePixelRatio)));
 	const height = Math.round(width * aspect);
-	const atlas = glyphs(width, height);
+	const atlas = glyphs(width, height, accent ? "#f2bd00" : "#2457ff");
 	const image = new ImageData(columns * width, rows * height);
 	const pixels = new Uint32Array(image.data.buffer);
 	const scale = step * cells / radius;

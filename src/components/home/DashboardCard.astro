@@ -51,7 +51,7 @@ const icons = {
 		display: flex;
 		flex-direction: column;
 		padding: var(--pad);
-		border-radius: 1.6rem;
+		border-radius: var(--panel-radius);
 	}
 
 	h3, .more {
@@ -101,7 +101,7 @@ const icons = {
 	.projects::before {
 		inset: 1.9rem 0 0;
 		border-radius: 0 1.35rem 1.6rem 1.6rem;
-		box-shadow: 0 -0.85rem 0 -0.28rem #a4bfff;
+		box-shadow: 0 -0.85rem 0 -0.28rem var(--yellow);
 	}
 	.projects::after {
 		inset: 0 auto auto 0;
@@ -122,10 +122,10 @@ const icons = {
 	}
 
 	.music {
-		--card-muted: #354367;
+		--card-muted: #493e10;
 		overflow: hidden;
-		background: #c6d9ff;
-		border-radius: 1.6rem 3.5rem 1.6rem 1.6rem;
+		background: var(--yellow);
+		border-radius: var(--panel-radius);
 	}
 	.music h3 {
 		align-items: flex-start;
@@ -153,10 +153,10 @@ const icons = {
 		padding-inline: 1rem;
 		background: #ffffffc9;
 		border: 1px solid var(--home-border);
-		border-radius: 2.6rem;
+		border-radius: var(--panel-radius);
 	}
-	.skills h3, .skills .more { padding-inline: 0.35rem; }
-	.games { background: #e5eeff; }
+	.skills h3 { padding-inline: 0.35rem; }
+	.games { background: var(--tonal); }
 	.games h3 { font-size: 1.23rem; }
 
 	.commits {
@@ -180,8 +180,8 @@ const icons = {
 	}
 
 	.blog {
-		background: #f2f6ff;
-		border: 1px solid #d3e0ff;
+		background: #fffdf4ed;
+		border: 1px solid var(--line);
 		border-radius: 0.5rem 1.5rem 1.5rem 0.5rem;
 		padding-left: calc(var(--pad) + 1rem);
 	}
