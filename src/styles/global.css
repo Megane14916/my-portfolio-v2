@@ -20,8 +20,8 @@
 	--tonal: #dbe7fff2;
 	--tonal-hover: #c4d8ff;
 	--on-tonal: #123ca8;
-	--panel-radius: 1.6rem;
-	--button-radius: 1.15rem;
+	--panel-radius: 1.15rem;
+	--button-radius: 0.85rem;
 	--tile-gap: 0.9rem;
 	--muted: #47516b;
 	--line: #263e832b;
@@ -112,7 +112,7 @@ body {
 	letter-spacing: -0.03em;
 	line-height: 1.5;
 	padding-bottom: 0.55rem;
-	background: linear-gradient(to right, var(--yellow) 1.4rem, var(--blue) 1.4rem 4.5rem, var(--tonal) 4.5rem) left bottom / 100% 3px no-repeat;
+	background: linear-gradient(to right, var(--yellow) 2.25rem, var(--blue) 2.25rem 4.5rem, var(--tonal) 4.5rem) left bottom / 100% 3px no-repeat;
 }
 .prose-flow :is(h2, h3) { scroll-margin-top: 6rem; }
 .prose-flow > h3 { border-left: 3px solid var(--blue); padding-left: 0.7rem; margin-top: 2rem; font-size: 1.2rem; font-weight: 700; }
@@ -126,7 +126,7 @@ body {
 
 .tech-list { display: flex; flex-wrap: wrap; gap: 0.4rem; }
 .tech-list li {
-	border-radius: 2rem;
+	border-radius: 0.35rem;
 	padding: 0.2rem 0.6rem;
 	background: var(--tonal);
 	color: var(--on-tonal);
@@ -154,21 +154,8 @@ body {
 ::selection { background: var(--yellow); color: var(--ink); }
 
 .section-mark {
-	width: 1.42em;
-	height: 1.42em;
-	padding: 0.29em;
-	color: white;
-	background: var(--blue);
-	border-radius: 38% 38% 38% 14%;
-	box-shadow: -0.09em 0.09em var(--yellow);
-}
-.identity-title::after {
-	content: "";
-	display: inline-block;
-	vertical-align: top;
-	margin: 0.09em 0 0 0.08em;
-	width: 0.38em;
-	aspect-ratio: 1;
-	background: var(--yellow);
-	clip-path: polygon(40% 0,60% 0,60% 26%,78% 8%,92% 22%,74% 40%,100% 40%,100% 60%,74% 60%,92% 78%,78% 92%,60% 74%,60% 100%,40% 100%,40% 74%,22% 92%,8% 78%,26% 60%,0 60%,0 40%,26% 40%,8% 22%,22% 8%,40% 26%);
+	width: 1em;
+	height: 1em;
+	color: var(--blue);
+	flex: none;
 }

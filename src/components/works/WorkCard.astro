@@ -101,15 +101,7 @@ const { work } = Astro.props;
 	}
 	.links a:hover { background: color-mix(in srgb, currentColor 15%, transparent); }
 	.links a:focus-visible { outline-color: currentColor; }
-	.cover svg {
-		width: 2.6rem;
-		height: 2.6rem;
-		padding: 0.62rem;
-		color: var(--on-tonal);
-		background: var(--tonal);
-		border-radius: 50%;
-	}
-	article:has(.tab span) .cover svg, .detail:hover .cover svg { background: var(--yellow); color: var(--ink); }
+	.cover svg { width: 1.6rem; height: 1.6rem; }
 	.cover { display: flex; justify-content: space-between; align-items: flex-start; }
 	img { margin-left: -0.3rem; width: clamp(4rem, 8vw, 6rem); }
 	h2 { margin: 1.45rem 0 0.45rem; font-size: clamp(1.55rem, 2.25vw, 1.95rem); line-height: 1.12; font-weight: 700; letter-spacing: -0.05em; overflow-wrap: anywhere; }

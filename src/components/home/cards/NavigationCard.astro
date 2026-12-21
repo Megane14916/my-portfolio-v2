@@ -31,12 +31,12 @@ const { items } = Astro.props;
 		min-height: 3.3rem;
 		padding: 0.9rem;
 		border-radius: var(--button-radius);
-		background: var(--tonal);
+		background: #ffffffec; border: 1px solid var(--line);
 		font-size: 1.1rem;
 		font-weight: 700;
 		letter-spacing: -0.03em;
 	}
-	li:first-child a, li:last-child a { border-radius: 8rem; padding-inline: 1.25rem; }
+	li:not(:first-child) a { border-color: transparent; }
 	li:nth-child(2) a { background: var(--yellow); }
 	li:nth-child(3) a { background: var(--home-blue); color: white; }
 	li:last-child a { background: var(--home-ink); color: white; }

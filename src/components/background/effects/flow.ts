@@ -71,8 +71,9 @@ export function scene(width: number, height: number, seconds: number, scroll: nu
 
 				figures.push({
 					id: `${depth}:${row}:${column}`, form, x, y, radius, rate, opacity,
-					// One warm accent every six solids, stable across scrolling and resizing.
-					accent: form !== "plus" && (column + row * 2 + depth * 3 - 1) % 6 === 0,
+					// Two of every four solids are yellow. A 4-step cycle swaps the colors
+				// on each repeat of the 10-shape sequence, including the rare Saturn.
+					accent: form !== "plus" && ((column + row + depth * 2) & 3) < 2,
 					phase: column * 2.4 + row * 1.3 - depth * 1.7,
 				});
 			}

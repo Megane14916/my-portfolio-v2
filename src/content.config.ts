@@ -4,7 +4,7 @@ import { file, glob } from "astro/loaders";
 import { z } from "astro/zod";
 
 const workSchema = z.object({
-	color: z.enum(["blue", "sky", "ink", "white", "slate"]).default("white"),
+	color: z.enum(["blue", "yellow", "sky", "ink", "white", "slate"]).default("white"),
 	title: z.string(),
 	slug: z.string(),
 	emoji: z.string().refine(

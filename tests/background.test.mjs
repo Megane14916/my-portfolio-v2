@@ -3,21 +3,32 @@ import { test } from "node:test";
 import { aspect, center, createFrames, frameIndex, side } from "../src/components/background/effects/frames.ts";
 import { scene } from "../src/components/background/effects/flow.ts";
 
-test("yellow accents stay with their solids and account for about one in six", () => {
+test("each shape is split evenly between blue and yellow without changing color in view", () => {
 	for (const width of [390, 1366]) {
 		const accents = new Map();
-		for (let t = 0; t < 240; t += 3) {
-			for (const figure of scene(width, 844, t, t * 5)) {
+		const tracks = new Map();
+		for (let t = 0; t < 1000; t += 4) {
+			for (const figure of scene(width, 844, t, t % 100)) {
 				if (figure.form === "plus") {
 					assert.equal(figure.accent, false);
 					continue;
 				}
 				if (accents.has(figure.id)) assert.equal(figure.accent, accents.get(figure.id));
 				accents.set(figure.id, figure.accent);
+				const [layer, row, column] = figure.id.split(":");
+				const key = [layer, row, Math.floor(Number(column) / 20)].join(":");
+				if (!tracks.has(key)) tracks.set(key, new Map());
+				tracks.get(key).set(figure.id, figure);
 			}
 		}
-		const share = [...accents.values()].filter(Boolean).length / accents.size;
-		assert.ok(Math.abs(share - 1 / 6) < 0.03, String(share));
+		const cycles = [...tracks.values()].filter(track => track.size === 20);
+		assert.ok(cycles.length);
+		for (const cycle of cycles) {
+			for (const form of ["ring", "box", "ball", "saturn"]) {
+				const group = [...cycle.values()].filter(figure => figure.form === form);
+				assert.equal(group.filter(figure => figure.accent).length, group.length / 2);
+			}
+		}
 	}
 });
 

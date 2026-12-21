@@ -77,9 +77,7 @@ const icons = {
 		font-size: 0.85rem;
 		font-weight: 700;
 	}
-	.more { padding-inline: 0.9rem; border-radius: 2rem; background: var(--tonal); color: var(--on-tonal); }
-	.projects .more { background: var(--yellow); color: var(--ink); }
-	.tile .more:hover { background: var(--ink); color: white; }
+	.more:hover { text-decoration: underline; text-underline-offset: 0.24em; }
 	@media (prefers-reduced-motion: no-preference) {
 		.more svg { transition: transform 160ms ease-out; }
 		.more:hover svg { transform: translateX(3px); }
@@ -124,10 +122,10 @@ const icons = {
 	}
 
 	.music {
-		--card-muted: #354367;
+		--card-muted: #493e10;
 		overflow: hidden;
-		background: var(--tonal);
-		border-radius: 1.6rem 3.5rem 1.6rem 1.6rem;
+		background: var(--yellow);
+		border-radius: var(--panel-radius);
 	}
 	.music h3 {
 		align-items: flex-start;
@@ -155,9 +153,9 @@ const icons = {
 		padding-inline: 1rem;
 		background: #ffffffc9;
 		border: 1px solid var(--home-border);
-		border-radius: 2.6rem;
+		border-radius: var(--panel-radius);
 	}
-	.skills h3, .skills .more { padding-inline: 0.35rem; }
+	.skills h3 { padding-inline: 0.35rem; }
 	.games { background: var(--tonal); }
 	.games h3 { font-size: 1.23rem; }
 
@@ -182,8 +180,8 @@ const icons = {
 	}
 
 	.blog {
-		background: var(--surface);
-		border: 1px solid #d3e0ff;
+		background: #fffdf4ed;
+		border: 1px solid var(--line);
 		border-radius: 0.5rem 1.5rem 1.5rem 0.5rem;
 		padding-left: calc(var(--pad) + 1rem);
 	}
