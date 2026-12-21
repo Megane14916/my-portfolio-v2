@@ -15,11 +15,11 @@ const { works } = Astro.props;
 </ul>
 
 <style>
-	ul { margin-top: clamp(2.25rem, 6vw, 4rem); display: grid; gap: 2.25rem 1.25rem; }
-	li { --folder: var(--blue); --sheet: #93b3ff; color: white; min-width: 0; }
-	li[data-color="sky"] { --folder: #cadcff; --sheet: #729afa; color: var(--ink); }
+	ul { margin-top: clamp(2.25rem, 6vw, 4rem); display: grid; gap: 2rem 1.25rem; }
+	li { --folder: var(--blue); --sheet: var(--yellow); color: white; min-width: 0; }
+	li[data-color="sky"] { --folder: var(--tonal); --sheet: #729afa; color: var(--ink); }
 	li[data-color="ink"] { --folder: var(--ink); --sheet: #8c9bbd; }
-	li[data-color="slate"] { --folder: #374b70; --sheet: #a1baff; }
+	li[data-color="slate"] { --folder: #2649a6; --sheet: #a1baff; }
 	li[data-color="white"] {
 		--folder: white;
 		--sheet: #bacbef;

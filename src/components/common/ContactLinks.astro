@@ -46,16 +46,17 @@ const email = socialOnly ? "" : profile.email.trim();
 		.socialOnly { width: 2rem; min-height: 2.25rem; }
 		.socialOnly :global(svg) { width: 1.15rem; height: 1.15rem; }
 	}
-	.compact:hover { color: var(--blue); }
+	.compact { border-radius: 50%; }
+	.compact:hover { color: var(--on-tonal); background: var(--tonal); }
 	a:not(.compact) {
 		border-radius: 2rem;
-		background: var(--ink);
+		background: var(--blue);
 		color: white;
 		padding: 0.5rem 1rem;
 	}
 	a:not(.compact) :global(svg) { width: 1.15rem; }
-	a.email:not(.compact) { color: var(--blue); background: #dae6ff; }
-	a:not(.compact):hover { color: white; background: var(--blue); }
+	a.email:not(.compact) { color: var(--ink); background: var(--yellow); }
+	a:not(.compact):hover { color: white; background: var(--ink); }
 	@media (max-width: 23rem) {
 		a:not(.compact) { font-size: 0.8rem; gap: 0.4rem; padding-inline: 0.7rem; }
 	}

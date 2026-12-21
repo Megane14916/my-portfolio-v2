@@ -29,8 +29,9 @@ const sections = headings.filter(h => h.depth === 2 || h.depth === 3);
 <style>
 	.prose-flow { margin-top: 2rem; }
 	img { width: 100%; height: auto; border-radius: 1.2rem; margin-top: 1.75rem; }
-	details { background: #eef4ffdf; border-radius: 1rem; padding: 1rem 1.4rem; margin: 2rem 0; }
+	details { background: var(--surface); border-radius: var(--panel-radius); padding: 1rem 1.4rem; margin: 2rem 0; }
 	summary { cursor: pointer; font-weight: 700; color: #000; }
+	summary::marker { color: var(--blue); }
 	nav { margin-top: 0.7rem; }
 	nav a { display: block; color: var(--ink); text-decoration: none; padding-block: 0.65rem; font-size: 0.94rem; font-weight: 600; overflow-wrap: anywhere; }
 	a + a { border-top: 1px solid #cbd9f1; }

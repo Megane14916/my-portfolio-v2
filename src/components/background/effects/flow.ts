@@ -23,6 +23,7 @@ export interface Figure {
 	rate: number;
 	phase: number;
 	opacity: number;
+	accent: boolean;
 }
 
 export function scene(width: number, height: number, seconds: number, scroll: number, overscan = 0) {
@@ -70,6 +71,8 @@ export function scene(width: number, height: number, seconds: number, scroll: nu
 
 				figures.push({
 					id: `${depth}:${row}:${column}`, form, x, y, radius, rate, opacity,
+					// One warm accent every six solids, stable across scrolling and resizing.
+					accent: form !== "plus" && (column + row * 2 + depth * 3 - 1) % 6 === 0,
 					phase: column * 2.4 + row * 1.3 - depth * 1.7,
 				});
 			}

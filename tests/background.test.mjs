@@ -3,6 +3,24 @@ import { test } from "node:test";
 import { aspect, center, createFrames, frameIndex, side } from "../src/components/background/effects/frames.ts";
 import { scene } from "../src/components/background/effects/flow.ts";
 
+test("yellow accents stay with their solids and account for about one in six", () => {
+	for (const width of [390, 1366]) {
+		const accents = new Map();
+		for (let t = 0; t < 240; t += 3) {
+			for (const figure of scene(width, 844, t, t * 5)) {
+				if (figure.form === "plus") {
+					assert.equal(figure.accent, false);
+					continue;
+				}
+				if (accents.has(figure.id)) assert.equal(figure.accent, accents.get(figure.id));
+				accents.set(figure.id, figure.accent);
+			}
+		}
+		const share = [...accents.values()].filter(Boolean).length / accents.size;
+		assert.ok(Math.abs(share - 1 / 6) < 0.03, String(share));
+	}
+});
+
 test("time moves nearer figures down-left faster, while scrolling only changes height", () => {
 	const start = scene(1440, 900, 0, 0);
 	const later = scene(1440, 900, 1, 0);

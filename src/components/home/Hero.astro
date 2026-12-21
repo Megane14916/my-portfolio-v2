@@ -25,7 +25,7 @@ const { profile, aboutHref } = Astro.props;
 				</div>
 			</div>
 			<div class="hero-name">
-				<h1 id="home-title">{profile.name}</h1>
+				<h1 class="identity-title" id="home-title">{profile.name}</h1>
 				<p class="hero-role"><span aria-hidden="true">&gt;_</span> {profile.role}</p>
 			</div>
 		</div>
@@ -155,13 +155,13 @@ const { profile, aboutHref } = Astro.props;
 		padding: 0 1.3rem;
 		height: 2.85rem;
 		border-radius: 2rem;
-		background: var(--home-ink);
-		color: white;
+		background: var(--yellow);
+		color: var(--ink);
 		font-weight: 700;
 		font-size: 0.95rem;
 	}
 
-	.hero-about:hover { background: var(--home-blue); }
+	.hero-about:hover { color: white; background: var(--home-blue); }
 
 	@media (max-width: 44rem) {
 		.home-hero { min-block-size: 29rem; padding-block: 6rem; }
