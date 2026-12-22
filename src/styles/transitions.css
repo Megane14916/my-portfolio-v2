@@ -14,24 +14,47 @@
 	transform-origin: 50% 12rem;
 }
 
+@property --theme-radius {
+	syntax: "<length>";
+	inherits: true;
+	initial-value: 0px;
+}
+
 @media (prefers-reduced-motion: no-preference) {
-	/* Capture one viewport instead of Astro's separate navigation layers. */
-	:root[data-theme-reveal] { view-transition-name: theme; }
+	/* Separate the fixed backdrop, live canvas layer and scrolling content. */
 	:root[data-theme-reveal] * {
 		view-transition-name: none !important;
 		transition: none !important;
 	}
-	::view-transition-old(theme),
-	::view-transition-new(theme) {
+	:root[data-theme-reveal] site-background { view-transition-name: theme-base !important; }
+	:root[data-theme-reveal] .background-effect { view-transition-name: theme-motion !important; }
+	:root[data-theme-reveal] body { view-transition-name: theme-content !important; }
+	::view-transition-group(theme-base) { z-index: 0; }
+	::view-transition-group(theme-motion) { z-index: 1; }
+	::view-transition-group(theme-content) { z-index: 2; }
+
+	:root[data-theme-reveal]::view-transition-old(*),
+	:root[data-theme-reveal]::view-transition-new(*) {
 		animation: none;
 		mix-blend-mode: normal;
 	}
-	::view-transition-new(theme) {
+	/* Only the new snapshot is live. Never cover it with a frozen frame. */
+	::view-transition-old(theme-motion) { display: none; }
+	:root[data-theme-reveal]::view-transition {
 		animation: theme-reveal 520ms cubic-bezier(.3, .05, .2, 1) both;
 	}
 	@keyframes theme-reveal {
-		from { clip-path: circle(0px at var(--reveal-origin)); }
-		to { clip-path: circle(var(--reveal-radius) at var(--reveal-origin)); }
+		from { --theme-radius: 0px; }
+		to { --theme-radius: var(--reveal-radius); }
+	}
+	::view-transition-new(theme-base) {
+		clip-path: circle(var(--theme-radius) at var(--reveal-origin));
+	}
+	::view-transition-new(theme-content) {
+		clip-path: circle(var(--theme-radius) at var(--content-origin));
+	}
+	::view-transition-old(theme-content) {
+		mask-image: radial-gradient(circle at var(--content-origin), transparent var(--theme-radius), black 0);
 	}
 
 	@keyframes rise-in {
