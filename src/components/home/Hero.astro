@@ -63,7 +63,7 @@ const { profile, aboutHref } = Astro.props;
 		z-index: -1;
 		pointer-events: none;
 		background: radial-gradient(ellipse closest-side,
-			light-dark(#fbfcffe0, #0c1220e0) 35%, light-dark(#fbfcffcf, #0c1220cf) 56%, light-dark(#fbfcff80, #0c122080) 73%, transparent);
+			light-dark(#fbfcffe0, #050608e0) 35%, light-dark(#fbfcffcf, #050608cf) 56%, light-dark(#fbfcff80, #05060880) 73%, transparent);
 	}
 	.hero-identity, .hero-contact, .hero-about {
 		display: flex;
@@ -99,7 +99,7 @@ const { profile, aboutHref } = Astro.props;
 		display: grid;
 		place-items: center;
 		background: var(--home-blue);
-		color: var(--inverse);
+		color: white;
 		font: 700 clamp(1.5rem, 3.5vw, 2.75rem)/1 var(--font-heading);
 		transform: rotateY(180deg);
 	}
@@ -161,7 +161,7 @@ const { profile, aboutHref } = Astro.props;
 		font-size: 0.95rem;
 	}
 
-	.hero-about:hover { background: var(--home-blue); }
+	.hero-about:hover { background: var(--home-blue); color: white; }
 
 	@media (max-width: 44rem) {
 		.home-hero { min-block-size: 29rem; padding-block: 6rem; }

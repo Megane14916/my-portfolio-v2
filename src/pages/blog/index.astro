@@ -97,9 +97,9 @@ const visibleTags = 5;
 		cursor: pointer;
 		border-radius: 2rem;
 	}
-	#tag-pills button { background: light-dark(#ecf2ffee, #243957); border: 1px solid light-dark(#c7d7fe, #3b5175); }
+	#tag-pills button { background: light-dark(#ecf2ffee, #183770); border: 1px solid light-dark(#c7d7fe, #3b5175); }
 	#tag-pills button:hover { border-color: var(--blue); }
-	#tag-pills button[aria-pressed="true"] { color: var(--inverse); background: var(--blue); border-color: var(--blue); }
+	#tag-pills button[aria-pressed="true"] { color: white; background: var(--blue); border-color: var(--blue); }
 	#tag-pills span { padding: 0.1rem 0.45rem; border-radius: 1rem; background: #16356812; font-size: 0.78rem; }
 	#tag-pills [aria-pressed="true"] span { background: #ffffff35; }
 	#tag-pills:not(.expanded) [data-extra][aria-pressed="false"],
@@ -155,7 +155,7 @@ const visibleTags = 5;
 		padding: 1.4rem 1.5rem 1.3rem 2.7rem;
 		border: 1px solid light-dark(#c4d6ff, #3b5175);
 		border-radius: 0.5rem 1.5rem 1.5rem 0.5rem;
-		background: light-dark(#edf3ffbf, #182338);
+		background: light-dark(#edf3ffbf, #142c59);
 		overflow-wrap: anywhere;
 	}
 	article::before {
@@ -165,7 +165,7 @@ const visibleTags = 5;
 		width: 0.8rem;
 		background: radial-gradient(circle, var(--canvas) 4px, light-dark(#97b2f7, #364f76) 5px, transparent 5.5px) center / 100% 1.7rem no-repeat round;
 	}
-	article:has(h2 a:is(:hover, :focus-visible)) { background: light-dark(#e0ebffed, #284267); border-color: #84a5ff; }
+	article:has(h2 a:is(:hover, :focus-visible)) { background: light-dark(#e0ebffed, #1c4085); border-color: #84a5ff; }
 	article img { width: 100%; aspect-ratio: 2 / 1; object-fit: cover; border-radius: 0.8rem; }
 	article > div { display: flex; flex-direction: column; flex: 1; }
 	time { font: 700 1rem/1.6 var(--font-heading); color: light-dark(#1548d9, #a6c4ff); margin-top: 0.2rem; }
@@ -173,7 +173,7 @@ const visibleTags = 5;
 	h2 a { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
 	h2 a::after { position: absolute; inset: 0; content: ""; }
 	h2 a:hover { color: light-dark(#123fd0, #a6c4ff); }
-	h2 svg { flex: none; color: var(--blue); }
+	h2 svg { flex: none; color: var(--blue-text); }
 	article p { flex: 1; color: light-dark(#384565, #d3dff6); margin: 0.45rem 0 0.9rem; font-size: 0.95rem; line-height: 1.8; }
 	@media (max-width: 42rem) {
 		article { gap: 0.35rem; padding: 1.1rem 1rem 1.1rem 2.25rem; }

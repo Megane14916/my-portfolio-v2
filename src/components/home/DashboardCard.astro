@@ -44,7 +44,7 @@ const icons = {
 	.tile {
 		--card-muted: var(--home-muted);
 		--card-line: light-dark(#19214326, #3b5175);
-		--card-accent: var(--home-blue);
+		--card-accent: var(--blue-text);
 		--pad: clamp(1.1rem, 1.9vw, 1.6rem);
 		position: relative;
 		isolation: isolate;
@@ -84,7 +84,6 @@ const icons = {
 	}
 
 	.projects {
-		--home-blue: light-dark(#154fff, #204fc4);
 		--card-muted: #e2ebff;
 		--card-line: #ffffff48;
 		--card-accent: white;
@@ -102,7 +101,7 @@ const icons = {
 	.projects::before {
 		inset: 1.9rem 0 0;
 		border-radius: 0 1.35rem 1.6rem 1.6rem;
-		box-shadow: 0 -0.85rem 0 -0.28rem light-dark(#a4bfff, #364f76);
+		box-shadow: 0 -0.85rem 0 -0.28rem light-dark(#a4bfff, #749fff);
 	}
 	.projects::after {
 		inset: 0 auto auto 0;
@@ -123,9 +122,10 @@ const icons = {
 	}
 
 	.music {
-		--card-muted: light-dark(#354367, #bbc7df);
+		--card-muted: light-dark(#354367, #e1ebff);
+		--card-accent: light-dark(var(--blue), white);
 		overflow: hidden;
-		background: light-dark(#c6d9ff, #284267);
+		background: var(--sky);
 		border-radius: 1.6rem 3.5rem 1.6rem 1.6rem;
 	}
 	.music h3 {
@@ -157,14 +157,14 @@ const icons = {
 		border-radius: 2.6rem;
 	}
 	.skills h3, .skills .more { padding-inline: 0.35rem; }
-	.games { background: light-dark(#e5eeff, #243957); }
+	.games { background: light-dark(#e5eeff, #173c80); }
 	.games h3 { font-size: 1.23rem; }
 
 	.commits {
 		--card-muted: #b9c0d6;
 		--card-line: #ffffff26;
 		--card-accent: #86aeff;
-		background: light-dark(#101528, #161e32);
+		background: #101528;
 		border-radius: 0.95rem;
 		color: white;
 	}
@@ -181,8 +181,8 @@ const icons = {
 	}
 
 	.blog {
-		background: light-dark(#f2f6ff, #182338);
-		border: 1px solid light-dark(#d3e0ff, #3b5175);
+		background: light-dark(#f2f6ff, #142c59);
+		border: 1px solid var(--edge);
 		border-radius: 0.5rem 1.5rem 1.5rem 0.5rem;
 		padding-left: calc(var(--pad) + 1rem);
 	}

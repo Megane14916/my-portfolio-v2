@@ -17,15 +17,17 @@
 	--font-heading: "Space Grotesk", "Noto Sans JP Variable", sans-serif;
 	--font-body: "Inter Variable", "Noto Sans JP Variable", sans-serif;
 	font-family: var(--font-body);
-	--ink: light-dark(#101528, #edf2ff);
-	--blue: light-dark(#154fff, #93b7ff);
+	--ink: light-dark(#101528, white);
+	--blue: #154fff;
+	--blue-text: light-dark(var(--blue), #b3caff);
 	--muted: light-dark(#47516b, #bbc7df);
 	--line: light-dark(#263e832b, #aec7ff42);
-	--canvas: light-dark(#fbfcff, #0c1220);
-	--inverse: light-dark(white, #0c1220);
-	--surface: light-dark(#ffffffcb, #182338f5);
-	--tint: light-dark(#dae6ff, #233958);
-	--edge: light-dark(#c6d9ff, #3b5175);
+	--canvas: light-dark(#fbfcff, #050608);
+	--inverse: light-dark(white, #050608);
+	--surface: light-dark(#ffffffcb, #141b2df5);
+	--tint: light-dark(#dae6ff, #1c4085);
+	--edge: light-dark(#c6d9ff, #3861ac);
+	--sky: light-dark(#c6d9ff, #2657b4);
 	color: var(--ink);
 	background: var(--canvas);
 	font-synthesis: none;
@@ -81,7 +83,7 @@ body {
 	align-items: center;
 	gap: 0.6rem;
 	min-height: 2.75rem;
-	color: var(--blue);
+	color: var(--blue-text);
 	font: 700 1rem/1.3 var(--font-heading);
 	letter-spacing: -0.02em;
 }
@@ -120,13 +122,13 @@ body {
 .prose-flow a { color: light-dark(#103ed0, #a6c4ff); text-decoration: underline; text-underline-offset: 0.2em; }
 .prose-flow blockquote { padding-left: 1rem; border-left: 3px solid #8baaff; color: var(--muted); }
 .prose-flow pre { padding: 1.2rem; border-radius: 1rem; overflow: auto; font-size: 0.9em; }
-.prose-flow :not(pre) > code { background: light-dark(#dce7ffbc, #243957); padding: 0.1em 0.25em; border-radius: 0.25rem; }
+.prose-flow :not(pre) > code { background: light-dark(#dce7ffbc, #183770); padding: 0.1em 0.25em; border-radius: 0.25rem; }
 
 .tech-list { display: flex; flex-wrap: wrap; gap: 0.4rem; }
 .tech-list li {
 	border-radius: 0.45rem;
 	padding: 0.2rem 0.6rem;
-	background: light-dark(#dbe6ffde, #243957);
+	background: light-dark(#dbe6ffde, #183770);
 	color: light-dark(#173caa, #a6c4ff);
 	font-size: 0.8rem;
 	font-weight: 600;
@@ -134,7 +136,7 @@ body {
 
 .prose-flow a.link-card {
 	display: flex;
-	background: light-dark(#f7faffed, #182338);
+	background: light-dark(#f7faffed, #142c59);
 	border: 1px solid light-dark(#c0d4ff, #3b5175);
 	border-radius: 1rem;
 	overflow: hidden;
@@ -146,5 +148,5 @@ body {
 .link-card > span { flex: 1; min-width: 0; padding: 1rem; overflow-wrap: anywhere; }
 .link-card :is(strong, span span) { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .link-card span span { font-size: 0.88rem; margin-block: 0.35rem; color: var(--muted); }
-.link-card small { color: var(--blue); }
+.link-card small { color: var(--blue-text); }
 .link-card img { width: 30%; object-fit: cover; }
