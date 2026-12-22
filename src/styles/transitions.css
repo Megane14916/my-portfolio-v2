@@ -15,6 +15,25 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
+	/* Capture one viewport instead of Astro's separate navigation layers. */
+	:root[data-theme-reveal] { view-transition-name: theme; }
+	:root[data-theme-reveal] * {
+		view-transition-name: none !important;
+		transition: none !important;
+	}
+	::view-transition-old(theme),
+	::view-transition-new(theme) {
+		animation: none;
+		mix-blend-mode: normal;
+	}
+	::view-transition-new(theme) {
+		animation: theme-reveal 520ms cubic-bezier(.3, .05, .2, 1) both;
+	}
+	@keyframes theme-reveal {
+		from { clip-path: circle(0px at var(--reveal-origin)); }
+		to { clip-path: circle(var(--reveal-radius) at var(--reveal-origin)); }
+	}
+
 	@keyframes rise-in {
 		from { opacity: 0; transform: translateY(0.85rem); }
 		to { opacity: 1; transform: none; }
