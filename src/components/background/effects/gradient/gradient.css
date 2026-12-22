@@ -6,17 +6,17 @@
 
 .mesh-gradient-sky {
 	inset: -35% -24% auto auto;
-	background: radial-gradient(ellipse, light-dark(#b5d9f2a8, #214571a8) 0%, light-dark(#cbe5f780, #18345880) 35%, transparent 69%);
+	background: radial-gradient(ellipse, light-dark(#b5d9f2a8, #472776a8) 0%, light-dark(#cbe5f780, #2d1b4880) 35%, transparent 69%);
 }
 
 .mesh-gradient-mint {
 	inset: auto auto -37% -27%;
-	background: radial-gradient(ellipse, light-dark(#b5dfd1a8, #154442a8) 0%, light-dark(#d7eee775, #16373675) 35%, transparent 70%);
+	background: radial-gradient(ellipse, light-dark(#b5dfd1a8, #542242a8) 0%, light-dark(#d7eee775, #381c3375) 35%, transparent 70%);
 }
 
 .mesh-gradient-iris {
 	inset: auto -32% -52% auto;
-	background: radial-gradient(ellipse, light-dark(#d1caf1ba, #302954ba) 0%, light-dark(#e0dcf780, #24204480) 30%, transparent 68%);
+	background: radial-gradient(ellipse, light-dark(#d1caf1ba, #452d74ba) 0%, light-dark(#e0dcf780, #2e1b4880) 30%, transparent 68%);
 }
 
 @media (max-width: 639px) {

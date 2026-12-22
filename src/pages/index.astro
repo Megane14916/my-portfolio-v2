@@ -33,9 +33,8 @@ const [books, projects, posts] = await Promise.all([
 <style>
 	.home-main {
 		--home-ink: var(--ink);
-		--home-blue: var(--blue);
-		--home-muted: light-dark(#525b70, #bbc7df);
-		--home-border: light-dark(#dce1ef, #3b5175);
+		--home-muted: light-dark(#525b70, #c6bcd2);
+		--home-border: light-dark(#dce1ef, #514064);
 		max-inline-size: 74rem;
 		margin-inline: auto;
 		padding-inline: clamp(1rem, 4vw, 2.5rem);
@@ -43,7 +42,7 @@ const [books, projects, posts] = await Promise.all([
 	}
 
 	.home-main :global(a:focus-visible) {
-		outline: 3px solid var(--card-accent, var(--home-blue));
+		outline: 3px solid var(--card-accent, var(--accent));
 		outline-offset: 3px;
 	}
 </style>

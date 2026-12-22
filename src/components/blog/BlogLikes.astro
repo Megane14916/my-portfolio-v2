@@ -9,7 +9,7 @@ const { endpoint } = Astro.props;
 <div data-blog-likes={endpoint}>
 	<div class="flex flex-wrap items-center gap-x-4 gap-y-2">
 		<button type="button" id="blog-like" aria-pressed="false" disabled
-			class="min-h-12 cursor-pointer rounded-full bg-(--tint) px-5 text-sm font-semibold text-(--blue-text) hover:bg-(--blue) hover:text-white disabled:cursor-default disabled:opacity-60 aria-pressed:bg-blue-700 aria-pressed:text-white aria-pressed:hover:bg-blue-800">
+			class="min-h-12 cursor-pointer rounded-full bg-(--tint) px-5 text-sm font-semibold text-(--accent-text) hover:bg-(--accent-fill) hover:text-white disabled:cursor-default disabled:opacity-60 aria-pressed:bg-[light-dark(var(--color-blue-700),var(--accent-fill))] aria-pressed:text-white aria-pressed:hover:bg-[light-dark(var(--color-blue-800),#672ac4)]">
 			<span aria-hidden="true">♡</span> いいね
 			<span id="blog-like-count" class="ml-2 border-l border-current/25 pl-3 tabular-nums">— 件</span>
 		</button>

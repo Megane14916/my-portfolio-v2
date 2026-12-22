@@ -20,7 +20,7 @@ import { profile } from "../../data/profile";
 
 <style>
 	.site-header {
-		background: linear-gradient(light-dark(#fbfcffed, #050608ed), light-dark(#fbfcffb0, #050608b0) 78%, transparent);
+		background: linear-gradient(light-dark(#fbfcffed, #0c0911ed), light-dark(#fbfcffb0, #0c0911b0) 78%, transparent);
 	}
 	.site-header nav {
 		font: 700 1.15rem/1.3 var(--font-heading);
@@ -29,11 +29,11 @@ import { profile } from "../../data/profile";
 	.site-header nav > div { gap: clamp(0.9rem, 3vw, 2.25rem); font-size: 0.95rem; letter-spacing: -0.02em; }
 	.site-header a { display: flex; gap: 0.5rem; align-items: center; color: var(--ink); min-height: 2rem; }
 	.site-header .wordmark {
-		color: var(--blue);
+		color: var(--accent);
 		font-size: clamp(1.25rem, 3vw, 1.65rem);
 		letter-spacing: -0.065em;
 	}
-	.site-header a:hover { color: var(--blue); }
+	.site-header a:hover { color: var(--accent); }
 	.site-header .wordmark:hover { color: var(--ink); }
 	@media (max-width: 36rem) {
 		.site-header nav > div { font-size: clamp(0.75rem, 3.5vw, 0.85rem); gap: 3vw; }

@@ -16,13 +16,13 @@ const { works } = Astro.props;
 
 <style>
 	ul { margin-top: clamp(2.25rem, 6vw, 4rem); display: grid; gap: 2.25rem 1.25rem; }
-	li { --folder: var(--blue); --sheet: #93b3ff; color: white; min-width: 0; }
-	li[data-color="sky"] { --folder: light-dark(#cadcff, #2657b4); --sheet: #729afa; color: var(--ink); }
-	li[data-color="ink"] { --folder: var(--ink); --sheet: #8c9bbd; color: var(--inverse); }
-	li[data-color="slate"] { --folder: #374b70; --sheet: #a1baff; }
+	li { --folder: var(--accent-fill); --sheet: light-dark(#93b3ff, #c49aff); color: white; min-width: 0; }
+	li[data-color="sky"] { --folder: light-dark(#cadcff, #593692); --sheet: light-dark(#729afa, #a173eb); color: var(--ink); }
+	li[data-color="ink"] { --folder: var(--ink); --sheet: light-dark(#8c9bbd, #ad98c6); color: var(--inverse); }
+	li[data-color="slate"] { --folder: light-dark(#374b70, #483755); --sheet: light-dark(#a1baff, #cdaaff); }
 	li[data-color="white"] {
-		--folder: light-dark(white, #21314a);
-		--sheet: #bacbef;
+		--folder: light-dark(white, #2b223b);
+		--sheet: light-dark(#bacbef, #9879c3);
 		color: var(--ink);
 		filter: drop-shadow(0 2px 7px #1728441c);
 	}

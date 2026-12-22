@@ -19,9 +19,9 @@ import "./effects/ascii/parallax.css";
 		contain: strict;
 		pointer-events: none;
 		background:
-			radial-gradient(ellipse at 95% 7%, light-dark(#e9f2fa, #11213a), transparent 52%),
-			radial-gradient(ellipse at 0% 88%, light-dark(#eaf4f0, #112830), transparent 52%),
-			light-dark(#fbfdff, #050608);
+			radial-gradient(ellipse at 95% 7%, light-dark(#e9f2fa, #1b102e), transparent 52%),
+			radial-gradient(ellipse at 0% 88%, light-dark(#eaf4f0, #201125), transparent 52%),
+			light-dark(#fbfdff, #0c0911);
 	}
 
 	site-background > :global(.background-effect) {
@@ -37,7 +37,7 @@ import "./effects/ascii/parallax.css";
 		content: "";
 		position: absolute;
 		inset: 0 0 calc(-24px - var(--ascii-scroll-distance, 0px) * 0.1);
-		background: radial-gradient(light-dark(#d8e2f8, #24334e) 0.9px, transparent 1.1px) center top / 24px 24px;
+		background: radial-gradient(light-dark(#d8e2f8, #342546) 0.9px, transparent 1.1px) center top / 24px 24px;
 		translate: 0 var(--dot-offset, 0px);
 	}
 
@@ -48,6 +48,16 @@ import "./effects/ascii/parallax.css";
 			animation-timing-function: linear;
 			animation-fill-mode: both;
 			animation-timeline: scroll(root block);
+		}
+	}
+
+	/* Canvas effects draw in blue; tint the rendered layer without restarting it. */
+	:global(html[data-theme="dark"]) site-background :global(canvas) {
+		filter: hue-rotate(48deg) brightness(1.35);
+	}
+	@media (prefers-color-scheme: dark) {
+		:global(html:not([data-theme])) site-background :global(canvas) {
+			filter: hue-rotate(48deg) brightness(1.35);
 		}
 	}
 
