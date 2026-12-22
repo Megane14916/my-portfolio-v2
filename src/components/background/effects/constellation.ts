@@ -66,7 +66,33 @@ export default function constellation(onError: BackgroundErrorHandler): Backgrou
 		for (const tile of tiles.values()) tile.canvas.style.translate = `0 ${-scroll * tile.rate}px`;
 	}
 
+	// Reuse the current glyph frames for the part outside the reveal circle.
+	// A second simulation would start at a different position and phase.
+	let previous: CanvasRenderingContext2D | null = null;
+	const reveal = new MutationObserver(() => {
+		previous?.canvas.remove();
+		previous = null;
+		if (!document.documentElement.hasAttribute("data-theme-reveal")) return;
+		const canvas = document.createElement("canvas");
+		previous = canvas.getContext("2d");
+		if (!previous) return;
+		const source = host.querySelector("canvas");
+		if (source) canvas.style.setProperty("--previous-filter", getComputedStyle(source).filter);
+		canvas.className = "previous-constellation";
+		canvas.classList.toggle("reading-field", host.classList.contains("reading-field"));
+		host.after(canvas);
+		paint();
+	});
+
 	function paint() {
+		if (previous) {
+			const { canvas } = previous;
+			if (canvas.width !== width || canvas.height !== height) {
+				canvas.width = width;
+				canvas.height = height;
+			}
+			previous.clearRect(0, 0, width, height);
+		}
 		const scroll = Math.max(0, window.scrollY);
 		const figures = scene(width, height, elapsed, scroll, Math.min(height * 0.3, 240));
 		const active = new Set(figures.map(({ id }) => id));
@@ -98,6 +124,10 @@ export default function constellation(onError: BackgroundErrorHandler): Backgrou
 			const worldY = y + scroll * figure.rate;
 			canvas.style.transform = `translate3d(${x - tile.width / 2}px, ${worldY - tile.height / 2}px, 0)`;
 			canvas.style.opacity = String(opacity);
+			if (previous && visible) {
+				previous.globalAlpha = opacity;
+				previous.drawImage(canvas, x - tile.width / 2, y - tile.height / 2, tile.width, tile.height);
+			}
 		}
 	}
 
@@ -117,6 +147,7 @@ export default function constellation(onError: BackgroundErrorHandler): Backgrou
 	return {
 		mount(container) {
 			host = container;
+			reveal.observe(document.documentElement, { attributeFilter: ["data-theme-reveal"] });
 			host.classList.toggle("ascii-native-scroll", nativeScroll);
 			if (!nativeScroll) window.addEventListener("scroll", () => {
 				if (running) fallbackScroll();
@@ -146,6 +177,9 @@ export default function constellation(onError: BackgroundErrorHandler): Backgrou
 		destroy() {
 			animation.pause();
 			events.abort();
+			reveal.disconnect();
+			previous?.canvas.remove();
+			previous = null;
 			observer?.disconnect();
 			host.parentElement?.style.removeProperty("--ascii-scroll-distance");
 			host.parentElement?.style.removeProperty("--dot-offset");

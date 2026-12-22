@@ -31,14 +31,14 @@ const { items } = Astro.props;
 		min-height: 3.3rem;
 		padding: 0.9rem;
 		border-radius: 1.3rem;
-		background: #c5d9ff;
+		background: var(--accent-panel);
 		font-size: 1.1rem;
 		font-weight: 700;
 		letter-spacing: -0.03em;
 	}
 	li:first-child a, li:last-child a { border-radius: 8rem; padding-inline: 1.25rem; }
-	li:nth-child(2) a { background: #ffffffcb; border: 1px solid var(--home-border); }
-	li:nth-child(3) a { background: var(--home-blue); color: white; }
-	li:last-child a { background: var(--home-ink); color: white; }
+	li:nth-child(2) a { background: var(--surface); border: 1px solid var(--home-border); }
+	li:nth-child(3) a { background: var(--accent-fill); color: white; }
+	li:last-child a { background: var(--home-ink); color: var(--inverse); }
 	nav li a:hover { text-decoration: underline; text-underline-offset: 0.2em; }
 </style>

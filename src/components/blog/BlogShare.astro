@@ -7,7 +7,7 @@ interface Props {
 }
 
 const { title, articleUrl } = Astro.props;
-const actionClass = "inline-flex min-h-12 cursor-pointer items-center gap-2 rounded-full bg-slate-950 px-4 text-sm font-semibold text-white hover:bg-blue-700";
+const actionClass = "inline-flex min-h-12 cursor-pointer items-center gap-2 rounded-full bg-(--ink) px-4 text-sm font-semibold text-(--inverse) hover:bg-(--accent-fill) hover:text-white";
 ---
 
 <div>
@@ -26,9 +26,9 @@ const actionClass = "inline-flex min-h-12 cursor-pointer items-center gap-2 roun
 			共有
 		</button>
 	</div>
-	<p id="blog-share-status" role="status" class="text-sm text-slate-600 [&:not(:empty)]:mt-2"></p>
+	<p id="blog-share-status" role="status" class="text-sm text-(--muted) [&:not(:empty)]:mt-2"></p>
 	<input id="blog-share-url" type="url" aria-label="共有リンク" readonly hidden
-		class="mt-2 w-full min-w-0 max-w-68 rounded-md border border-slate-400 px-3 py-2 text-base text-slate-800" />
+		class="mt-2 w-full min-w-0 max-w-68 rounded-md border border-slate-400 px-3 py-2 text-base text-(--ink)" />
 </div>
 
 <script>

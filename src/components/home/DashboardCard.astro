@@ -43,8 +43,8 @@ const icons = {
 <style>
 	.tile {
 		--card-muted: var(--home-muted);
-		--card-line: #19214326;
-		--card-accent: var(--home-blue);
+		--card-line: light-dark(#19214326, #514064);
+		--card-accent: var(--accent-text);
 		--pad: clamp(1.1rem, 1.9vw, 1.6rem);
 		position: relative;
 		isolation: isolate;
@@ -84,7 +84,7 @@ const icons = {
 	}
 
 	.projects {
-		--card-muted: #e2ebff;
+		--card-muted: light-dark(#e2ebff, #f6edff);
 		--card-line: #ffffff48;
 		--card-accent: white;
 		color: white;
@@ -96,12 +96,12 @@ const icons = {
 		content: "";
 		position: absolute;
 		z-index: -1;
-		background: var(--home-blue);
+		background: var(--accent-fill);
 	}
 	.projects::before {
 		inset: 1.9rem 0 0;
 		border-radius: 0 1.35rem 1.6rem 1.6rem;
-		box-shadow: 0 -0.85rem 0 -0.28rem #a4bfff;
+		box-shadow: 0 -0.85rem 0 -0.28rem light-dark(#a4bfff, #b18afc);
 	}
 	.projects::after {
 		inset: 0 auto auto 0;
@@ -118,13 +118,14 @@ const icons = {
 		width: fit-content;
 		border-top-left-radius: 1.35rem;
 		font-size: 1.65rem;
-		background: var(--home-blue);
+		background: var(--accent-fill);
 	}
 
 	.music {
-		--card-muted: #354367;
+		--card-muted: light-dark(#354367, #eee3ff);
+		--card-accent: light-dark(var(--accent), white);
 		overflow: hidden;
-		background: #c6d9ff;
+		background: var(--accent-panel);
 		border-radius: 1.6rem 3.5rem 1.6rem 1.6rem;
 	}
 	.music h3 {
@@ -151,19 +152,19 @@ const icons = {
 
 	.skills {
 		padding-inline: 1rem;
-		background: #ffffffc9;
+		background: light-dark(#ffffffc9, #1e1928);
 		border: 1px solid var(--home-border);
 		border-radius: 2.6rem;
 	}
 	.skills h3, .skills .more { padding-inline: 0.35rem; }
-	.games { background: #e5eeff; }
+	.games { background: light-dark(#e5eeff, #372355); }
 	.games h3 { font-size: 1.23rem; }
 
 	.commits {
-		--card-muted: #b9c0d6;
+		--card-muted: light-dark(#b9c0d6, #c6bcd2);
 		--card-line: #ffffff26;
-		--card-accent: #86aeff;
-		background: var(--home-ink);
+		--card-accent: light-dark(#86aeff, #c69cff);
+		background: light-dark(#101528, #15111c);
 		border-radius: 0.95rem;
 		color: white;
 	}
@@ -180,8 +181,8 @@ const icons = {
 	}
 
 	.blog {
-		background: #f2f6ff;
-		border: 1px solid #d3e0ff;
+		background: light-dark(#f2f6ff, #21192f);
+		border: 1px solid var(--edge);
 		border-radius: 0.5rem 1.5rem 1.5rem 0.5rem;
 		padding-left: calc(var(--pad) + 1rem);
 	}
@@ -190,10 +191,10 @@ const icons = {
 		position: absolute;
 		inset: 1rem auto 1rem 0.55rem;
 		width: 1rem;
-		background: radial-gradient(circle, #fff 4px, #a4bfff 5px, transparent 5.5px) center / 100% 1.6rem;
+		background: radial-gradient(circle, var(--inverse) 4px, light-dark(#a4bfff, #685087) 5px, transparent 5.5px) center / 100% 1.6rem;
 	}
 
-	.books { background: #ffffffcb; border: 1px solid var(--home-border); }
+	.books { background: var(--surface); border: 1px solid var(--home-border); }
 
 	.tile :global(.card-title) {
 		display: block;

@@ -9,16 +9,28 @@
 	font-display: swap;
 }
 
+:root[data-theme="dark"] { color-scheme: dark; }
+:root[data-theme="light"] { color-scheme: light; }
+
 :root {
+	color-scheme: light dark;
 	--font-heading: "Space Grotesk", "Noto Sans JP Variable", sans-serif;
 	--font-body: "Inter Variable", "Noto Sans JP Variable", sans-serif;
 	font-family: var(--font-body);
-	--ink: #101528;
-	--blue: #154fff;
-	--muted: #47516b;
-	--line: #263e832b;
+	--ink: light-dark(#101528, white);
+	--accent: light-dark(#154fff, #bb92ff);
+	--accent-fill: light-dark(#154fff, #7736dc);
+	--accent-text: light-dark(#154fff, #d7beff);
+	--muted: light-dark(#47516b, #c6bcd2);
+	--line: light-dark(#263e832b, #d9baff42);
+	--canvas: light-dark(#fbfcff, #0c0911);
+	--inverse: light-dark(white, #0c0911);
+	--surface: light-dark(#ffffffcb, #1b1624f5);
+	--tint: light-dark(#dae6ff, #493069);
+	--edge: light-dark(#c6d9ff, #745398);
+	--accent-panel: light-dark(#c6d9ff, #593692);
 	color: var(--ink);
-	background: #fbfcff;
+	background: var(--canvas);
 	font-synthesis: none;
 	text-rendering: optimizeLegibility;
 }
@@ -58,7 +70,7 @@ body {
 }
 
 .page :focus-visible {
-	outline: 3px solid var(--blue);
+	outline: 3px solid var(--accent);
 	outline-offset: 4px;
 }
 
@@ -72,7 +84,7 @@ body {
 	align-items: center;
 	gap: 0.6rem;
 	min-height: 2.75rem;
-	color: var(--blue);
+	color: var(--accent-text);
 	font: 700 1rem/1.3 var(--font-heading);
 	letter-spacing: -0.02em;
 }
@@ -101,41 +113,41 @@ body {
 	letter-spacing: -0.03em;
 	line-height: 1.5;
 	padding-bottom: 0.55rem;
-	background: linear-gradient(to right, var(--blue) 3rem, #c7d9ff 3rem) left bottom / 100% 3px no-repeat;
+	background: linear-gradient(to right, var(--accent) 3rem, light-dark(#c7d9ff, #514064) 3rem) left bottom / 100% 3px no-repeat;
 }
 .prose-flow :is(h2, h3) { scroll-margin-top: 6rem; }
-.prose-flow > h3 { border-left: 3px solid var(--blue); padding-left: 0.7rem; margin-top: 2rem; font-size: 1.2rem; font-weight: 700; }
+.prose-flow > h3 { border-left: 3px solid var(--accent); padding-left: 0.7rem; margin-top: 2rem; font-size: 1.2rem; font-weight: 700; }
 .prose-flow :where(ul, ol) { padding-inline-start: 1.5rem; }
 .prose-flow ul { list-style: disc; }
 .prose-flow ol { list-style: decimal; }
-.prose-flow a { color: #103ed0; text-decoration: underline; text-underline-offset: 0.2em; }
-.prose-flow blockquote { padding-left: 1rem; border-left: 3px solid #8baaff; color: var(--muted); }
+.prose-flow a { color: light-dark(#103ed0, #d6baff); text-decoration: underline; text-underline-offset: 0.2em; }
+.prose-flow blockquote { padding-left: 1rem; border-left: 3px solid light-dark(#8baaff, #a578ed); color: var(--muted); }
 .prose-flow pre { padding: 1.2rem; border-radius: 1rem; overflow: auto; font-size: 0.9em; }
-.prose-flow :not(pre) > code { background: #dce7ffbc; padding: 0.1em 0.25em; border-radius: 0.25rem; }
+.prose-flow :not(pre) > code { background: light-dark(#dce7ffbc, #382453); padding: 0.1em 0.25em; border-radius: 0.25rem; }
 
 .tech-list { display: flex; flex-wrap: wrap; gap: 0.4rem; }
 .tech-list li {
 	border-radius: 0.45rem;
 	padding: 0.2rem 0.6rem;
-	background: #dbe6ffde;
-	color: #173caa;
+	background: light-dark(#dbe6ffde, #382453);
+	color: light-dark(#173caa, #d6baff);
 	font-size: 0.8rem;
 	font-weight: 600;
 }
 
 .prose-flow a.link-card {
 	display: flex;
-	background: #f7faffed;
-	border: 1px solid #c0d4ff;
+	background: light-dark(#f7faffed, #21192f);
+	border: 1px solid light-dark(#c0d4ff, #514064);
 	border-radius: 1rem;
 	overflow: hidden;
 	color: var(--ink);
 	text-decoration: none;
 	line-height: 1.5;
 }
-.link-card:hover { border-color: var(--blue); }
+.link-card:hover { border-color: var(--accent); }
 .link-card > span { flex: 1; min-width: 0; padding: 1rem; overflow-wrap: anywhere; }
 .link-card :is(strong, span span) { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .link-card span span { font-size: 0.88rem; margin-block: 0.35rem; color: var(--muted); }
-.link-card small { color: var(--blue); }
+.link-card small { color: var(--accent-text); }
 .link-card img { width: 30%; object-fit: cover; }

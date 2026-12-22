@@ -50,7 +50,7 @@ const years = [...new Set(entries.map(({ year }) => year))];
 		left: calc(var(--rail-width) / 2);
 		translate: -50% 0;
 		width: 2px;
-		background: #c4cad6;
+		background: light-dark(#c4cad6, #514064);
 	}
 	.year::after { top: 100%; height: 1rem; }
 	article::before { top: 3.6rem; bottom: -1rem; }
@@ -60,7 +60,7 @@ const years = [...new Set(entries.map(({ year }) => year))];
 		width: var(--rail-width);
 		text-align: center;
 		background: var(--ink);
-		color: white;
+		color: var(--inverse);
 		padding-block: 0.2rem;
 		font-family: var(--font-heading);
 		border-radius: 2rem;
@@ -73,7 +73,7 @@ const years = [...new Set(entries.map(({ year }) => year))];
 	.period { color: var(--muted); font-weight: 600; font-variant-numeric: tabular-nums; font-size: 0.85rem; }
 	h3 { display: flex; flex-wrap: wrap; gap: 0.3rem 0.8rem; align-items: baseline; font-size: 1.17rem; font-weight: 700; margin-block: 0.35rem; }
 	h3 span { font: 500 0.825rem var(--font-body); color: var(--muted); }
-	.description { line-height: 1.8; color: #30394a; font-size: 0.95rem; }
+	.description { line-height: 1.8; color: light-dark(#30394a, #e1d9ec); font-size: 0.95rem; }
 	ul { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.75rem; }
-	li { background: #e6e9efde; font-size: 0.8rem; font-weight: 600; border-radius: 0.45rem; padding: 0.2rem 0.6rem; }
+	li { background: light-dark(#e6e9efde, #33283e); font-size: 0.8rem; font-weight: 600; border-radius: 0.45rem; padding: 0.2rem 0.6rem; }
 </style>

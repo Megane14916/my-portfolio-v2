@@ -87,8 +87,8 @@ const { books, projects, posts, skills, navigation } = Astro.props;
 
 	h2 {
 		width: fit-content;
-		background: #fbfcffb0;
-		box-shadow: 0 0 1rem 0.5rem #fbfcffb0;
+		background: light-dark(#fbfcffb0, #0c0911b0);
+		box-shadow: 0 0 1rem 0.5rem light-dark(#fbfcffb0, #0c0911b0);
 		display: flex;
 		align-items: center;
 		gap: 0.75rem;
@@ -99,7 +99,7 @@ const { books, projects, posts, skills, navigation } = Astro.props;
 		letter-spacing: -0.05em;
 	}
 
-	h2 svg { color: var(--home-blue); }
+	h2 svg { color: var(--accent); }
 
 	.tiles {
 		--gap: clamp(0.9rem, 1.5vw, 1.25rem);
