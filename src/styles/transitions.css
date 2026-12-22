@@ -28,8 +28,10 @@
 	}
 	:root[data-theme-reveal] site-background { view-transition-name: theme-base !important; }
 	:root[data-theme-reveal] .background-effect { view-transition-name: theme-motion !important; }
+	:root[data-theme-reveal] .previous-constellation { view-transition-name: theme-previous !important; }
 	:root[data-theme-reveal] body { view-transition-name: theme-content !important; }
 	::view-transition-group(theme-base) { z-index: 0; }
+	::view-transition-group(theme-previous),
 	::view-transition-group(theme-motion) { z-index: 1; }
 	::view-transition-group(theme-content) { z-index: 2; }
 
@@ -39,7 +41,11 @@
 		mix-blend-mode: normal;
 	}
 	/* Only the new snapshot is live. Never cover it with a frozen frame. */
+	::view-transition-old(theme-previous),
 	::view-transition-old(theme-motion) { display: none; }
+	::view-transition-new(theme-previous) {
+		mask-image: radial-gradient(circle at var(--reveal-origin), transparent var(--theme-radius), black 0);
+	}
 	:root[data-theme-reveal]::view-transition {
 		animation: theme-reveal 520ms cubic-bezier(.3, .05, .2, 1) both;
 	}
@@ -47,6 +53,7 @@
 		from { --theme-radius: 0px; }
 		to { --theme-radius: var(--reveal-radius); }
 	}
+	:root:has(.previous-constellation)::view-transition-new(theme-motion),
 	::view-transition-new(theme-base) {
 		clip-path: circle(var(--theme-radius) at var(--reveal-origin));
 	}
