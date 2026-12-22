@@ -19,9 +19,9 @@ import "./effects/ascii/parallax.css";
 		contain: strict;
 		pointer-events: none;
 		background:
-			radial-gradient(ellipse at 95% 7%, #e9f2fa, transparent 52%),
-			radial-gradient(ellipse at 0% 88%, #eaf4f0, transparent 52%),
-			#fbfdff;
+			radial-gradient(ellipse at 95% 7%, light-dark(#e9f2fa, #11213a), transparent 52%),
+			radial-gradient(ellipse at 0% 88%, light-dark(#eaf4f0, #112830), transparent 52%),
+			light-dark(#fbfdff, #0c1220);
 	}
 
 	site-background > :global(.background-effect) {
@@ -30,14 +30,14 @@ import "./effects/ascii/parallax.css";
 	}
 
 	site-background[data-effect="constellation"] {
-		background: #fbfcff;
+		background: var(--canvas);
 	}
 
 	site-background[data-effect="constellation"]::before {
 		content: "";
 		position: absolute;
 		inset: 0 0 calc(-24px - var(--ascii-scroll-distance, 0px) * 0.1);
-		background: radial-gradient(#d8e2f8 0.9px, transparent 1.1px) center top / 24px 24px;
+		background: radial-gradient(light-dark(#d8e2f8, #24334e) 0.9px, transparent 1.1px) center top / 24px 24px;
 		translate: 0 var(--dot-offset, 0px);
 	}
 
@@ -74,7 +74,7 @@ import "./effects/ascii/parallax.css";
 	}
 
 	site-background[data-effect="ascii"] {
-		background: white;
+		background: var(--inverse);
 	}
 
 	site-background :global(:where(canvas, svg)) {

@@ -16,12 +16,12 @@ const { works } = Astro.props;
 
 <style>
 	ul { margin-top: clamp(2.25rem, 6vw, 4rem); display: grid; gap: 2.25rem 1.25rem; }
-	li { --folder: var(--blue); --sheet: #93b3ff; color: white; min-width: 0; }
-	li[data-color="sky"] { --folder: #cadcff; --sheet: #729afa; color: var(--ink); }
-	li[data-color="ink"] { --folder: var(--ink); --sheet: #8c9bbd; }
+	li { --folder: light-dark(#154fff, #204fc4); --sheet: #93b3ff; color: white; min-width: 0; }
+	li[data-color="sky"] { --folder: light-dark(#cadcff, #284267); --sheet: #729afa; color: var(--ink); }
+	li[data-color="ink"] { --folder: light-dark(#101528, #182338); --sheet: #8c9bbd; }
 	li[data-color="slate"] { --folder: #374b70; --sheet: #a1baff; }
 	li[data-color="white"] {
-		--folder: white;
+		--folder: light-dark(white, #21314a);
 		--sheet: #bacbef;
 		color: var(--ink);
 		filter: drop-shadow(0 2px 7px #1728441c);

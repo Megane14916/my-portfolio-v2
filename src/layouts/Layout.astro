@@ -32,6 +32,13 @@ const contentAnimation = {
 <html lang="ja">
 	<head>
 		<meta charset="utf-8" />
+		<meta name="color-scheme" content="light dark" />
+		<script is:inline>
+			try {
+				const theme = localStorage.getItem("color-scheme");
+				if (theme === "dark" || theme === "light") document.documentElement.dataset.theme = theme;
+			} catch { /* Use the system preference when storage is blocked. */ }
+		</script>
 		<meta name="viewport" content="width=device-width" />
 		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 		<link rel="icon" href="/favicon.ico" />
@@ -89,7 +96,9 @@ const contentAnimation = {
 	}, { capture: true });
 
 	document.addEventListener("astro:before-swap", (event) => {
-		const { from, to, viewTransition } = event as TransitionBeforeSwapEvent;
+		const { from, to, viewTransition, newDocument } = event as TransitionBeforeSwapEvent;
+		const theme = document.documentElement.dataset.theme;
+		if (theme) newDocument.documentElement.dataset.theme = theme;
 		if (pagePath(from) !== pagePath(to) && !matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
 		// Skipping a native transition rejects its ready promise.

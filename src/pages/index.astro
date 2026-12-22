@@ -34,8 +34,8 @@ const [books, projects, posts] = await Promise.all([
 	.home-main {
 		--home-ink: var(--ink);
 		--home-blue: var(--blue);
-		--home-muted: #525b70;
-		--home-border: #dce1ef;
+		--home-muted: light-dark(#525b70, #bbc7df);
+		--home-border: light-dark(#dce1ef, #3b5175);
 		max-inline-size: 74rem;
 		margin-inline: auto;
 		padding-inline: clamp(1rem, 4vw, 2.5rem);
