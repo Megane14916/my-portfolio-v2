@@ -1,0 +1,54 @@
+[
+  {
+    "site": "preview",
+    "name": "blog",
+    "mode": "cold",
+    "i": 2,
+    "chrome": "Chrome/159.0.8154.113",
+    "time": "2026-12-24T15:12:14.449Z",
+    "lcp": 1366,
+    "element": "P  記事を書いたら、SNSに貼る画像もできている。Astroのビルドに画像生成を組み込むまでの",
+    "cls": 0.00007105920358672571,
+    "tbt": 759,
+    "ttfb": 86,
+    "bytes": 727224,
+    "fonts": 25,
+    "fontBytes": 606293,
+    "api": null,
+    "beacons": 0,
+    "requests": [],
+    "types": {
+      "Document": 8600,
+      "Script": 18271,
+      "Stylesheet": 42885,
+      "Font": 606293,
+      "Other": 51175
+    }
+  },
+  {
+    "site": "preview",
+    "name": "blog",
+    "mode": "warm",
+    "i": 2,
+    "chrome": "Chrome/159.0.8154.113",
+    "time": "2026-12-24T15:12:27.794Z",
+    "lcp": 972,
+    "element": "P  記事を書いたら、SNSに貼る画像もできている。Astroのビルドに画像生成を組み込むまでの",
+    "cls": 0,
+    "tbt": 496,
+    "ttfb": 3,
+    "bytes": 0,
+    "fonts": 25,
+    "fontBytes": 0,
+    "api": null,
+    "beacons": 0,
+    "requests": [],
+    "types": {
+      "Document": 0,
+      "Script": 0,
+      "Stylesheet": 0,
+      "Font": 0,
+      "Other": 0
+    }
+  }
+]

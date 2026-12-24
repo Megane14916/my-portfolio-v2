@@ -1,0 +1,70 @@
+[
+  {
+    "site": "preview",
+    "name": "article",
+    "mode": "cold",
+    "i": 2,
+    "chrome": "Chrome/159.0.8154.113",
+    "time": "2026-12-24T15:14:11.107Z",
+    "lcp": 929,
+    "element": "P  記事を書き終えて、公開ボタンを押す直前にタイトルを直したくなることがあります。たとえば「O",
+    "cls": 0,
+    "tbt": 490,
+    "ttfb": 87,
+    "bytes": 799216,
+    "fonts": 28,
+    "fontBytes": 671089,
+    "api": 2010,
+    "beacons": 0,
+    "requests": [
+      [
+        "/api/blog/share-preview/likes",
+        200,
+        2010
+      ]
+    ],
+    "types": {
+      "Document": 9838,
+      "Script": 21357,
+      "Stylesheet": 43156,
+      "Font": 671089,
+      "Image": 12507,
+      "Other": 40717,
+      "Fetch": 552
+    }
+  },
+  {
+    "site": "preview",
+    "name": "article",
+    "mode": "warm",
+    "i": 2,
+    "chrome": "Chrome/159.0.8154.113",
+    "time": "2026-12-24T15:14:25.212Z",
+    "lcp": 856,
+    "element": "P  記事を書き終えて、公開ボタンを押す直前にタイトルを直したくなることがあります。たとえば「O",
+    "cls": 0,
+    "tbt": 1064,
+    "ttfb": 4,
+    "bytes": 458,
+    "fonts": 28,
+    "fontBytes": 0,
+    "api": 1970,
+    "beacons": 0,
+    "requests": [
+      [
+        "/api/blog/share-preview/likes",
+        200,
+        1970
+      ]
+    ],
+    "types": {
+      "Document": 0,
+      "Script": 0,
+      "Stylesheet": 0,
+      "Font": 0,
+      "Image": 0,
+      "Other": 0,
+      "Fetch": 458
+    }
+  }
+]

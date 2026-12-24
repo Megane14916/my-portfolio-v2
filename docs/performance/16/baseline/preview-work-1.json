@@ -1,0 +1,70 @@
+[
+  {
+    "site": "preview",
+    "name": "work",
+    "mode": "cold",
+    "i": 1,
+    "chrome": "Chrome/159.0.8154.113",
+    "time": "2026-12-24T15:10:34.997Z",
+    "lcp": 742,
+    "element": "P  気になった箇所に感想を「栞」として残せます。本棚で進捗を管理しながら、同じ本を読んだ人の栞",
+    "cls": 0,
+    "tbt": 462,
+    "ttfb": 103,
+    "bytes": 665641,
+    "fonts": 20,
+    "fontBytes": 510881,
+    "api": 1466,
+    "beacons": 0,
+    "requests": [
+      [
+        "/api/works/book-bear/likes",
+        200,
+        1466
+      ]
+    ],
+    "types": {
+      "Document": 6780,
+      "Script": 21450,
+      "Stylesheet": 42880,
+      "Image": 42382,
+      "Font": 510881,
+      "Other": 40716,
+      "Fetch": 552
+    }
+  },
+  {
+    "site": "preview",
+    "name": "work",
+    "mode": "warm",
+    "i": 1,
+    "chrome": "Chrome/159.0.8154.113",
+    "time": "2026-12-24T15:10:47.325Z",
+    "lcp": 362,
+    "element": "P  気になった箇所に感想を「栞」として残せます。本棚で進捗を管理しながら、同じ本を読んだ人の栞",
+    "cls": 0,
+    "tbt": 182,
+    "ttfb": 4,
+    "bytes": 951,
+    "fonts": 20,
+    "fontBytes": 0,
+    "api": 715,
+    "beacons": 0,
+    "requests": [
+      [
+        "/api/works/book-bear/likes",
+        200,
+        715
+      ]
+    ],
+    "types": {
+      "Document": 0,
+      "Script": 0,
+      "Stylesheet": 0,
+      "Image": 485,
+      "Font": 0,
+      "Other": 0,
+      "Fetch": 466
+    }
+  }
+]

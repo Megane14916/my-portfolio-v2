@@ -1,0 +1,37 @@
+[
+  {
+    "host": "nintendo-github-presence.yoanz.workers.dev",
+    "path": "/api/games/01006a800016e000/image",
+    "bytes": 1279412
+  },
+  {
+    "host": "nintendo-github-presence.yoanz.workers.dev",
+    "path": "/api/games/0400813022b32000/image",
+    "bytes": 930008
+  },
+  {
+    "host": "nintendo-github-presence.yoanz.workers.dev",
+    "path": "/api/games/0100939011ed4000/image",
+    "bytes": 636148
+  },
+  {
+    "host": "yoanz.dev",
+    "path": "/fluent-emoji/cityscape.png",
+    "bytes": 32866
+  },
+  {
+    "host": "yoanz.dev",
+    "path": "/fluent-emoji/trophy.png",
+    "bytes": 32388
+  },
+  {
+    "host": "yoanz.dev",
+    "path": "/fluent-emoji/chess-pawn.png",
+    "bytes": 21912
+  },
+  {
+    "host": "yoanz.dev",
+    "path": "/_astro/avatar.BpH4zGlA_Z27rpqU.webp",
+    "bytes": 7453
+  }
+]

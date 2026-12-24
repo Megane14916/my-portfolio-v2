@@ -1,0 +1,58 @@
+[
+  {
+    "site": "prod",
+    "name": "about",
+    "mode": "cold",
+    "i": 1,
+    "chrome": "Chrome/159.0.8154.113",
+    "time": "2026-12-24T15:16:39.051Z",
+    "lcp": 1788,
+    "element": "P  大学で学びながら、Webアプリケーションを作っています。バックエンドを中心に、画面の実装か",
+    "cls": 0,
+    "tbt": 517,
+    "ttfb": 85,
+    "bytes": 755116,
+    "fonts": 22,
+    "fontBytes": 542762,
+    "api": null,
+    "beacons": 2,
+    "requests": [],
+    "types": {
+      "Document": 9414,
+      "Script": 28360,
+      "Stylesheet": 43122,
+      "Image": 98760,
+      "Font": 542762,
+      "Other": 32244,
+      "XHR": 454
+    }
+  },
+  {
+    "site": "prod",
+    "name": "about",
+    "mode": "warm",
+    "i": 1,
+    "chrome": "Chrome/159.0.8154.113",
+    "time": "2026-12-24T15:16:51.746Z",
+    "lcp": 944,
+    "element": "P  大学で学びながら、Webアプリケーションを作っています。バックエンドを中心に、画面の実装か",
+    "cls": 0,
+    "tbt": 382,
+    "ttfb": 2,
+    "bytes": 1823,
+    "fonts": 22,
+    "fontBytes": 0,
+    "api": null,
+    "beacons": 2,
+    "requests": [],
+    "types": {
+      "Document": 0,
+      "Script": 0,
+      "Stylesheet": 0,
+      "Image": 1372,
+      "Font": 0,
+      "Other": 0,
+      "XHR": 451
+    }
+  }
+]

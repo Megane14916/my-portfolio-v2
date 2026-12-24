@@ -1,0 +1,56 @@
+[
+  {
+    "site": "preview",
+    "name": "about",
+    "mode": "cold",
+    "i": 2,
+    "chrome": "Chrome/159.0.8154.113",
+    "time": "2026-12-24T15:08:08.033Z",
+    "lcp": 1402,
+    "element": "P  大学で学びながら、Webアプリケーションを作っています。バックエンドを中心に、画面の実装か",
+    "cls": 0.0001226013192276304,
+    "tbt": 519,
+    "ttfb": 220,
+    "bytes": 744320,
+    "fonts": 22,
+    "fontBytes": 543326,
+    "api": null,
+    "beacons": 0,
+    "requests": [],
+    "types": {
+      "Document": 9315,
+      "Script": 18276,
+      "Stylesheet": 43148,
+      "Image": 98865,
+      "Font": 543326,
+      "Other": 31390
+    }
+  },
+  {
+    "site": "preview",
+    "name": "about",
+    "mode": "warm",
+    "i": 2,
+    "chrome": "Chrome/159.0.8154.113",
+    "time": "2026-12-24T15:08:21.147Z",
+    "lcp": 1276,
+    "element": "P  大学で学びながら、Webアプリケーションを作っています。バックエンドを中心に、画面の実装か",
+    "cls": 0,
+    "tbt": 634,
+    "ttfb": 4,
+    "bytes": 1464,
+    "fonts": 22,
+    "fontBytes": 0,
+    "api": null,
+    "beacons": 0,
+    "requests": [],
+    "types": {
+      "Document": 0,
+      "Script": 0,
+      "Stylesheet": 0,
+      "Image": 1464,
+      "Font": 0,
+      "Other": 0
+    }
+  }
+]

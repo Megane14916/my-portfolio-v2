@@ -1,0 +1,58 @@
+[
+  {
+    "site": "prod",
+    "name": "works",
+    "mode": "cold",
+    "i": 2,
+    "chrome": "Chrome/159.0.8154.113",
+    "time": "2026-12-24T15:18:37.284Z",
+    "lcp": 1294,
+    "element": "P  Switchのプレイ状況をGitHubに表示するカード",
+    "cls": 0,
+    "tbt": 434,
+    "ttfb": 85,
+    "bytes": 952141,
+    "fonts": 23,
+    "fontBytes": 572302,
+    "api": null,
+    "beacons": 2,
+    "requests": [],
+    "types": {
+      "Document": 7393,
+      "Script": 28361,
+      "Stylesheet": 42857,
+      "Image": 251926,
+      "Font": 572302,
+      "Other": 48847,
+      "XHR": 455
+    }
+  },
+  {
+    "site": "prod",
+    "name": "works",
+    "mode": "warm",
+    "i": 2,
+    "chrome": "Chrome/159.0.8154.113",
+    "time": "2026-12-24T15:18:51.918Z",
+    "lcp": 1336,
+    "element": "P  Switchのプレイ状況をGitHubに表示するカード",
+    "cls": 0,
+    "tbt": 713,
+    "ttfb": 5,
+    "bytes": 4125,
+    "fonts": 23,
+    "fontBytes": 0,
+    "api": null,
+    "beacons": 2,
+    "requests": [],
+    "types": {
+      "Document": 0,
+      "Script": 0,
+      "Stylesheet": 0,
+      "Image": 3671,
+      "Font": 0,
+      "Other": 0,
+      "XHR": 454
+    }
+  }
+]

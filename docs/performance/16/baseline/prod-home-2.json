@@ -1,0 +1,72 @@
+[
+  {
+    "site": "prod",
+    "name": "home",
+    "mode": "cold",
+    "i": 2,
+    "chrome": "Chrome/159.0.8154.113",
+    "time": "2026-12-24T15:15:41.611Z",
+    "lcp": 1460,
+    "element": "P hero-intro バックエンドを中心に、フロントエンドやインフラも含めたWeb開発に取り組んでいます。",
+    "cls": 0.0001699896447599778,
+    "tbt": 641,
+    "ttfb": 89,
+    "bytes": 3733762,
+    "fonts": 28,
+    "fontBytes": 675711,
+    "api": 1605,
+    "beacons": 2,
+    "requests": [
+      [
+        "/api/dashboard?view=cache",
+        200,
+        1605
+      ]
+    ],
+    "types": {
+      "Document": 13340,
+      "Script": 31495,
+      "Stylesheet": 43125,
+      "Image": 2939991,
+      "Font": 675711,
+      "Other": 28325,
+      "Fetch": 1324,
+      "XHR": 451
+    }
+  },
+  {
+    "site": "prod",
+    "name": "home",
+    "mode": "warm",
+    "i": 2,
+    "chrome": "Chrome/159.0.8154.113",
+    "time": "2026-12-24T15:15:57.053Z",
+    "lcp": 1083,
+    "element": "P hero-intro バックエンドを中心に、フロントエンドやインフラも含めたWeb開発に取り組んでいます。",
+    "cls": 0,
+    "tbt": 566,
+    "ttfb": 3,
+    "bytes": 3162,
+    "fonts": 28,
+    "fontBytes": 0,
+    "api": 1258,
+    "beacons": 2,
+    "requests": [
+      [
+        "/api/dashboard?view=cache",
+        200,
+        1258
+      ]
+    ],
+    "types": {
+      "Document": 0,
+      "Script": 0,
+      "Stylesheet": 0,
+      "Image": 1377,
+      "Font": 0,
+      "Other": 0,
+      "Fetch": 1332,
+      "XHR": 453
+    }
+  }
+]
