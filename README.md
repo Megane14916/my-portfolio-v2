@@ -22,7 +22,7 @@ npm run preview   # 本番ビルドをプレビュー
 
 About 上部の長い自己紹介は [src/content/about.md](src/content/about.md) で編集します。空行で段落を分け、Markdown のリンクや箇条書きも使えます。トップの短い紹介文は [src/data/profile.ts](src/data/profile.ts) の `description` で変更できます。
 
-同じファイルの `email` は仮のアドレスです。公開用に差し替えるとトップと About の両方に反映されます。空文字にするとリンクを非表示にできます。SNS のリンクは [src/data/links.ts](src/data/links.ts) にあります。
+同じファイルの `email` は空欄です。公開用に差し替えるとトップと About の両方に反映されます。空文字にするとリンクを非表示にできます。SNS のリンクは [src/data/links.ts](src/data/links.ts) にあります。
 
 スキルは [src/data/skills.ts](src/data/skills.ts) で管理します。`categories` に複数の分類を指定できます。作品の Markdown では `github` に公開リポジトリ、`website` に公開サイトの URL を設定します。
 
@@ -38,7 +38,7 @@ About 上部の長い自己紹介は [src/content/about.md](src/content/about.md
 
 ### ローカル設定
 
-`.dev.vars` がなければ `.dev.vars.example` をコピーし、必要な値を設定します。ローカルのWorkers KVは既定のプレースホルダーで動作します。
+`.dev.vars` がなければ `.dev.vars.example` をコピーし、必要な値を設定します。ローカルのWorkers KVは本番と分離されています。
 
 | 設定 | 場所 | 用途 |
 | --- | --- | --- |
@@ -68,7 +68,7 @@ Workerは公開履歴から直近3件を読み取ります。サイトの設定�
 
 ### Nintendo Switch
 
-公開の `nintendo-github-profile` Workerから最近遊んだゲームを最大3件取得し、累計プレイ時間とカバー画像を表示します。カバー画像は取得元Workerから読み込みます。取得元で画像が未登録の場合は、画像枠にプレースホルダーを表示します。ポートフォリオ側の追加の認証情報は不要です。[最近遊んだゲームAPIの仕様](https://github.com/Megane14916/nintendo-github-profile/blob/main/docs/recent-games-api.md)
+本番では Service Binding（NINTENDO）経由で nintendo-github-presence を呼び、開発時は同じ Worker の公開 URL から最近遊んだゲームを最大3件取得し、累計プレイ時間とカバー画像を表示します。カバー画像は取得元Workerから読み込みます。取得元で画像が未登録の場合は、画像枠にプレースホルダーを表示します。ポートフォリオ側の追加の認証情報は不要です。[最近遊んだゲームAPIの仕様](https://github.com/Megane14916/nintendo-github-profile/blob/main/docs/recent-games-api.md)
 
 ### キャッシュ
 
@@ -84,16 +84,27 @@ Workerは公開履歴から直近3件を読み取ります。サイトの設定�
 
 ### 本番用KVとデプロイ
 
-1. `npm exec -- wrangler kv namespace create ACTIVITY_KV` を実行し、返されたIDを `wrangler.jsonc` の `kv_namespaces` にある `ACTIVITY_KV` の `id` に設定します。既存の `BLOG_DB` はそのまま使います。新規環境では下記のブログのマイグレーション手順も必要です。[Workers KV](https://developers.cloudflare.com/kv/get-started/)
-2. `wrangler.jsonc` の `vars` に `"LISTENBRAINZ_USERNAME": "自分のユーザー名"` を追加します。任意のGitHubトークンを使う場合は `npm exec -- wrangler secret put GITHUB_TOKEN` で登録します。[Workerの環境変数](https://developers.cloudflare.com/workers/configuration/environment-variables/) · [Worker Secrets](https://developers.cloudflare.com/workers/configuration/secrets/)
-3. `SITE_URL` に公開オリジンを設定して `npm run build` を実行し、`npm exec -- wrangler deploy` で既存のWorkerを公開します。
-4. `/api/dashboard?service=music` とトップページを確認します。
+`my-portfolio-v2` は本番の `my-portfolio-v2-activity`（ACTIVITY_KV）と `portfolio-blog`（BLOG_DB）を使います。開発時はローカルの KV・D1 を使い、別環境へのデプロイでは必ず両 ID を差し替えてください。公開する活動は GitHub の公開コミット、ListenBrainz の yoanz、Nintendo の公開プレイ履歴です。GitHub は匿名取得できるため Secret は必須ではありません。必要な場合だけ `npm exec -- wrangler secret put GITHUB_TOKEN` で公開読み取り専用トークンを登録します。.dev.vars はアップロードしません。
+
+1. `npm exec -- wrangler whoami` でアカウントを確認。更新時は `npm exec -- wrangler deployments list --name my-portfolio-v2` で正常版の Version ID を控えます。
+2. `npm exec -- wrangler d1 migrations list BLOG_DB --remote` で未適用分を確認。既存データがあれば `npm exec -- wrangler d1 export BLOG_DB --remote --output ../portfolio-before.sql` でリポジトリ外の新規ファイルに退避し、内容を確認します。旧版との互換性を確認してから `npm exec -- wrangler d1 migrations apply BLOG_DB --remote` を実行します。
+3. PowerShell で次を実行します。初回や依存変更時は先に `npm ci` を実行してください。
+
+```powershell
+$env:SITE_URL = 'https://yoanz.dev'
+npm test && npm run check && npm run build && npm exec -- wrangler deploy
+```
+
+4. https://my-portfolio-v2.yoanz.workers.dev でトップ・記事・作品を開き、canonical と OGP のホストが yoanz.dev であることを確認します。記事と作品の `/api/blog/<slug>/likes` と `/api/works/<slug>/likes` の GET、`/api/dashboard` の各サービスと `?view=cache` の再取得を確認します。外部障害の再現は npm test のモックで行います。
+
+**復旧**　正常版があれば `npm exec -- wrangler rollback <Version-ID> --name my-portfolio-v2` で戻し、同じ URL を再確認します。KV と D1 のデータは戻らないため、破壊的な変更は別途復旧計画が必要です。初回公開で戻せる版がない場合は Workers の設定で workers.dev を無効化し、修正後に再公開します。
+
 
 ## ブログ
 
 `src/content/blog/` に `<記事ID>.md` や `<記事ID>.mdx` を置きます。記事専用のコンポーネントや画像がある場合は、`<記事ID>/index.mdx` と同じフォルダにまとめられます。公開後にフォルダへ移すときは、元のファイル名と同じ記事 ID をフォルダ名に使ってください。フロントマターと URL の仕様は [ブログ機能の設計書](docs/blog-design.md) を参照してください。
 
-Cloudflare Workers に公開するときは、`wrangler.jsonc` の `BLOG_DB` に対象の D1 データベース名と ID を設定し、`npm exec -- wrangler d1 migrations apply BLOG_DB --remote` で対象 DB にマイグレーションを適用します。本番ビルド時は環境変数 `SITE_URL` に公開オリジンを設定してください。記事の canonical と OGP 画像の URL に使います。ビルド後に `npm exec -- wrangler deploy` で公開します。
+公開手順は上記の「本番用KVとデプロイ」を参照してください。SITE_URL は記事の canonical と OGP 画像の URL に使います。
 
 OGP のフォントには [Noto Sans JP 2.004](https://github.com/notofonts/noto-cjk/tree/Sans2.004/Sans/SubsetOTF/JP) を使用しています。[SIL Open Font License](src/assets/blog/OFL.txt) のもとで配布されています。
 

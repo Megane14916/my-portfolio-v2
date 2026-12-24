@@ -6,6 +6,7 @@ import { loadListenBrainz } from "./listenbrainz.ts";
 
 export interface DashboardEnv {
 	ACTIVITY_KV: ActivityKV;
+	NINTENDO?: { fetch: typeof fetch };
 	GITHUB_USERNAME: string;
 	GITHUB_TOKEN?: string;
 	LISTENBRAINZ_USERNAME?: string;
@@ -38,7 +39,7 @@ export async function dashboardResponse(request: Request, env: DashboardEnv, lif
 		service && service !== "nintendo" ? undefined : readActivity<RecentGame>(kv, lifetime, {
 			key: "nintendo:recent-games", ttl: 2 * minute, maxAge: activityMaxAge.nintendo,
 			enabled: true, cacheOnly,
-			load: loadNintendo,
+			load: () => loadNintendo(env.NINTENDO),
 		}),
 	]);
 	const responses = { github, music, nintendo };

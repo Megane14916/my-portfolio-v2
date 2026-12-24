@@ -3,20 +3,19 @@
 	"name": "my-portfolio-v2",
 	"compatibility_date": "2026-11-28",
 	"compatibility_flags": ["nodejs_compat"],
-	"vars": { "GITHUB_USERNAME": "Megane14916" },
+	"vars": { "GITHUB_USERNAME": "Megane14916", "LISTENBRAINZ_USERNAME": "yoanz" },
+	"services": [{ "binding": "NINTENDO", "service": "nintendo-github-presence" }],
 	"kv_namespaces": [
 		{
 			"binding": "ACTIVITY_KV",
-			// Local placeholder. Set the namespace ID before deployment.
-			"id": "00000000000000000000000000000000"
+			"id": "94caff8c445b4ab884916aecac673130"
 		}
 	],
 	"d1_databases": [
 		{
 			"binding": "BLOG_DB",
 			"database_name": "portfolio-blog",
-			// Local placeholder. Replace it with the target D1 database ID before deployment.
-			"database_id": "00000000-0000-0000-0000-000000000000"
+			"database_id": "d0acab47-a882-4bfa-be0f-4e95208fb67c"
 		}
 	]
 }

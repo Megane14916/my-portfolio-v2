@@ -11,12 +11,12 @@ export class UpstreamError extends Error {
 	}
 }
 
-export async function requestJson<T>(url: string, options: RequestInit & { onHeaders?(headers: Headers): void } = {}): Promise<T> {
-	const { signal, onHeaders, ...init } = options;
-	const timeout = AbortSignal.timeout(3500);
+export async function requestJson<T>(url: string, options: RequestInit & { transport?: typeof fetch; timeoutMs?: number; onHeaders?(headers: Headers): void } = {}): Promise<T> {
+	const { signal, onHeaders, transport = fetch, timeoutMs = 3500, ...init } = options;
+	const timeout = AbortSignal.timeout(timeoutMs);
 	let response: Response;
 	try {
-		response = await fetch(url, {
+		response = await transport(url, {
 			...init,
 			redirect: "manual",
 			signal: signal ? AbortSignal.any([signal, timeout]) : timeout,

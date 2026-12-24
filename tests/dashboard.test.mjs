@@ -240,6 +240,22 @@ test("a ListenBrainz failure keeps its previous snapshot only for the configured
 	assert.equal((await peek.json()).music.status, "unavailable");
 });
 
+test("Nintendo uses the bound Worker when available", async () => {
+	const env = {
+		ACTIVITY_KV: mockKV(), GITHUB_USERNAME: username,
+		NINTENDO: {
+			async fetch(url) {
+				assert.equal(this, env.NINTENDO);
+				assert.equal(new URL(url).pathname, "/api/recent-games");
+				return Response.json({ items: [] });
+			},
+		},
+	};
+	const request = new Request("https://example.test/api/dashboard?service=nintendo");
+	const result = await dashboardResponse(request, env, lifetime());
+	assert.equal((await result.json()).nintendo.status, "fresh");
+});
+
 test("Nintendo history uses the public endpoint, resolves covers, and keeps missing covers optional", async (t) => {
 	const kv = mockKV();
 	const ctx = lifetime();

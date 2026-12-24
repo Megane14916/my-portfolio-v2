@@ -53,6 +53,7 @@ function normalizeListen(listen: Listen): RecentTrack {
 export async function loadListenBrainz(username: string): Promise<RecentTrack[]> {
 	const url = `https://api.listenbrainz.org/1/user/${encodeURIComponent(username)}/listens?count=${limit}`;
 	const data = await requestJson<{ payload?: { listens?: Listen[] } }>(url, {
+		timeoutMs: 7000,
 		headers: { "User-Agent": "my-portfolio-v2/1.0 (https://github.com/Megane14916)" },
 	});
 	if (!Array.isArray(data?.payload?.listens)) throw new UpstreamError("invalid_listenbrainz_history");

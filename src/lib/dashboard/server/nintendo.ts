@@ -21,8 +21,10 @@ function normalizeGame(value: unknown): RecentGame {
 	};
 }
 
-export async function loadNintendo(): Promise<RecentGame[]> {
-	const data = await requestJson<{ items?: unknown }>(`${origin}/api/recent-games?limit=${limit}`);
+export async function loadNintendo(service?: { fetch: typeof fetch }): Promise<RecentGame[]> {
+	const data = await requestJson<{ items?: unknown }>(`${origin}/api/recent-games?limit=${limit}`, {
+		transport: service?.fetch.bind(service),
+	});
 	if (!Array.isArray(data?.items)) throw new UpstreamError("invalid_nintendo_history");
 	return data.items.slice(0, limit).map(normalizeGame);
 }
