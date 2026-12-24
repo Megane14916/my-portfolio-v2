@@ -95,10 +95,18 @@ $env:SITE_URL = 'https://yoanz.dev'
 npm test && npm run check && npm run build && npm exec -- wrangler deploy
 ```
 
-4. https://my-portfolio-v2.yoanz.workers.dev でトップ・記事・作品を開き、canonical と OGP のホストが yoanz.dev であることを確認します。記事と作品の `/api/blog/<slug>/likes` と `/api/works/<slug>/likes` の GET、`/api/dashboard` の各サービスと `?view=cache` の再取得を確認します。外部障害の再現は npm test のモックで行います。
+4. https://yoanz.dev でトップ・記事・作品を開き、canonical と OGP のホストが yoanz.dev であることを確認します。記事と作品の `/api/blog/<slug>/likes` と `/api/works/<slug>/likes` の GET、`/api/dashboard` の各サービスと `?view=cache` の再取得を確認します。外部障害の再現は npm test のモックで行います。
 
 **復旧**　正常版があれば `npm exec -- wrangler rollback <Version-ID> --name my-portfolio-v2` で戻し、同じ URL を再確認します。KV と D1 のデータは戻らないため、破壊的な変更は別途復旧計画が必要です。初回公開で戻せる版がない場合は Workers の設定で workers.dev を無効化し、修正後に再公開します。
 
+
+### 独自ドメインと転送
+
+本番は https://yoanz.dev です。ビルド時は SITE_URL=https://yoanz.dev を指定します。Wrangler の routes で Worker の Custom Domain を管理します。旧 URL https://my-portfolio-v2.yoanz.workers.dev は動作確認と障害時の退避用に維持し、canonical は本番に統一します。
+
+Cloudflare のゾーン側では www を yoanz.dev に向けるプロキシ済み CNAME と、Single Redirect「Redirect www and HTTP to HTTPS apex」を管理します。www または apex の HTTP を対象に HTTPS の apex へ 308 で転送し、パスとクエリを保持します。再デプロイ後は http://www.yoanz.dev/works/book-bear/?ref=test から同じパス・クエリの本番ページへ到達できることを確認します。
+
+転送障害時は該当ルールを無効化して修正します。ドメイン接続を撤回するときは workers.dev の応答を確認し、www の専用 CNAME と転送ルールを解除してから、Wrangler の routes 設定と Worker の Custom Domain を解除します。メール用の MX・TXT は維持します。
 
 ## ブログ
 

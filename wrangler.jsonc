@@ -1,6 +1,8 @@
 {
 	"$schema": "./node_modules/wrangler/config-schema.json",
 	"name": "my-portfolio-v2",
+	"workers_dev": true,
+	"routes": [{ "pattern": "yoanz.dev", "custom_domain": true }],
 	"compatibility_date": "2026-11-28",
 	"compatibility_flags": ["nodejs_compat"],
 	"vars": { "GITHUB_USERNAME": "Megane14916", "LISTENBRAINZ_USERNAME": "yoanz" },
