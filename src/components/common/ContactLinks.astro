@@ -20,12 +20,12 @@ const email = socialOnly ? "" : profile.email.trim();
 	);
 })}
 {email && (
-	<a class:list={["email", { compact }]} href={`mailto:${email}`} aria-label={compact ? "メール" : undefined}>
+	<a class="email" href={`mailto:${email}`}>
 		<svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true">
 			<rect x="2.5" y="4.5" width="19" height="15" rx="2" />
 			<path d="m3.5 6 8.5 7 8.5-7" />
 		</svg>
-		{!compact && email}
+		{email}
 	</a>
 )}
 

@@ -22,7 +22,7 @@ npm run preview   # 本番ビルドをプレビュー
 
 About 上部の長い自己紹介は [src/content/about.md](src/content/about.md) で編集します。空行で段落を分け、Markdown のリンクや箇条書きも使えます。トップの短い紹介文は [src/data/profile.ts](src/data/profile.ts) の `description` で変更できます。
 
-同じファイルの `email` は空欄です。公開用に差し替えるとトップと About の両方に反映されます。空文字にするとリンクを非表示にできます。SNS のリンクは [src/data/links.ts](src/data/links.ts) にあります。
+同じファイルの `email` を変更するとトップと About の両方に反映されます。空文字にするとリンクを非表示にできます。SNS のリンクは [src/data/links.ts](src/data/links.ts) にあります。
 
 スキルは [src/data/skills.ts](src/data/skills.ts) で管理します。`categories` に複数の分類を指定できます。作品の Markdown では `github` に公開リポジトリ、`website` に公開サイトの URL を設定します。
 
