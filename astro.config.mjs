@@ -7,7 +7,7 @@ import tailwindcss from '@tailwindcss/vite';
 import { defineConfig } from 'astro/config';
 
 export default defineConfig({
-	site: process.env.SITE_URL || undefined,
+	site: process.env.SITE_URL || 'https://yoanz.dev',
 	adapter: cloudflare({ prerenderEnvironment: 'node', imageService: 'compile' }),
 	session: false,
 	markdown: { processor: unified({ rehypePlugins: [linkCards] }) },
