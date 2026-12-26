@@ -1,5 +1,6 @@
 ---
 import { ClientRouter } from "astro:transitions";
+import { profile } from "../data/profile";
 import "../styles/global.css";
 import "../styles/transitions.css";
 import Background from "../components/background/Background.astro";
@@ -10,17 +11,21 @@ import NavigationStatus from "../components/common/NavigationStatus.astro";
 interface Props {
 	title?: string;
 	description?: string;
-	article?: { url: URL; image?: URL; imageAlt: string };
+	preview?: { url: URL; image?: URL; imageAlt: string };
+	publishedAt?: string;
 }
 
 const {
-	title = "My Portfolio",
-	description = "ポートフォリオサイト",
-	article,
+	title = profile.name,
+	description = profile.description,
+	preview,
+	publishedAt,
 } = Astro.props;
 
-const url = article?.url ?? new URL(Astro.url.pathname, Astro.site ?? Astro.url.origin);
-const image = article?.image ?? new URL("/og/hero.png", url);
+const url = preview?.url ?? new URL(Astro.url.pathname, Astro.site ?? Astro.url.origin);
+const image = preview?.image ?? new URL("/og/hero.png", url);
+
+const imageAlt = preview?.imageAlt ?? `${profile.name} / ${profile.role}`;
 
 const contentAnimation = {
 	old: { name: "page-exit", duration: "110ms", easing: "ease-out", fillMode: "both" },
@@ -40,12 +45,15 @@ const contentAnimation = {
 			} catch { /* Use the system preference when storage is blocked. */ }
 		</script>
 		<meta name="viewport" content="width=device-width" />
-		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<link rel="icon" href="/favicon.ico" />
+		<link rel="icon" href="/favicon.ico?v=b2" sizes="16x16 32x32 48x48" />
+		<link rel="icon" type="image/svg+xml" href="/favicon.svg?v=b2" sizes="any" />
+		<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+		<meta name="author" content={profile.name} />
 		<meta name="generator" content={Astro.generator} />
 		<meta name="description" content={description} />
 		<link rel="canonical" href={url.href} />
-		<meta property="og:type" content={article ? "article" : "website"} />
+		<meta property="og:type" content={publishedAt ? "article" : "website"} />
+		{publishedAt && <meta property="article:published_time" content={publishedAt} />}
 		<meta property="og:title" content={title} />
 		<meta property="og:description" content={description} />
 		<meta property="og:url" content={url.href} />
@@ -53,11 +61,14 @@ const contentAnimation = {
 		<meta property="og:image:type" content="image/png" />
 		<meta property="og:image:width" content="1200" />
 		<meta property="og:image:height" content="630" />
-		<meta property="og:image:alt" content={article?.imageAlt ?? title} />
+		<meta property="og:image:alt" content={imageAlt} />
 		<meta name="twitter:card" content="summary_large_image" />
-		<meta property="og:site_name" content="yoanz" />
+		<meta property="og:site_name" content={profile.name} />
 		<meta property="og:locale" content="ja_JP" />
+		<meta name="twitter:title" content={title} />
+		<meta name="twitter:description" content={description} />
 		<meta name="twitter:image" content={image.href} />
+		<meta name="twitter:image:alt" content={imageAlt} />
 		<title>{title}</title>
 		<ClientRouter fallback="swap" />
 	</head>

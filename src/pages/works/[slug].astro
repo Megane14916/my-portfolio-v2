@@ -28,7 +28,7 @@ const custom = entry.data.ogImage;
 const preview = custom && await getImage({ src: custom, width: 1200, height: 630, fit: "cover", format: "png" });
 ---
 
-<Layout title={`${data.title} | ${profile.name}`} description={data.description} article={{
+<Layout title={`${data.title} | ${profile.name}`} description={data.description} preview={{
 	url: new URL(Astro.url.pathname, Astro.site ?? Astro.url.origin),
 	image: preview ? new URL(preview.src, Astro.site ?? Astro.url.origin) : undefined,
 	imageAlt: preview ? data.title : profile.name + " / " + profile.role,
