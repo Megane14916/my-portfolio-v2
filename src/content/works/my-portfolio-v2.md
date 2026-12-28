@@ -2,11 +2,13 @@
 title: "Portfolio v2"
 slug: "my-portfolio-v2"
 color: slate
+cover: "../../assets/portfolio-preview.webp"
 emoji: "laptop"
 github: "https://github.com/Megane14916/my-portfolio-v2"
 start: "2026-09-18"
 description: "ASCIIアートの3D背景を使ったポートフォリオ"
-skills: [astro, typescript, cloudflare]
+categories: [astro]
+skills: [astro, typescript, tailwind, MDX, cloudflare, d1, KV]
 ---
 
 ## 概要

@@ -6,7 +6,7 @@ import { getSortedWorks } from "../data/works";
 export const GET: APIRoute = async ({ site }) => {
 	const [posts, works] = await Promise.all([getPublishedBlogPosts(), getSortedWorks()]);
 	const paths = [
-		"/", "/about/", "/activity-privacy/", "/works/", "/blog/",
+		"/", "/about/", "/privacy/", "/works/", "/blog/",
 		...works.map(({ data }) => `/works/${encodeURIComponent(data.slug)}/`),
 		...posts.map(({ slug }) => blogPostPath(slug)),
 	];

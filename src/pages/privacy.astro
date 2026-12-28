@@ -1,0 +1,30 @@
+---
+import { profile } from "../data/profile";
+import BackLink from "../components/common/BackLink.astro";
+import Layout from "../layouts/Layout.astro";
+---
+
+<Layout title="プライバシーポリシー" description="yoanz.dev で利用するアクセス解析、Cookie、外部サービスについて。">
+	<main class="page reading-page">
+		<BackLink href="/" label="Home" />
+		<h1 class="article-title mt-8">プライバシーポリシー</h1>
+		<section class="prose-flow">
+			<p>yoanz.dev では、サイトの表示や機能の提供、利用状況の把握のために、以下の情報を扱います。</p>
+			<h2>サイトの配信とアクセス解析</h2>
+			<p>配信と保護に Cloudflare を利用しています。アクセス時に IP アドレスやリクエスト情報が Cloudflare に送信されます。ページの閲覧数や表示速度を把握するため、Cloudflare Web Analytics を利用しています。</p>
+			<p><a href="https://developers.cloudflare.com/web-analytics/">Cloudflare Web Analytics</a> ／ <a href="https://www.cloudflare.com/privacypolicy/">Cloudflare のプライバシーポリシー</a></p>
+			<h2>Cookie とブラウザーの保存領域</h2>
+			<p>ブログ記事や作品の「いいね」の状態を確認するときに、ブラウザーを識別するランダムな値を Cookie（blog_visitor）に最長1年間保存します。いいねを付けると、対象の ID、識別子のハッシュ値、登録日時を保存します。いいねを取り消すと該当する記録を削除します。</p>
+			<p>表示テーマの選択はブラウザーのローカルストレージに保存します。ブラウザーの設定から保存データを消去できます。Cookie を消去すると以前のいいねを取り消せなくなる場合があります。</p>
+			<h2>公開アクティビティと外部画像</h2>
+			<p>トップページに表示するコミット、音楽、ゲームは運営者の公開情報です。ゲーム画像の読み込み時には nintendo-github-presence.yoanz.workers.dev にアクセスします。</p>
+			<p>ダッシュボードは、サイト運営者の公開ListenBrainzプロフィールから最近の再生履歴を最大3件取得します。曲・アーティスト・アルバムの情報と再生日時を表示用にキャッシュします。</p>
+			<p>閲覧者のログインは不要です。ジャケット画像の読み込み時は Cover Art Archive などの画像配信元にアクセスします。記事内の外部画像を表示する際にも、画像の配信元に IP アドレスなどの通信情報が送信されます。</p>
+			<p>サイトでの表示を停止する場合は、運営者がWorkerのListenBrainzユーザー名と保存済みの履歴を削除します。ListenBrainz側の履歴は、運営者がListenBrainzで管理します。</p>
+			<h2>GitHub</h2>
+			<p><a href="https://github.com/Megane14916">運営者の公開プロフィール</a>から取得したリポジトリ名、コミットメッセージの先頭行、日時とリンクを表示用にキャッシュします。</p>
+			<h2>お問い合わせ</h2>
+			<p>このサイトの情報の取り扱いに関するお問い合わせは <a href={`mailto:${profile.email}`}>{profile.email}</a> までお願いします。</p>
+		</section>
+	</main>
+</Layout>

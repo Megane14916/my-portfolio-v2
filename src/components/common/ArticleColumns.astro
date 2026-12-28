@@ -1,0 +1,86 @@
+---
+import type { MarkdownHeading } from "astro";
+
+interface Props { headings: MarkdownHeading[] }
+const sections = Astro.props.headings.filter(h => h.depth === 2 || h.depth === 3);
+---
+
+<div class:list={{ columns: sections.length > 0 }}>
+	<slot />
+	{sections.length > 0 && (
+		<nav aria-label="目次" data-article-guide>
+			<h2>目次</h2>
+			{sections.map(h => (
+				<a href={"#" + h.slug} class:list={{ sub: h.depth === 3 }}>{h.text}</a>
+			))}
+		</nav>
+	)}
+</div>
+
+<style>
+	nav { display: none; }
+	@media (min-width: 62rem) {
+		:global(main.reading-page):has(> .columns) { width: 100%; max-width: 74rem; }
+		.columns {
+			display: grid;
+			grid-template-columns: minmax(0, 1fr) clamp(16rem, 26vw, 20rem);
+			gap: clamp(2rem, 4vw, 3rem);
+		}
+		nav {
+			display: block;
+			align-self: start;
+			position: sticky;
+			top: 2rem;
+			max-height: calc(100dvh - 3rem);
+			overflow-y: auto;
+			scrollbar-width: thin;
+			padding: 0.4rem;
+			margin-top: 1rem;
+		}
+		h2 { margin: 0 0.75rem 0.6rem; font-size: 1.05rem; font-weight: 700; }
+		a {
+			display: block;
+			padding: 0.6rem 0.75rem;
+			border-radius: 0.65rem;
+			font: 600 0.92rem/1.55 var(--font-body);
+			overflow-wrap: anywhere;
+			transition: background-color 150ms, color 150ms;
+		}
+		a.sub { padding-left: 1.65rem; font-weight: 500; }
+		a:is(:hover, [aria-current]) { background: #dce8ff; color: black; }
+	}
+</style>
+
+<script>
+	import { onPageLoad } from "../../scripts/page-lifecycle";
+
+	onPageLoad(signal => {
+		const guide = document.querySelector<HTMLElement>("[data-article-guide]");
+		if (!guide) return;
+		const links = [...guide.querySelectorAll("a")];
+		const headings = links.map(link => document.getElementById(decodeURIComponent(link.hash.slice(1))));
+		let active = -1;
+		const update = () => {
+			if (!guide.offsetWidth) return;
+			const threshold = Math.max(100, innerHeight * 0.2);
+			let next = 0;
+			for (const [i, heading] of headings.entries()) {
+				if (!heading) continue;
+				if (heading.getBoundingClientRect().top > threshold) break;
+				next = i;
+			}
+			if (scrollY + innerHeight >= document.documentElement.scrollHeight - 1) next = links.length - 1;
+			if (next === active) return;
+			links[active]?.removeAttribute("aria-current");
+			links[next]?.setAttribute("aria-current", "location");
+			active = next;
+			const link = links[next];
+			if (link.offsetTop < guide.scrollTop || link.offsetTop + link.offsetHeight > guide.scrollTop + guide.clientHeight) {
+				guide.scrollTop = link.offsetTop - guide.clientHeight / 2;
+			}
+		};
+		update();
+		window.addEventListener("scroll", update, { passive: true, signal });
+		window.addEventListener("resize", update, { signal });
+	});
+</script>

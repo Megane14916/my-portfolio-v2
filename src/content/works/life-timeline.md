@@ -6,10 +6,8 @@ emoji: "hourglass-not-done"
 github: "https://github.com/Megane14916/life-timeline"
 start: "2025-08-01"
 description: "学習や活動の記録を時系列で整理するアプリ"
-skills:
-  - typescript
-  - astro
-  - tailwind
+categories: [react, FastAPI]
+skills: [react, typescript, vite, python, FastAPI]
 featured: false
 ---
 

@@ -20,11 +20,6 @@ import ActivityCardContent from "./ActivityCardContent.astro";
 	</template>
 </ActivityCardContent>
 
-<div class="music-attribution">
-	<a class="card-meta card-link" href="https://listenbrainz.org/">ListenBrainz</a>
-	<a class="card-meta card-link" href="/activity-privacy/">データの取り扱い</a>
-</div>
-
 <style>
 	.track-link {
 		display: flex;
@@ -63,15 +58,6 @@ import ActivityCardContent from "./ActivityCardContent.astro";
 		margin-inline-start: calc(44px + 0.55rem);
 		line-height: 1.1;
 	}
-
-	.music-attribution {
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-		gap: 0.6rem;
-		margin-block-start: 0.8rem;
-	}
-	.music-attribution .card-meta { font-size: 0.7rem; text-decoration: underline; }
 
 	@media (min-width: 64rem) {
 		.album-art { border-radius: 8px; }

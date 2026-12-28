@@ -3,15 +3,15 @@ title: "Netatsui Grand Prix"
 slug: "netatsui-grandprix"
 color: white
 emoji: "trophy"
-github: "https://github.com/Megane14916/netatwi-frontend"
+github:
+  - https://github.com/Megane14916/netatwi-frontend
+  - https://github.com/Megane14916/netatwi-backend
 website: "https://n-1gp.vercel.app/"
 start: "2026-08-21"
 end: "2026-08-30"
 description: "ハッカソンで制作したWebアプリケーション"
-skills:
-  - react
-  - typescript
-  - supabase
+categories: [react, flask]
+skills: [next, react, typescript, tailwind, SWR, python, flask, SQLAlchemy, postgres, Neon, cloud-run, vercel, R2]
 featured: true
 ---
 

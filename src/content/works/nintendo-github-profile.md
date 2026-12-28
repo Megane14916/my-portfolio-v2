@@ -7,7 +7,8 @@ github: "https://github.com/Megane14916/nintendo-github-profile"
 website: "https://github.com/Megane14916"
 start: "2026-11-24"
 description: "Switchのプレイ状況をGitHubに表示するカード"
-skills: [typescript, hono, cloudflare]
+categories: [hono]
+skills: [typescript, hono, SVG, cloudflare, d1, Wrangler, vitest]
 ---
 
 ## 概要

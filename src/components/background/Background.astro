@@ -20,12 +20,11 @@ import "./effects/ascii/parallax.css";
 		pointer-events: none;
 		background:
 			radial-gradient(ellipse at 95% 7%, light-dark(#e9f2fa, #1b102e), transparent 52%),
-			radial-gradient(ellipse at 0% 88%, light-dark(#eaf4f0, #201125), transparent 52%),
-			light-dark(#fbfdff, #0c0911);
+			radial-gradient(ellipse at 0% 88%, light-dark(#f1f3f8, #201125), transparent 52%),
+			var(--canvas);
 	}
 
-	site-background > :global(.background-effect),
-	site-background > :global(.previous-constellation) {
+	site-background > :global(.background-effect) {
 		position: absolute;
 		inset: 0;
 	}
@@ -43,20 +42,13 @@ import "./effects/ascii/parallax.css";
 	}
 
 	@supports (animation-timeline: scroll(root block)) and (animation-range: 0px 1px) {
-		site-background[data-effect="constellation"]::before {
+		site-background[data-effect="constellation"]:has(> :global(.ascii-native-scroll))::before {
 			animation-name: dot-scroll;
 			animation-duration: auto;
 			animation-timing-function: linear;
 			animation-fill-mode: both;
 			animation-timeline: scroll(root block);
 		}
-	}
-
-	/* The temporary canvas keeps the original tint until the circle passes. */
-	site-background > :global(canvas.previous-constellation) {
-		width: 100%;
-		height: 100%;
-		filter: var(--previous-filter, none);
 	}
 
 	/* Canvas effects draw in blue; tint the rendered layer without restarting it. */

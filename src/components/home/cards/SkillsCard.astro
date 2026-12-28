@@ -1,6 +1,7 @@
 ---
 import SkillIcon from "../../common/SkillIcon.astro";
-import { proficiencyLabels, type Skill } from "../../../data/skills";
+import ProficiencyBadge from "../../common/ProficiencyBadge.astro";
+import type { Skill } from "../../../data/skills";
 
 interface Props {
 	items: Skill[];
@@ -11,10 +12,10 @@ const { items } = Astro.props;
 
 <ul aria-label="主要スキルと習熟度">
 	{items.map(({ id, name, proficiency }) => (
-		<li title={`${name}（${proficiencyLabels[proficiency]}）`}>
+		<li>
 			<SkillIcon id={id} />
 			{name}
-			<span>{proficiencyLabels[proficiency]}</span>
+			<ProficiencyBadge {proficiency} compact />
 		</li>
 	))}
 </ul>
@@ -25,10 +26,11 @@ const { items } = Astro.props;
 		display: flex;
 		flex-wrap: wrap;
 		align-items: center;
-		justify-content: space-between;
+		justify-content: space-evenly;
 		gap: 0.6rem 0.1rem;
 	}
 	li {
+		flex: 1 0 auto;
 		display: grid;
 		justify-items: center;
 		gap: 0.25rem;
@@ -36,5 +38,4 @@ const { items } = Astro.props;
 		letter-spacing: -0.02em;
 		font-weight: 700;
 	}
-	span { font-size: 0.675rem; font-weight: 500; color: var(--card-muted); }
 </style>

@@ -4,6 +4,7 @@ import { file, glob } from "astro/loaders";
 import { z } from "astro/zod";
 
 const workSchema = z.object({
+	categories: z.array(z.string().min(1)).min(1),
 	color: z.enum(["blue", "sky", "ink", "white", "slate"]).default("white"),
 	title: z.string(),
 	slug: z.string(),
@@ -16,7 +17,7 @@ const workSchema = z.object({
 	end: z.coerce.date().optional(),
 	description: z.string(),
 	skills: z.array(z.string()),
-	github: z.url().optional(),
+	github: z.union([z.url().transform(url => [url]), z.array(z.url())]).default([]),
 	website: z.url().optional(),
 	featured: z.boolean().default(false),
 	thumbnail: z.string().optional(),

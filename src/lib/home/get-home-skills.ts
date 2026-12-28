@@ -1,5 +1,7 @@
-import { skills } from "../../data/skills";
+import { skillsById } from "../../data/skills";
+
+const featured = ["typescript", "react", "hono", "python", "flask"] as const;
 
 export function getHomeSkills() {
-	return skills.filter(({ proficiency }) => proficiency !== "learning").slice(0, 5);
+	return featured.map(id => skillsById[id]);
 }

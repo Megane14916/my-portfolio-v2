@@ -6,7 +6,8 @@ emoji: "bell"
 github: "https://github.com/Megane14916/line-reminder-bot"
 start: "2026-11-14"
 description: "家族の提出物や持ち物を管理するLINE Bot"
-skills: [typescript, hono, cloudflare]
+categories: [hono]
+skills: [typescript, hono, cloudflare, d1, vitest, actions]
 ---
 
 ## 概要

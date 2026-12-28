@@ -18,9 +18,9 @@ const { items } = Astro.props;
 				<div>
 					<h4>{data.title}</h4>
 					<p>{data.description}</p>
-					{data.skills.length > 0 && (
-						<ul aria-label="使用技術">
-							{data.skills.map((skill) => <li>{getSkillName(skill)}</li>)}
+					{data.categories.length > 0 && (
+						<ul aria-label="カテゴリ">
+							{data.categories.map((skill) => <li>{getSkillName(skill)}</li>)}
 						</ul>
 					)}
 				</div>

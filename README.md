@@ -24,7 +24,7 @@ About 上部の長い自己紹介は [src/content/about.md](src/content/about.md
 
 同じファイルの `email` を変更するとトップと About の両方に反映されます。空文字にするとリンクを非表示にできます。SNS のリンクは [src/data/links.ts](src/data/links.ts) にあります。
 
-スキルは [src/data/skills.ts](src/data/skills.ts) で管理します。`categories` に複数の分類を指定できます。作品の Markdown では `github` に公開リポジトリ、`website` に公開サイトの URL を設定します。
+スキルは [src/data/skills.ts](src/data/skills.ts) で管理します。`categories` に複数の分類を指定できます。作品の Markdown では `categories` に一覧・トップ用の主要技術（例 `[react, flask]`）、`skills` に詳細ページ用の使用技術を指定します。`github` はリポジトリ URL 1件または複数 URL の配列、`website` は公開サイトの URL です。
 
 ## Projects のアイコン
 

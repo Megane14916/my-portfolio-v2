@@ -87,7 +87,6 @@ function card<T>(root: HTMLElement, drawRow: (row: DocumentFragment, item: T) =>
 		skeleton.hidden = true;
 		root.removeAttribute("aria-busy");
 		if (snapshot.status === "unavailable") status.textContent = "現在取得できません";
-		else if (snapshot.status === "stale") status.textContent = snapshot.items.length ? "前回のデータを表示中" : "前回の記録はありません";
 		else status.textContent = snapshot.items.length ? "" : "最近の記録はありません";
 		rendered = snapshot;
 	};

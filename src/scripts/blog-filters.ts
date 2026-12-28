@@ -1,9 +1,9 @@
 import { navigate, type TransitionBeforePreparationEvent, type TransitionBeforeSwapEvent } from "astro:transitions/client";
 import { blogPath } from "../data/blog-urls";
 
-const isBlogIndex = (url: URL) => url.pathname === blogPath || `${url.pathname}/` === blogPath;
+const isFilterIndex = (url: URL) => [blogPath, "/works/"].includes(url.pathname.replace(/\/?$/, "/"));
 const changesFilters = ({ from, to }: Pick<TransitionBeforePreparationEvent, "from" | "to">) =>
-	isBlogIndex(from) && isBlogIndex(to) && from.search !== to.search;
+	isFilterIndex(from) && from.pathname === to.pathname && from.search !== to.search;
 
 // Keep Astro's history and lifecycle events for local filter changes.
 document.addEventListener("astro:before-preparation", (event) => {

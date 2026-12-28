@@ -6,6 +6,7 @@ emoji: "chess-pawn"
 github: "https://github.com/Megane14916/type-level-tsume-shogi"
 start: "2026-11-29"
 description: "TypeScriptの型だけで解く詰将棋"
+categories: [typescript]
 skills: [typescript]
 ---
 

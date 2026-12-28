@@ -1,11 +1,11 @@
 // Parallel tracks form a continuous field. Each depth has its own spacing,
 // velocity and vertical scroll rate, but all the tracks share one slope.
 const layers = [
-	{ offset: 0, spacing: 0.52, origin: 0.16, scale: 1.08, rate: 0.86, formOffset: 3 },
+	{ offset: 0, spacing: 0.52, origin: 0.16, scale: 1.08, rate: 0.96, formOffset: 3 },
 	{ offset: 0.65, spacing: 0.33, origin: 0.185, scale: 0.73, rate: 0.54, formOffset: 9 },
 	// Closer spacing keeps both sides populated as larger forms pass behind the profile.
-	{ offset: 0.32, spacing: 0.315, origin: 0.17, scale: 0.43, rate: 0.25, formOffset: 8 },
-	{ offset: 0.48, spacing: 0.41, origin: 0.29, scale: 0, rate: 0.18, formOffset: 0 },
+	{ offset: 0.32, spacing: 0.315, origin: 0.17, scale: 0.43, rate: 0.19, formOffset: 8 },
+	{ offset: 0.48, spacing: 0.41, origin: 0.29, scale: 0, rate: 0.12, formOffset: 0 },
 ];
 
 // Every ten arrivals on a track contain three of each solid and one Saturn.
@@ -26,11 +26,11 @@ export interface Figure {
 }
 
 export function scene(width: number, height: number, seconds: number, scroll: number, overscan = 0) {
-	const compact = width <= 704;
-	const pitch = compact ? 335 : Math.min(585, Math.max(420, width * 0.48));
-	const slope = compact ? Math.min(0.62, 203 / width) : pitch / Math.min(1920, width);
-	const size = compact ? Math.min(53, width * 0.116) : Math.min(pitch * 0.177, width * 0.087);
-	const speed = Math.min(54, Math.max(24, width * 0.037));
+	// Keep the same number of tracks and columns per viewport as at 1440 × 900.
+	const pitch = height * 0.65;
+	const slope = pitch / width;
+	const size = Math.min(width * 0.125, height * 0.15, Math.sqrt(width * height) * 0.091);
+	const speed = width * 0.037;
 	const figures: Figure[] = [];
 
 	for (const [depth, layer] of layers.entries()) {
@@ -38,7 +38,7 @@ export function scene(width: number, height: number, seconds: number, scroll: nu
 		const radius = scale ? size * scale : 7;
 		const margin = radius * 1.35 + 4;
 		const buffer = overscan * rate;
-		const spacing = compact ? width * Math.max(0.43, layer.spacing) : Math.min(1640, width) * layer.spacing;
+		const spacing = width * layer.spacing;
 		const top = (0.51 + layer.offset) * pitch - scroll * rate;
 		// Solve y = intercept - slope * x for the rows that meet the viewport.
 		const firstRow = Math.ceil((-margin * (1 + slope) - top - buffer) / pitch);
