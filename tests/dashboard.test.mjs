@@ -329,5 +329,14 @@ test("client shares a request across routes, drops old listeners, and reuses the
 	reply = Promise.resolve(Response.json({ github: unavailable, music: unavailable }, { headers: { "X-Dashboard-Discard": "github" } }));
 	await refreshDashboard();
 	assert.equal(newUpdates.at(-1), "unavailable");
+	now += 61_000;
+	reply = Promise.resolve(Response.json({ github: unavailable }, { headers: {
+		"X-Dashboard-Discard": "github", "X-Dashboard-Pending": "github",
+	} }));
+	const fresh = { items: [], updatedAt: new Date(now).toISOString(), status: "fresh" };
+	upstream.mock.mockImplementationOnce(async () => Response.json({ github: fresh }), upstream.mock.callCount() + 1);
+	const start = newUpdates.length;
+	await refreshDashboard();
+	assert.deepEqual(newUpdates.slice(start), [undefined, undefined, "fresh"]);
 	last.abort();
 });

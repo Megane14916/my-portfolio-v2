@@ -1,6 +1,8 @@
 ---
 import type { CollectionEntry } from "astro:content";
+import SortMenu from "../common/SortMenu.astro";
 
+import { getSkillName } from "../../data/content";
 import WorkCard from "./WorkCard.astro";
 
 interface Props {
@@ -8,29 +10,61 @@ interface Props {
 }
 
 const { works } = Astro.props;
+const categories = [...new Set(works.flatMap(({ data }) => data.categories))];
 ---
 
-<ul aria-label="制作物一覧">
-	{works.map((work) => <li data-color={work.data.color}><WorkCard work={work} /></li>)}
+<search aria-label="作品の絞り込みと並べ替え" id="works-search">
+	<div role="group" aria-label="カテゴリ">
+		<button value="" aria-pressed="true">すべて <span>{works.length}</span></button>
+		{categories.map(key => (
+			<button value={key} aria-pressed="false">{getSkillName(key)} <span>{works.filter(w => w.data.categories.includes(key)).length}</span></button>
+		))}
+	</div>
+	<SortMenu recommended />
+</search>
+<div class="summary">
+	<span id="works-results" role="status">{works.length}件</span>
+	<button id="works-reset" hidden>条件をリセット</button>
+</div>
+<p hidden id="works-empty">該当する作品がありません。</p>
+<ul id="works-list" aria-label="制作物一覧">
+	{works.map((work, index) => (
+		<li style={`--order: ${index}`} data-featured={work.data.featured ? "true" : "false"}
+			data-date={work.data.start.getTime()} data-categories={JSON.stringify(work.data.categories)}>
+			<WorkCard work={work} />
+		</li>
+	))}
 </ul>
 
 <style>
-	ul { margin-top: clamp(2.25rem, 6vw, 4rem); display: grid; gap: 2.25rem 1.25rem; }
-	li { --folder: var(--accent-fill); --sheet: light-dark(#93b3ff, #c49aff); color: white; min-width: 0; }
-	li[data-color="sky"] { --folder: light-dark(#cadcff, #593692); --sheet: light-dark(#729afa, #a173eb); color: var(--ink); }
-	li[data-color="ink"] { --folder: var(--ink); --sheet: light-dark(#8c9bbd, #ad98c6); color: var(--inverse); }
-	li[data-color="slate"] { --folder: light-dark(#374b70, #483755); --sheet: light-dark(#a1baff, #cdaaff); }
-	li[data-color="white"] {
-		--folder: light-dark(white, #2b223b);
-		--sheet: light-dark(#bacbef, #9879c3);
+	search, search div, .summary { display: flex; align-items: center; flex-wrap: wrap; gap: 0.6rem; }
+	search { margin-top: 2rem; }
+	search div { margin-right: auto; }
+	search button {
+		border-radius: 2rem;
+		padding: 0.55rem 0.95rem;
+		border: 1px solid var(--line);
+		background: var(--surface);
 		color: var(--ink);
-		filter: drop-shadow(0 2px 7px #1728441c);
+		cursor: pointer;
+		font-weight: 600;
+		font-size: 0.875rem;
+		min-height: 2.75rem;
 	}
-	@media (prefers-reduced-motion: no-preference) {
-		li { animation: rise-in 420ms 120ms var(--lift-ease) backwards; }
-		li:first-child { animation-delay: 0ms; }
-		li:nth-child(2) { animation-delay: 60ms; }
+	search button span { font: 600 0.78rem var(--font-heading); opacity: 0.85; margin-left: 0.25rem; }
+	search button[aria-pressed="true"] { background: var(--accent-fill); color: white; }
+	search button:hover { border-color: var(--accent); }
+	.summary { color: var(--muted); margin-block: 1rem 1.25rem; font-size: 0.86rem; gap: 1rem; }
+	.summary button { color: var(--accent-text); cursor: pointer; }
+	.summary button:hover { text-decoration: underline; }
+	ul:not([hidden]) { display: grid; gap: 1.3rem; }
+	li { min-width: 0; }
+	@media (min-width: 39rem) { ul { grid-template-columns: repeat(2, minmax(0,1fr)); } }
+	@media (min-width: 61rem) { ul { grid-template-columns: repeat(3, minmax(0,1fr)); } }
+	@media (max-width: 43rem) {
+		search div { width: 100%; gap: 0.35rem; }
+		search button { flex: auto; padding-inline: 0.42rem; font-size: 0.82rem; }
 	}
-	@media (min-width: 39rem) { ul { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-	@media (min-width: 61rem) { ul { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+	@media (max-width: 23rem) { search button span { display: none; } }
+	@media (scripting: none) { search { display: none; } }
 </style>

@@ -6,7 +6,7 @@ import WorkList from "../../components/works/WorkList.astro";
 import { profile } from "../../data/profile";
 import Layout from "../../layouts/Layout.astro";
 
-const works = await getSortedWorks();
+const works = (await getSortedWorks()).sort((a, b) => Number(b.data.featured) - Number(a.data.featured));
 ---
 
 <Layout title={`Works | ${profile.name}`} description="これまでに取り組んだ制作物を紹介します。">

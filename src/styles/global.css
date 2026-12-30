@@ -14,21 +14,25 @@
 
 :root {
 	color-scheme: light dark;
+	--content-width: 64rem;
+	--page-gutter: clamp(1rem, 4vw, 2.5rem);
 	--font-heading: "Space Grotesk", "Noto Sans JP Variable", sans-serif;
 	--font-body: "Inter Variable", "Noto Sans JP Variable", sans-serif;
 	font-family: var(--font-body);
-	--ink: light-dark(#101528, white);
+	--ink: light-dark(#181b24, white);
 	--accent: light-dark(#154fff, #bb92ff);
 	--accent-fill: light-dark(#154fff, #7736dc);
 	--accent-text: light-dark(#154fff, #d7beff);
-	--muted: light-dark(#47516b, #c6bcd2);
-	--line: light-dark(#263e832b, #d9baff42);
-	--canvas: light-dark(#fbfcff, #0c0911);
+	--muted: light-dark(#555f72, #c6bcd2);
+	--line: light-dark(#dfe3eb, #d9baff42);
+	--canvas: light-dark(#fafbfe, #0c0911);
 	--inverse: light-dark(white, #0c0911);
-	--surface: light-dark(#ffffffcb, #1b1624f5);
-	--tint: light-dark(#dae6ff, #493069);
-	--edge: light-dark(#c6d9ff, #745398);
-	--accent-panel: light-dark(#c6d9ff, #593692);
+	--surface: light-dark(#fffffff2, #1b1624f5);
+	--tint: light-dark(#e4edff, #493069);
+	--edge: light-dark(#ccdaf5, #745398);
+	--accent-panel: light-dark(#d9e6ff, #593692);
+	--listing-card: light-dark(#dce8ff, #2d2042);
+	--listing-tag: light-dark(#bfd8ff, #493069);
 	color: var(--ink);
 	background: var(--canvas);
 	font-synthesis: none;
@@ -63,10 +67,13 @@ body {
 
 .page-content > main { flex: 1; }
 
-.page {
-	width: min(100%, 69rem);
+.page, .site-container {
+	width: min(calc(100% - 2 * var(--page-gutter)), var(--content-width));
 	margin-inline: auto;
-	padding: clamp(2.25rem, 5vw, 4.75rem) clamp(1rem, 4vw, 2.5rem) 5rem;
+}
+
+.page {
+	padding-block: clamp(2.25rem, 5vw, 4.75rem) 5rem;
 }
 
 .page :focus-visible {
@@ -75,7 +82,6 @@ body {
 }
 
 .reading-page {
-	max-width: 51rem;
 	padding-top: clamp(1.5rem, 3vw, 3rem);
 }
 
@@ -129,8 +135,8 @@ body {
 .tech-list li {
 	border-radius: 0.45rem;
 	padding: 0.2rem 0.6rem;
-	background: light-dark(#dbe6ffde, #382453);
-	color: light-dark(#173caa, #d6baff);
+	background: light-dark(#edf0f5, #382453);
+	color: light-dark(#4a5263, #d6baff);
 	font-size: 0.8rem;
 	font-weight: 600;
 }

@@ -26,31 +26,25 @@ const { books, projects, posts, skills, navigation } = Astro.props;
 ---
 
 <section class="dashboard" aria-labelledby="dashboard-title">
-	<h2 id="dashboard-title">
-		<svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor" aria-hidden="true">
-			<rect width="10" height="13" rx="2"/><rect x="13" width="10" height="8" rx="2"/>
-			<rect y="16" width="10" height="7" rx="2"/><rect x="13" y="11" width="10" height="12" rx="2"/>
-		</svg>
-		Dashboard
-	</h2>
+	<h2 id="dashboard-title" class="sr-only">Dashboard</h2>
 	<div class="tiles">
 		<DashboardCard kind="projects" title="Projects" href="/works/">
 			<ProjectsCard items={projects} />
 		</DashboardCard>
-		<DashboardCard kind="music" title="Listening">
-			<RecentTracksCard />
+		<DashboardCard kind="blog" title="Blog" href={blogPath}>
+			<BlogCard items={posts} />
 		</DashboardCard>
 		<DashboardCard kind="skills" title="Tech stack" href="/about/#skills-title">
 			<SkillsCard items={skills} />
 		</DashboardCard>
-		<DashboardCard kind="games" title="Nintendo Switch">
-			<RecentGamesCard />
-		</DashboardCard>
 		<DashboardCard kind="commits" title="Recent commits">
 			<RecentCommitsCard />
 		</DashboardCard>
-		<DashboardCard kind="blog" title="Blog" href={blogPath}>
-			<BlogCard items={posts} />
+		<DashboardCard kind="music" title="Listening">
+			<RecentTracksCard />
+		</DashboardCard>
+		<DashboardCard kind="games" title="Nintendo Switch">
+			<RecentGamesCard />
 		</DashboardCard>
 		<DashboardCard kind="books" title="Bookshelf">
 			<RecentBooksCard items={books} />
@@ -64,10 +58,9 @@ const { books, projects, posts, skills, navigation } = Astro.props;
 </script>
 
 <style>
-	.dashboard { padding-block: 0.5rem 5rem; }
+	.dashboard { padding-bottom: 5rem; }
 
 	@media (prefers-reduced-motion: no-preference) {
-		h2 { animation: rise-in 360ms 140ms var(--lift-ease) backwards; }
 		.tiles > :global(*) {
 			animation: rise-in 420ms var(--delay, 180ms) var(--lift-ease) backwards;
 		}
@@ -85,28 +78,12 @@ const { books, projects, posts, skills, navigation } = Astro.props;
 		.tiles :global(:is(.projects-list, .blog-list) > li:nth-child(3)) { animation-delay: calc(var(--delay, 180ms) + 140ms); }
 	}
 
-	h2 {
-		width: fit-content;
-		background: light-dark(#fbfcffb0, #0c0911b0);
-		box-shadow: 0 0 1rem 0.5rem light-dark(#fbfcffb0, #0c0911b0);
-		display: flex;
-		align-items: center;
-		gap: 0.75rem;
-		margin-bottom: 1.25rem;
-		font-size: clamp(1.65rem, 3vw, 2.125rem);
-		font-weight: 700;
-		line-height: 1.2;
-		letter-spacing: -0.05em;
-	}
-
-	h2 svg { color: var(--accent); }
-
 	.tiles {
 		--gap: clamp(0.9rem, 1.5vw, 1.25rem);
 		display: grid;
 		gap: var(--gap);
 		grid-template-columns: minmax(0, 1fr);
-		grid-template-areas: "projects" "music" "skills" "games" "commits" "blog" "books" "navigation";
+		grid-template-areas: "projects" "blog" "skills" "commits" "music" "games" "books" "navigation";
 	}
 
 	@media (min-width: 44rem) {

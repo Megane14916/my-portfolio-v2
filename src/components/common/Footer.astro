@@ -3,8 +3,9 @@ import { profile } from "../../data/profile";
 import ContactLinks from "./ContactLinks.astro";
 ---
 
-<footer>
+<footer class="site-container">
 	<span>© {new Date().getFullYear()} {profile.name}</span>
+	<a class="privacy" href="/privacy/">プライバシーポリシー</a>
 	<nav aria-label="テーマ設定とSNS" class="flex items-center">
 		<ContactLinks socialOnly />
 	</nav>
@@ -17,14 +18,18 @@ import ContactLinks from "./ContactLinks.astro";
 
 <style>
 	footer {
-		width: min(calc(100% - 2 * clamp(1rem, 4vw, 2.5rem)), 69rem);
-		align-self: center;
 		display: flex;
+		flex-wrap: wrap;
 		align-items: center;
 		gap: clamp(0.6rem, 2vw, 1.5rem);
 		border-top: 1px solid var(--line);
 		padding-block: 1.5rem;
 		font: 700 0.95rem var(--font-heading);
+	}
+	.privacy { color: var(--muted); font: 500 0.8rem var(--font-body); }
+	.privacy:hover { color: var(--accent); text-decoration: underline; }
+	@media (max-width: 34rem) {
+		.privacy { order: 1; flex-basis: 100%; }
 	}
 	nav { margin-left: auto; }
 	.back-top { display: grid; place-items: center; border-radius: 50%; background: var(--ink); color: var(--inverse); width: 2.75rem; height: 2.75rem; }

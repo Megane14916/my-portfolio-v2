@@ -68,8 +68,8 @@ export const GET: APIRoute = async () => {
 							children: profile.name,
 						} },
 						{ type: "div", props: {
-							style: { fontSize: 46, letterSpacing: "-0.025em", color: "#154fff" },
-							children: ">_ " + profile.role,
+							style: { fontSize: 40, letterSpacing: "-0.025em", color: "#154fff" },
+							children: profile.role,
 						} },
 					],
 				} },

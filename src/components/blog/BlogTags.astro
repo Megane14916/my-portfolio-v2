@@ -14,7 +14,7 @@ const { tags, samePage = false } = Astro.props;
 		{tags.map((tag) => (
 			<li>
 				<a href={blogTagPath(tag)} data-astro-prefetch={samePage ? "false" : undefined}>
-					{tag}
+					#{tag}
 				</a>
 			</li>
 		))}
@@ -22,6 +22,10 @@ const { tags, samePage = false } = Astro.props;
 )}
 
 <style>
+	.tech-list li {
+		background: var(--listing-tag);
+		color: var(--ink);
+	}
 	a { position: relative; overflow-wrap: anywhere; }
 	a:hover { text-decoration: underline; text-underline-offset: 0.2em; }
 </style>

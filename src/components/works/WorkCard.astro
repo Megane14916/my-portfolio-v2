@@ -1,7 +1,9 @@
 ---
 import type { CollectionEntry } from "astro:content";
 
-import LinkIcon from "../common/LinkIcon.astro";
+import { Image } from "astro:assets";
+import WorkLinks from "./WorkLinks.astro";
+import placeholder from "../../assets/portfolio-preview.webp";
 import { formatPeriod, getSkillName } from "../../data/content";
 
 interface Props {
@@ -12,105 +14,51 @@ const { work } = Astro.props;
 ---
 
 <article>
-	<div class="tab">
-		{work.data.featured && <span aria-label="Featured" role="img">★</span>}
-		{formatPeriod(work.data.start, work.data.end)}
-	</div>
 	<a class="detail" href={`/works/${work.data.slug}/`} data-astro-prefetch="viewport" aria-label={`${work.data.title}を詳しく見る`}>
-		<div class="cover">
-			<img src={`/fluent-emoji/${work.data.emoji}.png`} width="96" height="96" alt="" />
-			<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-				<path d="M5 19 19 5M5 5h14v14"/>
-			</svg>
+		<Image class="preview" src={work.data.cover ?? placeholder} alt="" width={720} height={405} fit="cover" />
+		<div class="period">
+			{work.data.featured && <span aria-label="おすすめ" role="img">★</span>}
+			{formatPeriod(work.data.start, work.data.end)}
 		</div>
-		<h2>{work.data.title}</h2>
+		<h2>
+			<img src={`/fluent-emoji/${work.data.emoji}.png`} width="30" height="30" alt="" />
+			{work.data.title}
+		</h2>
 		<p>{work.data.description}</p>
-		<ul aria-label="使用技術">
-			{work.data.skills.map((skill) => <li>{getSkillName(skill)}</li>)}
-		</ul>
 	</a>
-	<div class="links">
-		{work.data.github && (
-			<a href={work.data.github} target="_blank" rel="noreferrer"><LinkIcon name="GitHub" /> GitHub</a>
-		)}
-		{work.data.website && <a href={work.data.website} target="_blank" rel="noreferrer"><LinkIcon name="external" /> サイト</a>}
-	</div>
+	<ul aria-label="カテゴリ">
+		{work.data.categories.map((skill) => (
+			<li><button type="button" value={skill} aria-label={getSkillName(skill) + "で絞り込む"}>#{getSkillName(skill)}</button></li>
+		))}
+	</ul>
+	<WorkLinks website={work.data.website} github={work.data.github} />
 </article>
 
 <style>
-	article { position: relative; height: 100%; display: flex; flex-direction: column; isolation: isolate; }
-	.tab {
-		position: relative;
-		width: fit-content;
-		display: flex;
-		align-items: baseline;
-		gap: 0.55rem;
-		font-size: 0.8rem;
-		font-weight: 600;
-		padding: 0.9rem 0.4rem 0.3rem 1.35rem;
-		border-radius: 1.3rem 0 0 0;
-		background: var(--folder);
-		font-variant-numeric: tabular-nums;
-	}
-	.tab::after {
-		content: "";
-		position: absolute;
-		inset: 0 -1.7rem 0 1.8rem;
-		z-index: -1;
-		background: var(--folder);
-		transform: skew(34deg);
-		border-top-right-radius: 0.75rem;
-	}
-	article::before {
-		content: "";
-		position: absolute;
-		inset: 1.5rem 0.35rem 1rem;
-		border-radius: 1.25rem;
-		background: var(--sheet);
-		z-index: -2;
-	}
-	.detail {
+	article {
 		display: flex;
 		flex-direction: column;
-		flex: 1;
-		padding: 1.65rem 1.35rem 1.25rem;
-		margin-top: -1px;
-		background: var(--folder);
-		border-radius: 0 1.5rem 0 0;
+		height: 100%;
+		padding: 0.9rem;
+		border-radius: 1.3rem;
+		background: var(--listing-card);
 	}
-	.links {
-		display: flex;
-		gap: 0.6rem;
-		flex-wrap: wrap;
-		padding: 0 1.35rem 1.25rem;
-		background: var(--folder);
-		border-radius: 0 0 1.5rem 1.5rem;
+	.detail { display: flex; flex-direction: column; }
+	.preview {
+		width: 100%;
+		height: auto;
+		aspect-ratio: 16 / 9;
+		object-fit: cover;
+		flex: none;
+		border-radius: 0.85rem;
 	}
-	.links > * {
-		display: inline-flex;
-		align-items: center;
-		gap: 0.4rem;
-		padding: 0.55rem 0.8rem;
-		min-height: 2.6rem;
-		font-weight: 700;
-		font-size: 0.85rem;
-	}
-	.links a {
-		border: 1px solid color-mix(in srgb, currentColor 45%, transparent);
-		border-radius: 2rem;
-	}
-	.links a:hover { background: color-mix(in srgb, currentColor 15%, transparent); }
-	.links a:focus-visible { outline-color: currentColor; }
-	.cover { display: flex; justify-content: space-between; align-items: flex-start; }
-	img { margin-left: -0.3rem; width: clamp(4rem, 8vw, 6rem); }
-	h2 { margin: 1.45rem 0 0.45rem; font-size: clamp(1.55rem, 2.25vw, 1.95rem); line-height: 1.12; font-weight: 700; letter-spacing: -0.05em; overflow-wrap: anywhere; }
-	p { flex: 1; font-size: 0.925rem; line-height: 1.7; text-wrap: balance; word-break: auto-phrase; }
-	ul { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 1.65rem; }
-	li { padding: 0.2rem 0.5rem; font-size: 0.75rem; font-weight: 600; border-radius: 0.4rem; background: color-mix(in srgb, currentColor 12%, transparent); }
-	a:hover h2 { text-decoration: underline; text-underline-offset: 0.15em; }
-	@media (prefers-reduced-motion: no-preference) {
-		img, svg { transition: transform 180ms ease; }
-		a:hover img { transform: translateY(-4px); }
-		a:hover .cover svg { transform: translate(3px, -3px); }
-	}
+	.period { margin-top: 1rem; color: var(--muted); font-size: 0.78rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+	.period span { color: var(--accent-text); margin-right: 0.3rem; }
+	h2 img { flex: none; }
+	h2 { display: flex; align-items: center; gap: 0.55rem; margin: 0.65rem 0 0.45rem; font: 700 1.5rem/1.2 var(--font-heading); letter-spacing: -0.045em; overflow-wrap: anywhere; }
+	p { font-size: 0.925rem; line-height: 1.7; word-break: auto-phrase; }
+	ul { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 1rem 0 0.7rem; }
+	button { cursor: pointer; padding: 0.2rem 0.5rem; font-size: 0.75rem; font-weight: 600; border-radius: 0.4rem; background: var(--listing-tag); color: var(--ink); }
+	button:hover { text-decoration: underline; text-underline-offset: 0.2em; }
+	a:is(:hover, :focus-visible) h2 { color: var(--accent-text); }
 </style>

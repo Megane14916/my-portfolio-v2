@@ -1,0 +1,45 @@
+---
+import LinkIcon from "../common/LinkIcon.astro";
+
+interface Props {
+	website?: string;
+	github: string[];
+}
+
+const { website, github } = Astro.props;
+---
+
+{(website || github.length > 0) && (
+	<div class="work-links">
+		{website && (
+			<a href={website} target="_blank" rel="noreferrer">
+				<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+					<path d="M10 13a5 5 0 0 0 7 0l4-4a5 5 0 0 0-7-7l-2 2M14 11a5 5 0 0 0-7 0l-4 4a5 5 0 0 0 7 7l2-2"/>
+				</svg>
+				<span>{website.replace(/^https?:\/\//, "").replace(/\/$/, "")}</span>
+			</a>
+		)}
+		{github.map(url => (
+			<a href={url} target="_blank" rel="noreferrer">
+				<LinkIcon name="GitHub" />
+				<span>{new URL(url).pathname.split("/").filter(Boolean).join("/")}</span>
+			</a>
+		))}
+	</div>
+)}
+
+<style>
+	.work-links { display: grid; justify-items: start; gap: 0.15rem; }
+	a {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.5rem;
+		min-height: 2rem;
+		max-width: 100%;
+		font-size: 0.86rem;
+		font-weight: 600;
+		overflow-wrap: anywhere;
+	}
+	a :global(svg) { flex: none; }
+	a:is(:hover, :focus-visible) { color: var(--accent-text); text-decoration: underline; text-underline-offset: 0.2em; }
+</style>

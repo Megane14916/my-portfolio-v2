@@ -8,10 +8,8 @@ website: "https://walk-city.vercel.app/"
 start: "2026-08-21"
 end: "2026-08-30"
 description: "歩数を利用した街づくりWebアプリ"
-skills:
-  - react
-  - typescript
-  - supabase
+categories: [react]
+skills: [react, typescript, supabase]
 featured: true
 ---
 

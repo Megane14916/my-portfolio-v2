@@ -1,0 +1,20 @@
+---
+import { proficiencyLabels, type Skill } from "../../data/skills";
+
+interface Props {
+	proficiency: Skill["proficiency"];
+	compact?: boolean;
+}
+
+const { proficiency, compact = false } = Astro.props;
+const levelIcons = { confident: "💪", practical: "🛠️", learning: "🌱" };
+---
+
+<small class:list={{ compact }} data-level={proficiency}><span aria-hidden="true">{levelIcons[proficiency]}</span> {proficiencyLabels[proficiency]}</small>
+
+<style>
+	small { justify-self: start; font-size: 0.72rem; font-weight: 600; border-radius: 2rem; padding: 0.08rem 0.55rem; background: light-dark(#e7eaf1, #382f42); color: light-dark(#434958, #e4dceb); }
+	[data-level="confident"] { background: light-dark(#cff4de, #183f36); color: light-dark(#115534, #a0f0cd); }
+	[data-level="practical"] { background: var(--tint); color: light-dark(#253e84, #f1e5ff); }
+	small.compact { justify-self: center; padding-inline: 0.25rem; font-size: 0.65rem; white-space: nowrap; }
+</style>

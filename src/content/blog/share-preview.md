@@ -4,6 +4,7 @@ description: "記事を書いたら、SNSに貼る画像もできている。Ast
 createdAt: "2026-12-16T12:00:00+09:00"
 tags: [Astro, TypeScript, OGP]
 urlSlug: share-preview
+cover: "../../assets/share-preview.webp"
 ---
 
 記事を書き終えて、公開ボタンを押す直前にタイトルを直したくなることがあります。たとえば「OGP画像の生成」を「記事のタイトルから、シェア用の画像を自動で作る」に変えたらどうなるでしょうか。手元で画像を作っていると、古いタイトルが画像にだけ残ります。

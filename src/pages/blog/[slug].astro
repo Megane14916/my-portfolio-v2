@@ -1,4 +1,5 @@
 ---
+import ArticleColumns from "../../components/common/ArticleColumns.astro";
 import ArticleGuide from "../../components/common/ArticleGuide.astro";
 import { getImage } from "astro:assets";
 import type { GetStaticPaths } from "astro";
@@ -41,23 +42,24 @@ const article = {
 <Layout title={title} description={description} preview={article} publishedAt={createdAt}>
 	<main class="page reading-page">
 		<BackLink href={blogPath} label="Blog" />
-		<article>
-			<header>
-				<h1 class="article-title">{title}</h1>
-				<div class="meta"><time datetime={createdAt}>{formatBlogDateTime(date)}</time><BlogTags tags={tags} /></div>
-				<p class="article-lead">{description}</p>
-			</header>
-			<ArticleGuide cover={entry.data.cover} headings={headings}><Content /></ArticleGuide>
-			<DetailFooter title={title} url={article.url} endpoint={blogPostLikesPath(slug)}
-				label="記事" indexHref={blogPath} previous={previous} next={next} />
-		</article>
+		<ArticleColumns headings={headings}>
+			<article>
+				<header>
+					<time datetime={createdAt}>{formatBlogDateTime(date)}</time>
+					<h1 class="article-title">{title}</h1>
+					<BlogTags tags={tags} />
+				</header>
+				<ArticleGuide cover={entry.data.cover} headings={headings}><Content /></ArticleGuide>
+				<DetailFooter title={title} url={article.url} endpoint={blogPostLikesPath(slug)}
+					label="記事" indexHref={blogPath} previous={previous} next={next} />
+			</article>
+		</ArticleColumns>
 	</main>
 </Layout>
 
 <style>
-	header { padding-block: 2rem 0; }
-	.meta { display: flex; align-items: center; flex-wrap: wrap; gap: 0.8rem; }
-	time { color: light-dark(#1640bf, #d6baff); font-weight: 600; font-size: 0.9rem; }
-	h1 { margin: 1.3rem 0 1rem; text-wrap: balance; }
-	.article-lead { border-left: 3px solid var(--accent); padding-left: 1rem; }
+	main.reading-page { padding-top: clamp(0.25rem, 1vw, 0.875rem); }
+	header { padding-top: clamp(0.5rem, 1.5vw, 1rem); }
+	time { color: var(--muted); font-weight: 600; font-size: 0.88rem; }
+	h1.article-title { font-family: var(--font-body); margin: 0.4rem 0 0.8rem; line-height: 1.42; text-wrap: balance; }
 </style>

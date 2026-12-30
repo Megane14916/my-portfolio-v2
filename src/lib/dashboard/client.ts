@@ -35,7 +35,7 @@ function apply(service: Service, result: Awaited<ReturnType<typeof request>>) {
 	const discard = result.discard.includes(service);
 	if (discard) delete data[service];
 	if (result.waiting.includes(service)) {
-		if (discard) failed(service);
+		if (data[service]?.status === "unavailable") delete data[service];
 		pending.add(service);
 		return;
 	}
@@ -53,6 +53,8 @@ export function refreshDashboard(retry = false) {
 	const now = Date.now();
 	if (retry ? now - lastRetry < ttl : now - checkedAt < ttl) return;
 	if (retry) lastRetry = now;
+	const retrying = dashboardServices.filter(service => data[service]?.status === "unavailable");
+	for (const service of retrying) delete data[service];
 	inFlight = (async () => {
 		try {
 			const result = await request("view=cache");
@@ -77,6 +79,7 @@ export function refreshDashboard(retry = false) {
 			inFlight = undefined;
 		}
 	})();
+	if (retrying.length) notify();
 	return inFlight;
 }
 
@@ -86,8 +89,8 @@ export function watchDashboard(listener: Listener, signal: AbortSignal) {
 		const updatedAt = data[service]?.updatedAt;
 		if (updatedAt && Date.now() - Date.parse(updatedAt) >= activityMaxAge[service]) failed(service);
 	}
+	void refreshDashboard();
 	listeners.add(listener);
 	signal.addEventListener("abort", () => listeners.delete(listener), { once: true });
 	listener(data, pending.size > 0 || dashboardServices.some((service) => data[service]?.status === "stale"));
-	void refreshDashboard();
 }

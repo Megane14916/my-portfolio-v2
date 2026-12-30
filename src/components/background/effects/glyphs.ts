@@ -20,22 +20,21 @@ function glyphs(width: number, height: number) {
 }
 
 export function createRenderer(radius: number, cells: number) {
-	// Sample fewer cells on small figures so the characters remain legible.
-	const step = Math.max(3.6, radius / cells);
-	const half = Math.floor(1.2 * radius / step);
+	// Scale the glyphs, keeping the entire projected grid even on small screens.
+	const step = radius / cells;
+	const half = Math.floor(1.2 * cells);
 	const columns = half * 2 + 1;
 	const rows = Math.ceil(half / aspect) * 2 + 1;
-	const width = Math.max(4, Math.round(step * Math.min(2, devicePixelRatio)));
+	const width = Math.max(4, Math.round(step * Math.min(3, devicePixelRatio)));
 	const height = Math.round(width * aspect);
 	const atlas = glyphs(width, height);
 	const image = new ImageData(columns * width, rows * height);
 	const pixels = new Uint32Array(image.data.buffer);
-	const scale = step * cells / radius;
 	const indices = new Uint16Array(rows * columns);
 	for (let i = 0; i < indices.length; i++) {
 		const x = (i % columns) - half;
 		const y = Math.floor(i / columns) - Math.floor(rows / 2);
-		indices[i] = (center + Math.round(y * scale)) * side + center + Math.round(x * scale);
+		indices[i] = (center + y) * side + center + x;
 	}
 
 	function draw(ctx: CanvasRenderingContext2D, tones: Uint8Array) {

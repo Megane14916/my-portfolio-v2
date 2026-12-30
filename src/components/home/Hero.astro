@@ -1,12 +1,9 @@
 ---
-import { Image } from "astro:assets";
+import ProfileIdentity from "../common/ProfileIdentity.astro";
 import ContactLinks from "../common/ContactLinks.astro";
-import avatar from "../../assets/home/avatar.png";
 
 interface Props {
 	profile: {
-		name: string;
-		role: string;
 		description: string;
 	};
 	aboutHref: string;
@@ -17,18 +14,7 @@ const { profile, aboutHref } = Astro.props;
 
 <section class="home-hero" aria-labelledby="home-title">
 	<div class="hero-copy">
-		<div class="hero-identity">
-			<div class="hero-avatar" aria-hidden="true">
-				<div class="portrait">
-					<Image src={avatar} alt="" quality={90} priority />
-					<span>&gt;_</span>
-				</div>
-			</div>
-			<div class="hero-name">
-				<h1 id="home-title">{profile.name}</h1>
-				<p class="hero-role"><span aria-hidden="true">&gt;_</span> {profile.role}</p>
-			</div>
-		</div>
+		<ProfileIdentity />
 		<p class="hero-intro">{profile.description}</p>
 		<nav class="hero-contact" id="contact" aria-label="連絡先">
 			<a class="hero-about" href={aboutHref}>
@@ -59,80 +45,22 @@ const { profile, aboutHref } = Astro.props;
 	.hero-copy::before {
 		content: "";
 		position: absolute;
-		inset: -26% -38%;
+		inset: -22% -38%;
 		z-index: -1;
 		pointer-events: none;
 		background: radial-gradient(ellipse closest-side,
-			light-dark(#fbfcffe0, #0c0911e0) 35%, light-dark(#fbfcffcf, #0c0911cf) 56%, light-dark(#fbfcff80, #0c091180) 73%, transparent);
+			color-mix(in srgb, var(--canvas) 92%, transparent) 42%, transparent 96%);
 	}
-	.hero-identity, .hero-contact, .hero-about {
+	.hero-contact, .hero-about {
 		display: flex;
 		align-items: center;
 		justify-content: center;
 	}
 
-	.hero-identity { gap: clamp(0.75rem, 2vw, 1.75rem); }
-
-	.hero-avatar {
-		inline-size: clamp(3.25rem, 8vw, 6.6rem);
-		aspect-ratio: 1;
-		position: relative;
-		perspective: 30rem;
-	}
-
-	.portrait {
-		height: 100%;
-		transform-style: preserve-3d;
-	}
-
-	.portrait img, .portrait span {
-		position: absolute;
-		inset: 0;
-		width: 100%;
-		height: 100%;
-		backface-visibility: hidden;
-		border-radius: 50%;
-		box-shadow: 0 0 0 4px white, 0 3px 16px #16244b20;
-	}
-
-	.portrait span {
-		display: grid;
-		place-items: center;
-		background: var(--accent-fill);
-		color: white;
-		font: 700 clamp(1.5rem, 3.5vw, 2.75rem)/1 var(--font-heading);
-		transform: rotateY(180deg);
-	}
-
 	@media (prefers-reduced-motion: no-preference) {
-		.portrait { animation: turn-portrait 1280ms linear backwards; }
-		.hero-name { animation: rise-in 360ms var(--lift-ease) backwards; }
 		.hero-intro { animation: rise-in 360ms 65ms var(--lift-ease) backwards; }
 		.hero-contact { animation: rise-in 360ms 110ms var(--lift-ease) backwards; }
 	}
-
-	@keyframes turn-portrait {
-		from { transform: rotateY(.5turn); }
-		20% { transform: rotateY(1turn); animation-timing-function: cubic-bezier(.2, .4, .28, 1); }
-		to { transform: rotateY(2turn); }
-	}
-
-	h1 {
-		font-size: clamp(3.6rem, 6vw, 5rem);
-		font-weight: 700;
-		letter-spacing: -0.065em;
-		line-height: 1.06;
-	}
-
-	.hero-role {
-		margin-top: 0.35rem;
-		color: var(--accent);
-		font-size: clamp(1rem, 1.85vw, 1.5rem);
-		font-weight: 700;
-		letter-spacing: -0.025em;
-	}
-
-	.hero-role span { margin-right: 0.14em; }
 
 	.hero-intro {
 		margin: 1.6rem auto;
@@ -150,10 +78,10 @@ const { profile, aboutHref } = Astro.props;
 	.hero-contact { gap: 0.3rem; scroll-margin-block: 5rem; }
 
 	.hero-about {
-		gap: 1rem;
+		gap: 0.7rem;
 		margin-right: 0.9rem;
-		padding: 0 1.3rem;
-		height: 2.85rem;
+		padding: 0 1.1rem;
+		height: 2.65rem;
 		border-radius: 2rem;
 		background: var(--home-ink);
 		color: var(--inverse);
@@ -164,10 +92,18 @@ const { profile, aboutHref } = Astro.props;
 	.hero-about:hover { background: var(--accent-fill); color: white; }
 
 	@media (max-width: 44rem) {
-		.home-hero { min-block-size: 29rem; padding-block: 6rem; }
-		h1 { font-size: clamp(2.8rem, 13vw, 3.6rem); }
-		.hero-avatar { inline-size: clamp(4rem, 19vw, 5rem); }
+		.home-hero { min-block-size: clamp(21rem, 48svh, 26rem); padding-block: 3rem 4rem; }
+		/* Finish the fade inside the viewport, before the hero clips it. */
+		.hero-copy::before {
+			inset-inline: 50% auto;
+			width: 100vw;
+			transform: translateX(-50%);
+			background: radial-gradient(ellipse closest-side,
+				color-mix(in srgb, var(--canvas) 92%, transparent) 40%,
+				color-mix(in srgb, var(--canvas) 46%, transparent) 72%,
+				transparent 98%);
+		}
 		.hero-intro { max-width: 24em; margin-block: 1.25rem; }
-		.hero-about { margin-right: 0.4rem; padding-inline: 1rem; }
+		.hero-about { margin-right: 0.4rem; padding-inline: 0.9rem; }
 	}
 </style>
