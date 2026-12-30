@@ -73,9 +73,19 @@ function card<T>(root: HTMLElement, drawRow: (row: DocumentFragment, item: T) =>
 	const list = root.querySelector<HTMLElement>("[data-activity-items]");
 	const skeleton = root.querySelector<HTMLElement>("[data-activity-skeleton]");
 	const status = root.querySelector("[data-activity-status]");
+	const loadingLabel = status?.firstElementChild;
 	let rendered: ActivitySnapshot<T> | undefined;
 	return (snapshot: ActivitySnapshot<T> | undefined) => {
-		if (!snapshot || rendered === snapshot || !template || !list || !skeleton || !status) return;
+		if (rendered === snapshot || !template || !list || !skeleton || !status) return;
+		if (!snapshot) {
+			root.setAttribute("aria-busy", "true");
+			if (loadingLabel) status.replaceChildren(loadingLabel);
+			list.replaceChildren();
+			list.hidden = true;
+			skeleton.hidden = false;
+			rendered = undefined;
+			return;
+		}
 		const rows = document.createDocumentFragment();
 		for (const item of snapshot.items.slice(0, 3)) {
 			const row = document.importNode(template.content, true);

@@ -1,5 +1,6 @@
 ---
 import { Image } from "astro:assets";
+import SortMenu from "../../components/common/SortMenu.astro";
 import BlogTags from "../../components/blog/BlogTags.astro";
 import SectionTitle from "../../components/common/SectionTitle.astro";
 import { profile } from "../../data/profile";
@@ -40,13 +41,7 @@ const visibleTags = 5;
 							</svg>
 						</button>
 					)}
-					<label>
-						<span class="sr-only">執筆日時</span>
-						<select id="blog-sort">
-							<option value="newest">新しい順</option>
-							<option value="oldest">古い順</option>
-						</select>
-					</label>
+					<SortMenu />
 				</search>
 				<p id="blog-results" role="status">{posts.length}件（新しい順）</p>
 				<section id="blog-empty" hidden>
@@ -105,34 +100,7 @@ const visibleTags = 5;
 	#toggle-tags { color: var(--accent-text); padding-inline: 0.45rem; }
 	#toggle-tags:hover { text-decoration: underline; }
 	#toggle-tags[aria-expanded="true"] svg { rotate: 180deg; }
-	label { position: relative; min-width: 0; margin-left: auto; color: var(--inverse); }
-	label::after {
-		content: "";
-		position: absolute;
-		top: calc(50% - 0.35rem);
-		right: 1.1rem;
-		width: 0.55rem;
-		height: 0.55rem;
-		border-right: 2px solid;
-		border-bottom: 2px solid;
-		transform: rotate(45deg);
-		pointer-events: none;
-	}
-	select {
-		appearance: none;
-		cursor: pointer;
-		padding: 0.7rem 2.65rem 0.7rem 1.2rem;
-		border-radius: 2rem;
-		background: var(--ink);
-		color: var(--inverse);
-		font-weight: 600;
-		font-size: 0.925rem;
-		max-width: 100%;
-		min-height: 2.9rem;
-	}
-	select:hover { box-shadow: 0 0 0 2px var(--accent); }
 	#blog-results { margin-block: 1.2rem 0.9rem; font-size: 0.85rem; color: var(--muted); }
-	.page { max-width: 61rem; }
 	#blog-posts:not([hidden]) { display: grid; gap: 1.15rem; }
 	#blog-posts > li { min-width: 0; }
 	article {
@@ -181,7 +149,5 @@ const visibleTags = 5;
 		article:has(img) :is(time, div) { padding-inline: 0.35rem; }
 		article img { margin-bottom: 0.35rem; }
 		search { gap: 0.4rem; }
-		select { padding-inline: 0.8rem 2rem; font-size: 0.875rem; }
-		label::after { right: 0.85rem; }
 	}
 </style>

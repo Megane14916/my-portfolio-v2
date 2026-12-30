@@ -28,10 +28,9 @@ test("new figures enter from offscreen and both sides stay populated over time",
 		let arrivals = 0;
 		for (let t = 0; t < 180; t += 0.5) {
 			const figures = scene(width, height, t, 0).filter(({ form }) => form !== "plus");
-			// Sample the outer thirds, excluding the rows occupied by the mobile profile.
+			// The field scales with the viewport, independently of the profile layout.
 			const visible = figures.filter(({ x, y, opacity }) =>
-				x > 0 && x < width && y > 64 && y < 510 && opacity > 0.3 &&
-				(width > 704 || y < 184 || y > 431),
+				x > 0 && x < width && y > 0 && y < height && opacity > 0.3,
 			);
 			assert.ok(visible.some(({ x }) => x < width / 3), `left at ${width}px, ${t}s`);
 			assert.ok(visible.some(({ x }) => x > width * 2 / 3), `right at ${width}px, ${t}s`);
@@ -92,14 +91,14 @@ test("Saturn's rings visibly turn through a quarter rotation", () => {
 	assert.ok(turned.height > 1.4 * turned.width);
 });
 
-test("each track has a stable 30/30/30/10 mix and only the nearest layer grows", () => {
-	for (const [width, height, base] of [[390, 844, 390 * 0.116], [1440, 900, 585 * 0.177]]) {
+test("each track keeps its 30/30/30/10 mix and viewport-scaled radius", () => {
+	for (const [width, height, base] of [[390, 844, 48.75], [1440, 900, 103.5962]]) {
 		const tracks = new Map();
 		for (let t = 0; t < 480; t += 2) {
 			for (const { id, form, radius } of scene(width, height, t, 0)) {
 				const [depth, row, column] = id.split(":").map(Number);
 				if (row !== 0 || form === "plus") continue;
-				assert.equal(radius, base * [1.08, 0.73, 0.43][depth]);
+				assert.ok(Math.abs(radius - base * [1.08, 0.73, 0.43][depth]) < 0.001);
 				if (!tracks.has(depth)) tracks.set(depth, new Map());
 				const track = tracks.get(depth);
 				if (track.has(column)) assert.equal(track.get(column), form);

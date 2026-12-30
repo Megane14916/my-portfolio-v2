@@ -1,16 +1,17 @@
 import { navigate } from "astro:transitions/client";
+import { setupSortMenu } from "./sort-menu";
 import { onPageLoad } from "./page-lifecycle";
 
 onPageLoad(signal => {
 	const search = document.querySelector("#works-search");
-	const list = document.querySelector("#works-list");
+	const list = document.querySelector<HTMLUListElement>("#works-list");
 	const result = document.querySelector("#works-results");
 	const empty = document.querySelector<HTMLElement>("#works-empty");
 	const reset = document.querySelector<HTMLButtonElement>("#works-reset");
-	const sort = search?.querySelector<HTMLSelectElement>('select[name="sort"]');
-	if (!search || !list || !result || !empty || !reset || !sort) return;
+	if (!search || !list || !result || !empty || !reset) return;
 
-	const buttons = [...search.querySelectorAll("button")];
+	const sort = setupSortMenu(search, signal, value => change({ sort: value }));
+	const buttons = [...search.querySelectorAll<HTMLButtonElement>('[role="group"] button')];
 	const rows = [...list.querySelectorAll<HTMLLIElement>(":scope > li")].map(node => ({
 		node,
 		categories: JSON.parse(node.dataset.categories ?? "[]") as string[],
@@ -20,7 +21,6 @@ onPageLoad(signal => {
 	const category = buttons.find(b => b.value === current.get("category"))?.value ?? "";
 	for (const button of buttons) button.setAttribute("aria-pressed", String(button.value === category));
 	sort.value = current.get("sort") ?? "";
-	if (sort.selectedIndex < 0) sort.selectedIndex = 0;
 
 	if (sort.value !== (list.getAttribute("data-sort") ?? "")) {
 		rows.sort((a, b) => {
@@ -36,8 +36,12 @@ onPageLoad(signal => {
 	let count = 0;
 	for (const { node, categories } of rows) {
 		node.hidden = (category !== "" && !categories.includes(category));
-		if (!node.hidden) count++;
+		if (!node.hidden) node.style.setProperty("--order", String(count++));
 	}
+	if (list.dataset.query !== undefined && list.dataset.query !== location.search) {
+		list.toggleAttribute("data-replay");
+	}
+	list.dataset.query = location.search;
 	result.textContent = `${count}件`;
 	empty.hidden = count > 0;
 	reset.hidden = !(category || sort.value);
@@ -54,6 +58,5 @@ onPageLoad(signal => {
 	for (const button of [...buttons, ...list.querySelectorAll<HTMLButtonElement>("button[value]")]) {
 		button.addEventListener("click", () => change({ category: button.value }), { signal });
 	}
-	sort.addEventListener("change", () => change({ sort: sort.value }), { signal });
 	reset.addEventListener("click", () => change({ category: "", sort: "" }), { signal });
 });

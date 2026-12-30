@@ -1,8 +1,7 @@
 ---
 import { getCollection, render } from "astro:content";
-import { Image } from "astro:assets";
 
-import avatar from "../assets/home/avatar.png";
+import ProfileIdentity from "../components/common/ProfileIdentity.astro";
 import { Content as Biography } from "../content/about.md";
 import ContactLinks from "../components/common/ContactLinks.astro";
 import SectionTitle from "../components/common/SectionTitle.astro";
@@ -38,13 +37,7 @@ const timelineEntries = experienceEntries.map(({ experience, Content }) => ({
 <Layout title={`About | ${profile.name}`} description={profile.description}>
 	<main class="page">
 		<header class="intro">
-			<div class="identity">
-				<Image src={avatar} alt="" quality={90} priority />
-				<div>
-					<h1><span class="sr-only">About </span>{profile.name}</h1>
-					<p><span aria-hidden="true">&gt;_</span> {profile.role}</p>
-				</div>
-			</div>
+			<ProfileIdentity about />
 			<div class="bio">
 				<div class="prose-flow"><Biography /></div>
 				<nav aria-label="連絡先" id="contact"><ContactLinks /></nav>
@@ -75,27 +68,12 @@ const timelineEntries = experienceEntries.map(({ experience, Content }) => ({
 		padding-bottom: clamp(2.5rem, 5vw, 4.5rem);
 		border-bottom: 1px solid var(--line);
 	}
-	.identity {
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		gap: 1.2rem;
-	}
-	.identity img {
-		width: clamp(5rem, 16vw, 7rem);
-		aspect-ratio: 1;
-		border-radius: 50%;
-		box-shadow: 0 0 0 5px var(--inverse), 0 6px 24px #0b2a7324;
-	}
-	h1 { font-size: clamp(3rem, 6vw, 4.5rem); font-weight: 700; letter-spacing: -0.065em; line-height: 1.1; }
-	.identity p { margin-top: 0.5rem; color: var(--accent); font-weight: 700; font-size: clamp(1rem, 2vw, 1.3rem); }
 	.bio { width: min(100%, 42rem); min-width: 0; }
 	.prose-flow { color: light-dark(#25314b, #e1d9ec); font-weight: 500; }
 	.prose-flow :global(a) { display: inline-block; max-width: 100%; }
 	nav { container-type: inline-size; display: flex; justify-content: center; flex-wrap: nowrap; gap: 0.65rem; margin-top: 1.65rem; }
 	.history { margin-top: clamp(2.25rem, 4vw, 3.5rem); }
 	@media (prefers-reduced-motion: no-preference) {
-		.identity { animation: rise-in 350ms var(--lift-ease) backwards; }
 		.bio { animation: rise-in 380ms 65ms var(--lift-ease) backwards; }
 		.history > section { animation: rise-in 380ms 110ms var(--lift-ease) backwards; }
 		.history > section + section { animation-delay: 155ms; }

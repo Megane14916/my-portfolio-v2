@@ -1,4 +1,5 @@
 import { navigate, type TransitionBeforePreparationEvent, type TransitionBeforeSwapEvent } from "astro:transitions/client";
+import { setupSortMenu } from "./sort-menu";
 import { blogPath } from "../data/blog-urls";
 
 const isFilterIndex = (url: URL) => [blogPath, "/works/"].includes(url.pathname.replace(/\/?$/, "/"));
@@ -13,7 +14,15 @@ document.addEventListener("astro:before-preparation", (event) => {
 
 document.addEventListener("astro:before-swap", (event) => {
 	const swap = event as TransitionBeforeSwapEvent;
-	if (changesFilters(swap)) swap.swap = () => {};
+	if (!changesFilters(swap)) return;
+	swap.swap = () => {
+		// Astro resets scroll after the swap, even when we keep the existing list.
+		if (swap.navigationType === "traverse") return;
+		const top = window.scrollY;
+		document.addEventListener("astro:after-swap", () => {
+			window.scrollTo({ top, behavior: "instant" });
+		}, { once: true });
+	};
 });
 
 // The filters are in the initial HTML. Apply URL state before the new view is captured.
@@ -23,14 +32,14 @@ function setupFilters() {
 	const search = document.querySelector<HTMLElement>("#blog-search");
 	const pills = search?.querySelector<HTMLElement>("#tag-pills");
 	const toggle = search?.querySelector<HTMLButtonElement>("#toggle-tags");
-	const sortSelect = search?.querySelector<HTMLSelectElement>("#blog-sort");
 	const results = document.querySelector("#blog-results");
 	const empty = document.querySelector<HTMLElement>("#blog-empty");
 	const list = document.querySelector<HTMLUListElement>("#blog-posts");
 
-	if (search && pills && sortSelect && results && empty && list) {
+	if (search && pills && results && empty && list) {
 		filters = new AbortController();
 		const { signal } = filters;
+		const sortSelect = setupSortMenu(search, signal, () => applySelection());
 		const rows = [...list.querySelectorAll<HTMLLIElement>(":scope > li")].map((node) => ({
 			node,
 			date: Number(node.dataset.date),
@@ -97,7 +106,6 @@ function setupFilters() {
 		toggle?.addEventListener("click", () => {
 			toggle.setAttribute("aria-expanded", String(pills.classList.toggle("expanded")));
 		}, { signal });
-		sortSelect.addEventListener("change", applySelection, { signal });
 		updateResults();
 	}
 }

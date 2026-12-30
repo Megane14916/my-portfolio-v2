@@ -1,6 +1,6 @@
 export const profile = {
 	name: "yoanz",
-	role: "Web Engineer",
+	role: "Web engineer / Student",
 	email: "contact@yoanz.dev",
 	introduction: "Webアプリケーション開発を中心に学習しています。",
 	description:

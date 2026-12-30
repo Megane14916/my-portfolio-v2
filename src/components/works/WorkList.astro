@@ -1,5 +1,6 @@
 ---
 import type { CollectionEntry } from "astro:content";
+import SortMenu from "../common/SortMenu.astro";
 
 import { getSkillName } from "../../data/content";
 import WorkCard from "./WorkCard.astro";
@@ -19,11 +20,7 @@ const categories = [...new Set(works.flatMap(({ data }) => data.categories))];
 			<button value={key} aria-pressed="false">{getSkillName(key)} <span>{works.filter(w => w.data.categories.includes(key)).length}</span></button>
 		))}
 	</div>
-	<select name="sort" aria-label="作品の並び順">
-		<option value="">おすすめ順</option>
-		<option value="newest">新しい順</option>
-		<option value="oldest">古い順</option>
-	</select>
+	<SortMenu recommended />
 </search>
 <div class="summary">
 	<span id="works-results" role="status">{works.length}件</span>
@@ -31,8 +28,8 @@ const categories = [...new Set(works.flatMap(({ data }) => data.categories))];
 </div>
 <p hidden id="works-empty">該当する作品がありません。</p>
 <ul id="works-list" aria-label="制作物一覧">
-	{works.map((work) => (
-		<li data-featured={work.data.featured ? "true" : "false"}
+	{works.map((work, index) => (
+		<li style={`--order: ${index}`} data-featured={work.data.featured ? "true" : "false"}
 			data-date={work.data.start.getTime()} data-categories={JSON.stringify(work.data.categories)}>
 			<WorkCard work={work} />
 		</li>
@@ -43,7 +40,7 @@ const categories = [...new Set(works.flatMap(({ data }) => data.categories))];
 	search, search div, .summary { display: flex; align-items: center; flex-wrap: wrap; gap: 0.6rem; }
 	search { margin-top: 2rem; }
 	search div { margin-right: auto; }
-	search button, select {
+	search button {
 		border-radius: 2rem;
 		padding: 0.55rem 0.95rem;
 		border: 1px solid var(--line);
@@ -56,9 +53,7 @@ const categories = [...new Set(works.flatMap(({ data }) => data.categories))];
 	}
 	search button span { font: 600 0.78rem var(--font-heading); opacity: 0.85; margin-left: 0.25rem; }
 	search button[aria-pressed="true"] { background: var(--accent-fill); color: white; }
-	search button:hover, select:hover { border-color: var(--accent); }
-	select[name="sort"] { color: var(--inverse); background: var(--ink); }
-	select { max-width: 100%; }
+	search button:hover { border-color: var(--accent); }
 	.summary { color: var(--muted); margin-block: 1rem 1.25rem; font-size: 0.86rem; gap: 1rem; }
 	.summary button { color: var(--accent-text); cursor: pointer; }
 	.summary button:hover { text-decoration: underline; }
@@ -69,7 +64,6 @@ const categories = [...new Set(works.flatMap(({ data }) => data.categories))];
 	@media (max-width: 43rem) {
 		search div { width: 100%; gap: 0.35rem; }
 		search button { flex: auto; padding-inline: 0.42rem; font-size: 0.82rem; }
-		select { flex: 1; min-width: 0; padding-inline: 0.6rem; }
 	}
 	@media (max-width: 23rem) { search button span { display: none; } }
 	@media (scripting: none) { search { display: none; } }

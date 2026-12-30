@@ -5,7 +5,7 @@ import { profile } from "../../data/profile";
 ---
 
 <header id="top" class="site-header" transition:animate="none">
-	<nav class="mx-auto flex max-w-[74rem] flex-wrap items-center justify-between gap-x-3 gap-y-3 px-[clamp(1rem,4vw,2.5rem)] py-6" aria-label="メインナビゲーション">
+	<nav class="site-container flex flex-wrap items-center justify-between gap-x-3 gap-y-3 py-6" aria-label="メインナビゲーション">
 		<a class="wordmark" href="/" data-astro-prefetch="load">{profile.name}</a>
 		<div class="flex">
 			{siteNavigation.map(({ label, href }) => (

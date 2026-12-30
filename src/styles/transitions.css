@@ -34,6 +34,11 @@
 		to { clip-path: circle(var(--reveal-radius) at var(--reveal-origin)); }
 	}
 
+	:is(#blog-posts, #works-list):not([data-replay]) > li,
+	:is(#blog-posts, #works-list)[data-replay] > li > article {
+		animation: rise-in 420ms min(300ms, calc(var(--order, 0) * 60ms)) var(--lift-ease) backwards;
+	}
+
 	@keyframes rise-in {
 		from { opacity: 0; transform: translateY(0.85rem); }
 		to { opacity: 1; transform: none; }
@@ -65,7 +70,7 @@
 
 	@media (hover: hover) and (pointer: fine) {
 		:where(.compact, .hero-about, #contact a, .back-top, .tiles nav a, .links a, .reading-page nav:not([data-article-guide]) a,
-			.actions a, button:enabled, select):not(.prose-flow *):hover {
+			.actions a, button:enabled, select):not(.prose-flow *, [data-sort-menu] *):hover {
 			translate: 0 -2px;
 		}
 		:where(.hero-about, .tiles nav a, .back-top, #contact a:not(.compact)):hover {
