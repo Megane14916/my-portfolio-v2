@@ -4,10 +4,12 @@ import ContactLinks from "./ContactLinks.astro";
 ---
 
 <footer class="site-container">
-	<span>© {new Date().getFullYear()} {profile.name}</span>
-	<a class="privacy" href="/privacy/">プライバシーポリシー</a>
-	<nav aria-label="テーマ設定とSNS" class="flex items-center">
-		<ContactLinks socialOnly />
+	<div class="legal">
+		<a class="privacy" href="/privacy/">プライバシーポリシー</a>
+		<span>© {new Date().getFullYear()} {profile.name}</span>
+	</div>
+	<nav aria-label="テーマ設定と連絡先" class="flex items-center">
+		<ContactLinks socialOnly showEmail />
 	</nav>
 	<a class="back-top" href="#top" aria-label="ページの先頭に戻る">
 		<svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
@@ -26,12 +28,13 @@ import ContactLinks from "./ContactLinks.astro";
 		padding-block: 1.5rem;
 		font: 700 0.95rem var(--font-heading);
 	}
+	.legal { display: grid; justify-items: start; gap: 0.35rem; margin-right: auto; }
 	.privacy { color: var(--muted); font: 500 0.8rem var(--font-body); }
 	.privacy:hover { color: var(--accent); text-decoration: underline; }
-	@media (max-width: 34rem) {
-		.privacy { order: 1; flex-basis: 100%; }
+	@media (max-width: 24rem) {
+		.legal { flex-basis: 100%; }
+		nav { margin-right: auto; }
 	}
-	nav { margin-left: auto; }
 	.back-top { display: grid; place-items: center; border-radius: 50%; background: var(--ink); color: var(--inverse); width: 2.75rem; height: 2.75rem; }
 	.back-top:hover { background: var(--accent-fill); color: white; }
 </style>

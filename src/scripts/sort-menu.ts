@@ -1,5 +1,10 @@
 export function setupSortMenu(search: Element, signal: AbortSignal, onChange: (value: string) => void) {
 	const menu = search.querySelector<HTMLDetailsElement>("[data-sort-menu]")!;
+	const pills = search.querySelector("#tag-pills");
+	const toggle = search.querySelector("#toggle-tags");
+	toggle?.addEventListener("click", () => {
+		toggle.setAttribute("aria-expanded", String(pills?.classList.toggle("expanded")));
+	}, { signal });
 	const trigger = menu.querySelector("summary")!;
 	const label = trigger.querySelector("[data-sort-label]")!;
 	const options = [...menu.querySelectorAll("button")];
@@ -37,6 +42,7 @@ export function setupSortMenu(search: Element, signal: AbortSignal, onChange: (v
 	document.addEventListener("focusin", dismiss, { signal });
 
 	const sort = {
+		get label() { return label.textContent; },
 		get value() { return selected.value; },
 		set value(value: string) {
 			selected = options.find(option => option.value === value) ?? options[0];

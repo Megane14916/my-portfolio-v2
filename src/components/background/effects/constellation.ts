@@ -48,22 +48,23 @@ export default function constellation(onError: BackgroundErrorHandler): Backgrou
 	let height = 0;
 	let running = false;
 	let elapsed = 0;
-	const nativeScroll = !matchMedia("(pointer: coarse)").matches && CSS.supports("animation-timeline", "scroll(root block)") &&
+	let distance = 0;
+	const nativeScroll = CSS.supports("animation-timeline", "scroll(root block)") &&
 		CSS.supports("animation-range", "0px 1px");
 
 	// Mobile browsers can report offsets beyond both ends during rubber-banding.
 	function scrollPosition() {
-		const root = document.documentElement;
-		return Math.max(0, Math.min(window.scrollY, root.scrollHeight - root.clientHeight));
+		return Math.max(0, Math.min(window.scrollY, distance));
 	}
 
 	function measureScroll() {
 		const root = document.documentElement;
-		const distance = Math.max(0, root.scrollHeight - root.clientHeight);
+		distance = Math.max(0, root.scrollHeight - root.clientHeight);
+		if (!nativeScroll) return;
 		host.parentElement?.style.setProperty("--ascii-scroll-distance", `${distance}px`);
 	}
 
-	const observer = nativeScroll ? new ResizeObserver(measureScroll) : undefined;
+	const observer = new ResizeObserver(measureScroll);
 
 	// Keep the scroll handler independent from mesh projection and glyph rendering.
 	function fallbackScroll() {
@@ -114,16 +115,18 @@ export default function constellation(onError: BackgroundErrorHandler): Backgrou
 
 	function layout() {
 		host.classList.toggle("reading-field", !document.querySelector(".home-main"));
-		observer?.disconnect();
-		observer?.observe(document.body);
-		if (nativeScroll) measureScroll();
-		else fallbackScroll();
+		observer.disconnect();
+		observer.observe(document.body);
+		observer.observe(document.documentElement);
+		measureScroll();
+		if (!nativeScroll) fallbackScroll();
 	}
 
 	return {
 		mount(container) {
 			host = container;
 			host.classList.toggle("ascii-native-scroll", nativeScroll);
+			window.addEventListener("resize", measureScroll, { signal: events.signal });
 			if (!nativeScroll) window.addEventListener("scroll", () => {
 				if (running) fallbackScroll();
 			}, { passive: true, signal: events.signal });
@@ -152,7 +155,7 @@ export default function constellation(onError: BackgroundErrorHandler): Backgrou
 		destroy() {
 			animation.pause();
 			events.abort();
-			observer?.disconnect();
+			observer.disconnect();
 			host.parentElement?.style.removeProperty("--ascii-scroll-distance");
 			host.parentElement?.style.removeProperty("--dot-offset");
 			tiles.clear();

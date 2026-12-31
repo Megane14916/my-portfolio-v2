@@ -7,8 +7,7 @@ onPageLoad(signal => {
 	const list = document.querySelector<HTMLUListElement>("#works-list");
 	const result = document.querySelector("#works-results");
 	const empty = document.querySelector<HTMLElement>("#works-empty");
-	const reset = document.querySelector<HTMLButtonElement>("#works-reset");
-	if (!search || !list || !result || !empty || !reset) return;
+	if (!search || !list || !result || !empty) return;
 
 	const sort = setupSortMenu(search, signal, value => change({ sort: value }));
 	const buttons = [...search.querySelectorAll<HTMLButtonElement>('[role="group"] button')];
@@ -42,9 +41,8 @@ onPageLoad(signal => {
 		list.toggleAttribute("data-replay");
 	}
 	list.dataset.query = location.search;
-	result.textContent = `${count}件`;
+	result.textContent = `${count}件（${sort.label}）`;
 	empty.hidden = count > 0;
-	reset.hidden = !(category || sort.value);
 
 	function change(next: Record<string, string>) {
 		const url = new URL(location.href);
@@ -58,5 +56,4 @@ onPageLoad(signal => {
 	for (const button of [...buttons, ...list.querySelectorAll<HTMLButtonElement>("button[value]")]) {
 		button.addEventListener("click", () => change({ category: button.value }), { signal });
 	}
-	reset.addEventListener("click", () => change({ category: "", sort: "" }), { signal });
 });
