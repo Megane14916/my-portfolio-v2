@@ -1,6 +1,6 @@
 ---
 import { Image } from "astro:assets";
-import SortMenu from "../../components/common/SortMenu.astro";
+import ListingFilters from "../../components/common/ListingFilters.astro";
 import BlogTags from "../../components/blog/BlogTags.astro";
 import SectionTitle from "../../components/common/SectionTitle.astro";
 import { profile } from "../../data/profile";
@@ -16,7 +16,6 @@ for (const { entry } of posts) {
 	}
 }
 const tags = [...tagCounts].sort(([a, countA], [b, countB]) => countB - countA || a.localeCompare(b, "ja"));
-const visibleTags = 5;
 ---
 
 <Layout title={`Blog | ${profile.name}`} description="ポートフォリオの開発や技術についての記事をまとめています。">
@@ -24,26 +23,7 @@ const visibleTags = 5;
 		<SectionTitle as="h1" title="Blog" icon="blog" />
 		{posts.length ? (
 			<>
-				<search id="blog-search" aria-label="記事の絞り込みと並べ替え">
-					<div id="tag-pills" role="group" aria-label="タグ">
-						<button type="button" value="" aria-pressed="true">すべて <span>{posts.length}</span></button>
-						{tags.map(([tag, count], index) => (
-							<button type="button" value={tag} aria-pressed="false" data-extra={index >= visibleTags ? "" : undefined}>
-								{tag} <span>{count}</span>
-							</button>
-						))}
-					</div>
-					{tags.length > visibleTags && (
-						<button type="button" id="toggle-tags" aria-controls="tag-pills" aria-expanded="false">
-							<span>もっと見る</span><span>閉じる</span>
-							<svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-								<path d="m3 6 5 5 5-5"/>
-							</svg>
-						</button>
-					)}
-					<SortMenu />
-				</search>
-				<p id="blog-results" role="status">{posts.length}件（新しい順）</p>
+				<ListingFilters kind="blog" total={posts.length} tags={tags.map(([tag, count]) => ({ value: tag, label: tag, count }))} />
 				<section id="blog-empty" hidden>
 					<p>該当する記事がありません。</p>
 					<a href={blogPath} data-astro-prefetch="false" class="back-link">絞り込みを解除</a>
@@ -73,34 +53,6 @@ const visibleTags = 5;
 </Layout>
 
 <style>
-	search { display: flex; align-items: center; flex-wrap: wrap; gap: 0.6rem; margin-top: 2rem; }
-	@media (scripting: none) { search { display: none; } }
-	#tag-pills { display: contents; }
-	search button {
-		display: inline-flex;
-		align-items: center;
-		gap: 0.45rem;
-		padding: 0.45rem 0.65rem 0.45rem 0.95rem;
-		min-height: 2.65rem;
-		max-width: 100%;
-		overflow-wrap: anywhere;
-		font-size: 0.875rem;
-		font-weight: 600;
-		cursor: pointer;
-		border-radius: 2rem;
-	}
-	#tag-pills button { background: light-dark(#ffffffea, #1b1624); border: 1px solid light-dark(#dbe0e9, #514064); }
-	#tag-pills button:hover { border-color: var(--accent); }
-	#tag-pills button[aria-pressed="true"] { color: white; background: var(--accent-fill); border-color: var(--accent); }
-	#tag-pills span { padding: 0.1rem 0.45rem; border-radius: 1rem; background: light-dark(#16356812, #ffffff1a); font-size: 0.78rem; }
-	#tag-pills [aria-pressed="true"] span { background: #ffffff35; }
-	#tag-pills:not(.expanded) [data-extra][aria-pressed="false"],
-	#toggle-tags[aria-expanded="false"] span + span,
-	#toggle-tags[aria-expanded="true"] span:first-child { display: none; }
-	#toggle-tags { color: var(--accent-text); padding-inline: 0.45rem; }
-	#toggle-tags:hover { text-decoration: underline; }
-	#toggle-tags[aria-expanded="true"] svg { rotate: 180deg; }
-	#blog-results { margin-block: 1.2rem 0.9rem; font-size: 0.85rem; color: var(--muted); }
 	#blog-posts:not([hidden]) { display: grid; gap: 1.15rem; }
 	#blog-posts > li { min-width: 0; }
 	article {
@@ -148,6 +100,5 @@ const visibleTags = 5;
 		article:has(img) { padding: 0.8rem 0.8rem 1.15rem; }
 		article:has(img) :is(time, div) { padding-inline: 0.35rem; }
 		article img { margin-bottom: 0.35rem; }
-		search { gap: 0.4rem; }
 	}
 </style>

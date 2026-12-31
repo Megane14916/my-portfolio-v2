@@ -33,6 +33,11 @@ import "./effects/ascii/parallax.css";
 		background: var(--canvas);
 	}
 
+	/* Keep the canvas layout stable while mobile browser controls slide away. */
+	@media (pointer: coarse) {
+		site-background[data-effect="constellation"] { height: 100lvh; }
+	}
+
 	site-background[data-effect="constellation"]::before {
 		content: "";
 		position: absolute;

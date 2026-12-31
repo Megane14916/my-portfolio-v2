@@ -4,9 +4,9 @@ import LinkIcon from "./LinkIcon.astro";
 import { socials } from "../../data/links";
 import { profile } from "../../data/profile";
 
-interface Props { compact?: boolean; socialOnly?: boolean }
-const { socialOnly = false, compact = socialOnly } = Astro.props;
-const email = socialOnly ? "" : profile.email.trim();
+interface Props { compact?: boolean; socialOnly?: boolean; showEmail?: boolean }
+const { socialOnly = false, compact = socialOnly, showEmail = !socialOnly } = Astro.props;
+const email = showEmail ? profile.email.trim() : "";
 ---
 
 {socialOnly && <ThemeToggle />}
@@ -20,7 +20,7 @@ const email = socialOnly ? "" : profile.email.trim();
 	);
 })}
 {email && (
-	<a class:list={["email", { compact }]} href={`mailto:${email}`} aria-label={compact ? "メール" : email}>
+	<a class:list={["email", { compact, socialOnly }]} href={`mailto:${email}`} aria-label={compact ? "メール" : email}>
 		<svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true">
 			<rect x="2.5" y="4.5" width="19" height="15" rx="2" />
 			<path d="m3.5 6 8.5 7 8.5-7" />

@@ -1,0 +1,72 @@
+---
+import SortMenu from "./SortMenu.astro";
+
+interface Props {
+	kind: "works" | "blog";
+	total: number;
+	tags: { value: string; label: string; count: number }[];
+}
+
+const { kind, total, tags } = Astro.props;
+const works = kind === "works";
+const visibleTags = 5;
+---
+
+<search id={kind + "-search"} aria-label={works ? "作品の絞り込みと並べ替え" : "記事の絞り込みと並べ替え"}>
+	<div id="tag-pills" role="group" aria-label={works ? "カテゴリ" : "タグ"}>
+		<button type="button" value="" aria-pressed="true">すべて <span>{total}</span></button>
+		{tags.map(({ value, label, count }, index) => (
+			<button type="button" value={value} aria-pressed="false" data-extra={index >= visibleTags ? "" : undefined}>
+				{label} <span>{count}</span>
+			</button>
+		))}
+	</div>
+	{tags.length > visibleTags && (
+		<button type="button" id="toggle-tags" aria-controls="tag-pills" aria-expanded="false">
+			<span>もっと見る</span><span>閉じる</span>
+			<svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+				<path d="m3 6 5 5 5-5"/>
+			</svg>
+		</button>
+	)}
+	<SortMenu recommended={works} />
+</search>
+<div class="results">
+	<p id={kind + "-results"} role="status">{total}件（{works ? "おすすめ順" : "新しい順"}）</p>
+	<a href={works ? "/works/" : "/blog/"} data-astro-prefetch="false">条件をリセット</a>
+</div>
+
+<style>
+	search { display: flex; align-items: center; flex-wrap: wrap; gap: 0.6rem; margin-top: 2rem; }
+	@media (scripting: none) { search { display: none; } }
+	#tag-pills { display: contents; }
+	search button {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.45rem;
+		padding: 0.45rem 0.65rem 0.45rem 0.95rem;
+		min-height: 2.65rem;
+		max-width: 100%;
+		overflow-wrap: anywhere;
+		font-size: 0.875rem;
+		font-weight: 600;
+		cursor: pointer;
+		border-radius: 2rem;
+	}
+	#tag-pills button { background: light-dark(#ffffffea, #1b1624); border: 1px solid light-dark(#dbe0e9, #514064); }
+	#tag-pills button:hover { border-color: var(--accent); }
+	#tag-pills button[aria-pressed="true"] { color: white; background: var(--accent-fill); border-color: var(--accent); }
+	#tag-pills span { padding: 0.1rem 0.45rem; border-radius: 1rem; background: light-dark(#16356812, #ffffff1a); font-size: 0.78rem; }
+	#tag-pills [aria-pressed="true"] span { background: #ffffff35; }
+	#tag-pills:not(.expanded) [data-extra][aria-pressed="false"],
+	#toggle-tags[aria-expanded="false"] span + span,
+	#toggle-tags[aria-expanded="true"] span:first-child { display: none; }
+	#toggle-tags { color: var(--accent-text); padding-inline: 0.45rem; }
+	#toggle-tags:hover { text-decoration: underline; }
+	#toggle-tags[aria-expanded="true"] svg { rotate: 180deg; }
+	.results { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-block: 1.2rem 0.9rem; font-size: 0.85rem; color: var(--muted); }
+	.results a { display: none; color: var(--accent-text); font-weight: 600; }
+	search:has(button:not(:first-child)[aria-pressed="true"]) + .results a { display: inline; }
+	.results a:hover { text-decoration: underline; }
+	@media (width < 43rem) { search { gap: 0.4rem; } }
+</style>

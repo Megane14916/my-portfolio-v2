@@ -31,7 +31,6 @@ function setupFilters() {
 	filters?.abort();
 	const search = document.querySelector<HTMLElement>("#blog-search");
 	const pills = search?.querySelector<HTMLElement>("#tag-pills");
-	const toggle = search?.querySelector<HTMLButtonElement>("#toggle-tags");
 	const results = document.querySelector("#blog-results");
 	const empty = document.querySelector<HTMLElement>("#blog-empty");
 	const list = document.querySelector<HTMLUListElement>("#blog-posts");
@@ -103,9 +102,6 @@ function setupFilters() {
 				applySelection();
 			}, { signal });
 		}
-		toggle?.addEventListener("click", () => {
-			toggle.setAttribute("aria-expanded", String(pills.classList.toggle("expanded")));
-		}, { signal });
 		updateResults();
 	}
 }
