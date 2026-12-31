@@ -4,10 +4,7 @@ import ContactLinks from "./ContactLinks.astro";
 ---
 
 <footer class="site-container">
-	<div class="legal">
-		<a class="privacy" href="/privacy/">プライバシーポリシー</a>
-		<span>© {new Date().getFullYear()} {profile.name}</span>
-	</div>
+	<a class="privacy" href="/privacy/">プライバシーポリシー</a>
 	<nav aria-label="テーマ設定と連絡先" class="flex items-center">
 		<ContactLinks socialOnly showEmail />
 	</nav>
@@ -16,25 +13,27 @@ import ContactLinks from "./ContactLinks.astro";
 			<path d="M10 18V3m-6 6 6-6 6 6"/>
 		</svg>
 	</a>
+	<span class="copyright">© {new Date().getFullYear()} {profile.name}</span>
 </footer>
 
 <style>
 	footer {
-		display: flex;
-		flex-wrap: wrap;
+		display: grid;
+		grid-template-columns: 1fr auto auto;
 		align-items: center;
-		gap: clamp(0.6rem, 2vw, 1.5rem);
+		column-gap: clamp(0.6rem, 2vw, 1.5rem);
 		border-top: 1px solid var(--line);
 		padding-block: 1.5rem;
 		font: 700 0.95rem var(--font-heading);
 	}
-	.legal { display: grid; justify-items: start; gap: 0.35rem; margin-right: auto; }
-	.privacy { color: var(--muted); font: 500 0.8rem var(--font-body); }
+	.copyright { grid-column: 1 / -1; line-height: 1.4; }
+	.privacy { justify-self: start; color: var(--muted); font: 500 0.8rem var(--font-body); }
 	.privacy:hover { color: var(--accent); text-decoration: underline; }
-	@media (max-width: 24rem) {
-		.legal { flex-basis: 100%; }
-		nav { margin-right: auto; }
-	}
 	.back-top { display: grid; place-items: center; border-radius: 50%; background: var(--ink); color: var(--inverse); width: 2.75rem; height: 2.75rem; }
+	@media (max-width: 23rem) {
+		footer { column-gap: 0.25rem; }
+		.privacy { font-size: 0.72rem; }
+		.back-top { width: 2.25rem; height: 2.25rem; }
+	}
 	.back-top:hover { background: var(--accent-fill); color: white; }
 </style>
